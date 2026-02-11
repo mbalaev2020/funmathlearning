@@ -18,6 +18,13 @@ def skillset_list(request):
 def practice_start(request, skillset_id):
     skillset = get_object_or_404(SkillSet, pk=skillset_id)
 
+    # 🔁 RESET PRACTICE IF USER CLICKS "RETRY"
+    if request.GET.get("reset") == "1":
+        Attempt.objects.filter(
+            user=request.user,
+            question__skill_set=skillset
+        ).delete()
+
     # Only count questions the user got right
     correct = Attempt.objects.filter(
         user=request.user,
@@ -25,13 +32,14 @@ def practice_start(request, skillset_id):
         is_correct=True
     ).values_list("question_id", flat=True)
 
-    q = PracticeQuestion.objects.filter(skill_set=skillset).exclude(id__in=correct).first()
+    q = PracticeQuestion.objects.filter(
+        skill_set=skillset
+    ).exclude(id__in=correct).first()
 
     if q:
         return redirect("practice:question", skillset_id=skillset.id, q_id=q.id)
 
     return render(request, "practice/completed.html", {"skillset": skillset})
-
 
 @login_required
 def question_view(request, skillset_id, q_id):

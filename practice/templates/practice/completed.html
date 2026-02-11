@@ -4,7 +4,12 @@
   <h2>✅ Skill Set Completed!</h2>
   <p>You’ve answered all questions in <strong>{{ skillset.title }}</strong> correctly.</p>
 
-  <a href="{% url 'home' %}">Return to Dashboard</a> |
-  <a href="{% url 'practice:skillset_list' %}">Back to Practice</a>
-{% endblock %}
+  <a href="{% url 'practice:start' skillset.id %}?reset=1">
+    🔁 Retry Attempt
+  </a>
+  <br><br>
 
+  <a href="{% url 'practice:skillset_list' %}">
+    ← Back to Practice
+  </a>
+{% endblock %}

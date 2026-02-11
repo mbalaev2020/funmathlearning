@@ -1,7 +1,13 @@
 from .models import SkillSet, UserSkillProgress, Attempt
 from assessments.models import Test
 
+def is_admin_user(user):
+    return bool(user and (getattr(user, "is_superuser", False) or getattr(user, "role", "") == "admin"))
+
 def has_mastered_standard(user, standard):
+    if is_admin_user(user):
+        return True
+
     skillsets = SkillSet.objects.filter(related_standards=standard).distinct()
     for skillset in skillsets:
         progress = UserSkillProgress.objects.filter(user =user, skill_set = skillset, is_mastered=True).exists()
@@ -11,10 +17,11 @@ def has_mastered_standard(user, standard):
     return True
 
 def evaluate_skillset_readiness(user, skillset):
-    # All attempts for this user + skillset
+    if is_admin_user(user):
+        return "ready"
+
     attempts = Attempt.objects.filter(user=user, question__skill_set=skillset)
 
-    # Unique questions attempted
     question_ids = attempts.values_list("question_id", flat=True).distinct()
     total_questions = question_ids.count()
 
@@ -29,6 +36,9 @@ def evaluate_skillset_readiness(user, skillset):
     return "ready"
 
 def evaluate_test_readiness(user, test):
+    if is_admin_user(user):
+        return "ready"
+
     for standard in test.standards.all():
         if not has_mastered_standard(user, standard):
             return "locked"
