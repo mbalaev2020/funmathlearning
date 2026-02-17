@@ -1,43 +1,245 @@
 {% extends "base.html" %}
 {% block title %}{{ page_title }}{% endblock %}
+
 {% block content %}
-<section style="padding:40px;text-align:center;">
-  <h1>{{ page_title }}</h1>
-  <p>{{ description }}</p>
-</section>
 
-{% if grade %}
-  <section style="max-width:900px;margin:0 auto;padding:20px;">
-    {% for domain in grade.domains.all %}
-      <div style="border:1px solid #ddd;padding:15px;margin-bottom:20px;border-radius:8px;">
-        <h2>{{ domain.name }}</h2>
-        {% if domain.standards.all %}
-          <ul>
-            {% for standard in domain.standards.all %}
-              <li>
-                <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}">
-                  <strong>{{ standard.code }}</strong>: {{ standard.description }}
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>No standards yet for this domain.</p>
-        {% endif %}
-      </div>
-    {% endfor %}
-  </section>
-{% else %}
-  <p style="text-align:center;">No grade data found.</p>
-{% endif %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap');
 
-{% url 'core:home' as home_ns %}
-{% url 'home' as home_plain %}
-<p style="text-align:center;margin-top:20px;">
-  <a href="{{ home_ns|default:home_plain|default:'/' }}"
-     style="padding:10px 16px;background:#0077cc;color:#fff;text-decoration:none;border-radius:6px;">
-    ← Back to Home
-  </a>
-</p>
+/* ===============================
+   BODY SKY BACKGROUND
+================================= */
+
+body {
+    font-family: 'Comic Neue', cursive;
+    background: linear-gradient(135deg, #67c4ef 0%, #568eaa 50%, #5491b2 100%);
+    overflow-x: hidden;
+    position: relative;
+    color: white;
+}
+
+/* ===============================
+   ⭐ SHOOTING STARS (FIXED)
+================================= */
+
+.shooting-star {
+    position: fixed;   /* FIXED so they don't scroll */
+    width: 3px;
+    height: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow:
+        0 0 6px white,
+        0 0 12px #facc15,
+        0 0 20px #fbbf24;
+    opacity: 0;
+    animation: shoot linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.shooting-star:nth-child(1)  { top: 8%;  left: -10%; animation-duration: 6s;  animation-delay: 0s; }
+.shooting-star:nth-child(2)  { top: 18%; left: -15%; animation-duration: 8s;  animation-delay: 2s; }
+.shooting-star:nth-child(3)  { top: 28%; left: -12%; animation-duration: 7s;  animation-delay: 4s; }
+.shooting-star:nth-child(4)  { top: 38%; left: -18%; animation-duration: 9s;  animation-delay: 6s; }
+.shooting-star:nth-child(5)  { top: 48%; left: -14%; animation-duration: 10s; animation-delay: 1s; }
+.shooting-star:nth-child(6)  { top: 58%; left: -11%; animation-duration: 7s;  animation-delay: 3s; }
+.shooting-star:nth-child(7)  { top: 68%; left: -16%; animation-duration: 8s;  animation-delay: 5s; }
+.shooting-star:nth-child(8)  { top: 78%; left: -13%; animation-duration: 9s;  animation-delay: 7s; }
+
+@keyframes shoot {
+    0%   { opacity: 0; transform: translate(0, 0) scale(1); }
+    10%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(130vw, -60vh) scale(0.5); }
+}
+
+/* ===============================
+   ☀️🌙 SUN & MOON (FIXED)
+================================= */
+
+.sun, .moon {
+    position: fixed;   /* FIXED so they don't scroll */
+    top: 80px;
+    left: -120px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    animation: skyMove 10s linear infinite;
+}
+
+.sun {
+    background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
+    box-shadow:
+        0 0 30px #facc15,
+        0 0 60px #f59e0b,
+        0 0 90px #fde047;
+}
+
+.moon {
+    background: #e5e7eb;
+    box-shadow:
+        0 0 20px #cbd5e1,
+        0 0 40px #94a3b8;
+    animation-delay: 5s;
+}
+
+.moon::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    width: 22px;
+    height: 22px;
+    background: #cbd5e1;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+@keyframes skyMove {
+    0%   { left: -120px; opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { left: 50%; transform: translateX(-50%); opacity: 1; }
+    90%  { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+}
+
+/* ===============================
+   PAGE HEADER
+================================= */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 50px;
+    position: relative;
+    z-index: 3;
+}
+
+.page-header h1 {
+    font-size: 42px;
+    font-family: 'Fredoka One', cursive;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+/* ===============================
+   GRID
+================================= */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 30px;
+    position: relative;
+    z-index: 3;
+}
+
+/* ===============================
+   CARD (GLASS STYLE)
+================================= */
+
+.card {
+    padding: 30px;
+    border-radius: 18px;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    transition: 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.12);
+}
+
+.card h3 {
+    color: white;
+}
+
+/* ===============================
+   STANDARD LINKS
+================================= */
+
+.standard-link {
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    transition: 0.25s ease;
+    color: white;
+    font-weight: 500;
+    display: block;
+}
+
+.standard-link:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.no-standards {
+    opacity: 0.6;
+}
+</style>
+
+
+<!-- Shooting Stars -->
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+
+<!-- Sun & Moon -->
+<div class="sun"></div>
+<div class="moon"></div>
+
+
+<div class="page-header">
+    <h1>{{ page_title }}</h1>
+    <p>{{ description }}</p>
+</div>
+
+<div class="grid">
+
+    {% if grade %}
+        {% for domain in grade.domains.all %}
+
+            <div class="card">
+                <h3 style="margin-bottom:20px;">
+                    {{ domain.name }}
+                </h3>
+
+                {% if domain.standards.all %}
+                    <div style="display:flex;flex-direction:column;gap:14px;">
+
+                        {% for standard in domain.standards.all %}
+                            <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}"
+                               class="standard-link"
+                            >
+                                <strong>{{ standard.code }}</strong> —
+                                {{ standard.description }}
+                            </a>
+                        {% endfor %}
+
+                    </div>
+                {% else %}
+                    <p class="no-standards">No standards available.</p>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+    {% endif %}
+
+</div>
 
 {% endblock %}

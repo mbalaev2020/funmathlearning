@@ -1,64 +1,366 @@
 {% extends "base.html" %}
-{% block title %}Welcome to Fun Learning Math{% endblock %}
+{% block title %}Fun Learning Math{% endblock %}
+
 {% block content %}
 
-<section class="hero" style="background: white; padding: 40px; text-align: center;">
-  <h1>Welcome to Fun Learning Math</h1>
-  <p style="max-width:600px;margin:0 auto;font-size:1.2rem;">
-    Choose your grade level to explore interactive lessons and practice exercises.
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap');
+
+  body {
+    font-family: 'Comic Neue', cursive;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ===============================
+     ⭐ IMPROVED RANDOM SHOOTING STARS
+  ================================= */
+
+  .shooting-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow:
+      0 0 6px white,
+      0 0 12px #facc15,
+      0 0 20px #fbbf24;
+    opacity: 0;
+    animation: shoot linear infinite;
+    z-index: 10;
+  }
+
+  .shooting-star:nth-child(1)  { top: 8%;  left: -10%; animation-duration: 6s;  animation-delay: 0s; }
+  .shooting-star:nth-child(2)  { top: 18%; left: -15%; animation-duration: 8s;  animation-delay: 2s; }
+  .shooting-star:nth-child(3)  { top: 28%; left: -12%; animation-duration: 7s;  animation-delay: 4s; }
+  .shooting-star:nth-child(4)  { top: 38%; left: -18%; animation-duration: 9s;  animation-delay: 6s; }
+  .shooting-star:nth-child(5)  { top: 48%; left: -14%; animation-duration: 10s; animation-delay: 1s; }
+  .shooting-star:nth-child(6)  { top: 58%; left: -11%; animation-duration: 7s;  animation-delay: 3s; }
+  .shooting-star:nth-child(7)  { top: 68%; left: -16%; animation-duration: 8s;  animation-delay: 5s; }
+  .shooting-star:nth-child(8)  { top: 78%; left: -13%; animation-duration: 9s;  animation-delay: 7s; }
+  .shooting-star:nth-child(9)  { top: 88%; left: -17%; animation-duration: 11s; animation-delay: 2s; }
+  .shooting-star:nth-child(10) { top: 95%; left: -12%; animation-duration: 6s;  animation-delay: 4s; }
+  .shooting-star:nth-child(11) { top: 12%; left: -18%; animation-duration: 9s;  animation-delay: 6s; }
+  .shooting-star:nth-child(12) { top: 22%; left: -14%; animation-duration: 7s;  animation-delay: 8s; }
+  .shooting-star:nth-child(13) { top: 32%; left: -16%; animation-duration: 8s;  animation-delay: 10s; }
+  .shooting-star:nth-child(14) { top: 42%; left: -11%; animation-duration: 6s;  animation-delay: 12s; }
+  .shooting-star:nth-child(15) { top: 52%; left: -19%; animation-duration: 10s; animation-delay: 14s; }
+  .shooting-star:nth-child(16) { top: 62%; left: -15%; animation-duration: 9s;  animation-delay: 16s; }
+  .shooting-star:nth-child(17) { top: 72%; left: -13%; animation-duration: 7s;  animation-delay: 18s; }
+  .shooting-star:nth-child(18) { top: 82%; left: -17%; animation-duration: 11s; animation-delay: 20s; }
+  .shooting-star:nth-child(19) { top: 92%; left: -14%; animation-duration: 8s;  animation-delay: 22s; }
+  .shooting-star:nth-child(20) { top: 98%; left: -16%; animation-duration: 9s;  animation-delay: 24s; }
+
+  @keyframes shoot {
+    0%   { opacity: 0; transform: translate(0, 0) scale(1); }
+    10%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(130vw, -60vh) scale(0.5); }
+  }
+
+  /* ===============================
+     HERO
+  ================================= */
+
+  .hero {
+    padding: 120px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #67c4ef 0%, #568eaa 50%, #5491b2 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="20" fill="rgba(255,255,255,0.1)">✨</text></svg>') repeat;
+    opacity: 0.3;
+    animation: float 10s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    animation: bounce 2s ease-in-out;
+  }
+
+  @keyframes bounce {
+    0%,20%,50%,80%,100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+
+  .hero p {
+    font-size: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+    opacity: 0.95;
+    line-height: 1.6;
+  }
+
+  /* ===============================
+     GRADES SECTION (UNCHANGED)
+  ================================= */
+
+  .grades-section {
+    padding: 100px 20px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    position: relative;
+  }
+
+  .grades-title {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    margin-bottom: 60px;
+    color: #0c4a6e;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+
+  .grade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .grade-card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid transparent;
+  }
+
+  .grade-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, #38bdf8, #0ea5e9, #0284c7);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: -1;
+  }
+
+  .grade-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    border-color: #0ea5e9;
+  }
+
+  .grade-card:hover::before {
+    opacity: 0.1;
+  }
+
+  .grade-card h3 {
+    margin-bottom: 15px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .grade-card p {
+    font-size: 16px;
+    margin-bottom: 25px;
+    color: #4b5563;
+    line-height: 1.5;
+  }
+
+  .enter-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3);
+  }
+
+  .enter-btn:hover {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(56, 189, 248, 0.4);
+  }
+
+  .grade-3::after { content: '3️⃣'; font-size: 24px; }
+  .grade-4::after { content: '4️⃣'; font-size: 24px; }
+  .grade-5::after { content: '5️⃣'; font-size: 24px; }
+  .grade-6::after { content: '6️⃣'; font-size: 24px; }
+  .grade-7::after { content: '7️⃣'; font-size: 24px; }
+  .grade-8::after { content: '8️⃣'; font-size: 24px; }
+  .shsat::after { content: '🏫'; font-size: 24px; }
+  .sat::after { content: '📚'; font-size: 24px; }
+  .teacher::after { content: '👩‍🏫'; font-size: 24px; }
+
+  @media (max-width:768px){
+    .hero h1{font-size:36px;}
+    .hero p{font-size:18px;}
+    .grades-title{font-size:28px;}
+    .grade-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===============================
+     ☀️🌙 SUN & MOON (ADDED ONLY)
+  ================================= */
+
+  .sun, .moon {
+    position: fixed;
+    top: 80px;
+    left: -120px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    animation: skyMove 10s linear infinite;
+  }
+
+  .sun {
+    background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
+    box-shadow:
+      0 0 30px #facc15,
+      0 0 60px #f59e0b,
+      0 0 90px #fde047;
+  }
+
+  .moon {
+    background: #e5e7eb;
+    box-shadow:
+      0 0 20px #cbd5e1,
+      0 0 40px #94a3b8;
+    animation-delay: 5s;
+  }
+
+  .moon::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    width: 22px;
+    height: 22px;
+    background: #cbd5e1;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  @keyframes skyMove {
+    0%   { left: -120px; opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { left: 50%; transform: translateX(-50%); opacity: 1; }
+    90%  { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+  }
+
+</style>
+
+<!-- Shooting Stars -->
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+
+<!-- Sun & Moon (ADDED ONLY) -->
+<div class="sun"></div>
+<div class="moon"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Learn. Practice. Improve. 🚀</h1>
+  <p>
+    Dive into exciting math quests! Pick your level for fun lessons, track your progress, and become a math superhero!
   </p>
 </section>
 
-<section class="grades-section" style="padding:50px 20px;">
-  <h2 style="text-align:center;margin-bottom:30px;">Select Your Grade or Exam</h2>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;max-width:1000px;margin:0 auto;">
+<!-- GRADES -->
+<section class="grades-section">
+  <h2 class="grades-title">Choose Your Math Quest! 🎯</h2>
 
-    {# Grades 3–8 #}
+  <div class="grade-grid">
     {% for g in "345678" %}
       {% url 'core:grade_detail' g as url_ns %}
       {% url 'grade_detail' g as url_plain %}
       {% with fallback="/grade/"|add:g|add:"/" %}
       {% with final=url_ns|default:url_plain|default:fallback %}
-      <div style="background:white;padding:20px;border:1px solid #ddd;border-radius:8px;text-align:center;">
-        <h3>Grade {{ g }}</h3>
-        <p>Math lessons and practice for Grade {{ g }} students.</p>
-        <a href="{{ final }}" style="color:#0077cc;">Enter →</a>
-      </div>
+        <div class="grade-card grade-{{ g }}">
+          <h3>Grade {{ g }} Quest</h3>
+          <p>Embark on awesome math challenges for Grade {{ g }} explorers!</p>
+          <a href="{{ final }}" class="enter-btn">Start Adventure! →</a>
+        </div>
       {% endwith %}{% endwith %}
     {% endfor %}
 
-    {# SHSAT #}
     {% url 'core:grade_detail' 'SHSAT' as url_ns_shsat %}
     {% url 'grade_detail' 'SHSAT' as url_plain_shsat %}
     {% with shsat_url=url_ns_shsat|default:url_plain_shsat|default:"/grade/SHSAT/" %}
-    <div style="background:white;padding:20px;border:1px solid #ddd;border-radius:8px;text-align:center;">
-      <h3>SHSAT Prep</h3>
-      <p>Specialized practice for NYC SHSAT exam math sections.</p>
-      <a href="{{ shsat_url }}" style="color:#0077cc;">Enter →</a>
-    </div>
+      <div class="grade-card shsat">
+        <h3>SHSAT Prep Quest</h3>
+        <p>Special NYC SHSAT math missions to ace the test!</p>
+        <a href="{{ shsat_url }}" class="enter-btn">Begin Prep! →</a>
+      </div>
     {% endwith %}
 
-    {# SAT #}
     {% url 'core:grade_detail' 'SAT' as url_ns_sat %}
     {% url 'grade_detail' 'SAT' as url_plain_sat %}
     {% with sat_url=url_ns_sat|default:url_plain_sat|default:"/grade/SAT/" %}
-    <div style="background:white;padding:20px;border:1px solid #ddd;border-radius:8px;text-align:center;">
-      <h3>SAT Prep</h3>
-      <p>Focused lessons and practice to improve your SAT math score.</p>
-      <a href="{{ sat_url }}" style="color:#0077cc;">Enter →</a>
-    </div>
+      <div class="grade-card sat">
+        <h3>SAT Prep Quest</h3>
+        <p>Boost your SAT math skills with epic lessons!</p>
+        <a href="{{ sat_url }}" class="enter-btn">Level Up! →</a>
+      </div>
     {% endwith %}
 
-   {# --- Teacher Dashboard (teacher-only card) --- #}
-{% if show_teacher_card %}
-  <div style="background:white;padding:20px;border:1px solid #ddd;border-radius:8px;text-align:center;">
-    <h3>Teacher Dashboard</h3>
-    <p>Manage lessons, upload practice questions, and create tests.</p>
-    <a href="{% url 'portals:teacher_dashboard' %}" style="color:#0077cc;">Enter →</a>
-  </div>
-{% endif %}
-
-
+    {% if show_teacher_card %}
+      <div class="grade-card teacher">
+        <h3>Teacher HQ</h3>
+        <p>Create fun lessons, add questions, and build tests for your students!</p>
+        <a href="{% url 'portals:teacher_dashboard' %}" class="enter-btn">Enter HQ! →</a>
+      </div>
+    {% endif %}
   </div>
 </section>
+
 {% endblock %}

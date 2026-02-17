@@ -144,7 +144,8 @@ def alias_to_field_map(definition: dict[str, tuple[str, ...]]) -> dict[str, str]
 def contains_required_headers(
     headers: list[str],
     aliases: dict[str, str],
-    required_fields: set[str] | None = None,
+    required_fields=None,
+
 ) -> bool:
     normalized = {header_key(h) for h in headers if norm(h)}
     matched_fields = {aliases[key] for key in normalized if key in aliases}
