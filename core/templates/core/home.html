@@ -16,7 +16,7 @@
   }
 
   /* ===============================
-     ⭐ IMPROVED RANDOM SHOOTING STARS
+     ⭐ SHOOTING STARS (FIXED - STAYS AT TOP)
   ================================= */
 
   .shooting-star {
@@ -33,6 +33,7 @@
     animation: shoot linear infinite;
     z-index: 10;
   }
+  
 
   .shooting-star:nth-child(1)  { top: 8%;  left: -10%; animation-duration: 6s;  animation-delay: 0s; }
   .shooting-star:nth-child(2)  { top: 18%; left: -15%; animation-duration: 8s;  animation-delay: 2s; }
@@ -111,7 +112,7 @@
   }
 
   /* ===============================
-     GRADES SECTION (UNCHANGED)
+     GRADES SECTION
   ================================= */
 
   .grades-section {
@@ -227,12 +228,12 @@
   }
 
   /* ===============================
-     ☀️🌙 SUN & MOON (ADDED ONLY)
+     ☀️🌙 SUN & MOON (FIXED - STAYS AT TOP)
   ================================= */
 
   .sun, .moon {
-    position: fixed;
-    top: 80px;
+    position: absolute;
+    top: 100px;
     left: -120px;
     width: 90px;
     height: 90px;
@@ -274,7 +275,7 @@
   @keyframes skyMove {
     0%   { left: -120px; opacity: 0; }
     10%  { opacity: 1; }
-    50%  { left: 50%; transform: translateX(-50%); opacity: 1; }
+    50%  { left: 50%; opacity: 1; }
     90%  { opacity: 1; }
     100% { left: 110%; opacity: 0; }
   }
@@ -303,7 +304,7 @@
 <div class="shooting-star"></div>
 <div class="shooting-star"></div>
 
-<!-- Sun & Moon (ADDED ONLY) -->
+<!-- Sun & Moon -->
 <div class="sun"></div>
 <div class="moon"></div>
 
@@ -330,7 +331,8 @@
           <p>Embark on awesome math challenges for Grade {{ g }} explorers!</p>
           <a href="{{ final }}" class="enter-btn">Start Adventure! →</a>
         </div>
-      {% endwith %}{% endwith %}
+      {% endwith %}
+      {% endwith %}
     {% endfor %}
 
     {% url 'core:grade_detail' 'SHSAT' as url_ns_shsat %}
