@@ -201,4 +201,46 @@ Sample:
 - JSON responses follow REST conventions
 - Can use fetch(), Axios, or HTMX to access
 
+==============================
+XLSX Parser: Fresh Server Setup + DB Update
+==============================
+
+Use this when deploying a fresh clone and loading curriculum from `Math_Content.xlsx`.
+
+1. Open terminal in project folder:
+    cd MathLearningSite
+
+2. Create and activate virtual environment:
+    python -m venv .venv
+    # Windows PowerShell:
+    .\.venv\Scripts\Activate.ps1
+    # macOS/Linux:
+    # source .venv/bin/activate
+
+3. Install dependencies:
+    pip install -r requirements.txt
+
+4. Run migrations:
+    python manage.py migrate
+
+5. Put workbook file in place:
+    - Place `Math_Content.xlsx` in the repo root (`MathLearningSite/`), or use `--xlsx` with full path.
+
+6. Run parser/importer:
+    # If file is in repo root:
+    python manage.py import_xlsx_curriculum --xlsx Math_Content.xlsx --prune-standards
+
+    # If file is outside repo root:
+    # python manage.py import_xlsx_curriculum --xlsx ../Math_Content.xlsx --prune-standards
+
+7. (Optional) Create admin user:
+    python manage.py createsuperuser
+
+8. Start server:
+    python manage.py runserver
+
+Notes:
+- `--prune-standards` deletes standards/domains for workbook grades that are no longer in the sheet file.
+- Re-running the importer updates existing rows and adds new rows (safe for repeat syncs).
+
 
