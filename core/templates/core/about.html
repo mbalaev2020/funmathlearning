@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us | Fun Learning Math{% endblock %}
+
+{% block content %}
+
+<style>
+  .about-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 20px;
+    font-family: 'Comic Neue', cursive;
+    animation: fadeIn 0.8s ease-in-out;
+  }
+
+  .about-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .about-header h1 {
+    font-size: 48px;
+    color: #2563eb;
+    margin-bottom: 15px;
+  }
+
+  .about-header p {
+    font-size: 20px;
+    color: #475569;
+  }
+
+  .about-card {
+    background: white;
+    border-radius: 20px;
+    padding: 35px;
+    margin-bottom: 35px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    transition: 0.3s ease;
+  }
+
+  .about-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .about-card h2 {
+    color: #1e3a8a;
+    margin-bottom: 20px;
+  }
+
+  .about-card p {
+    line-height: 1.8;
+    color: #334155;
+    margin-bottom: 15px;
+  }
+
+  .features-list {
+    padding-left: 20px;
+  }
+
+  .features-list li {
+    margin-bottom: 12px;
+    line-height: 1.7;
+    color: #334155;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<div class="about-wrapper">
+
+  <div class="about-header">
+    <h1>About Website</h1>
+    <p>Supporting Mathematics Education Across New York State</p>
+  </div>
+
+  <div class="about-card">
+    <p>
+      In 2010, New York State introduced the Common Core State Standards,
+      marking a shift away from memorization-based instruction and toward
+      deeper reasoning, conceptual understanding, and the application of
+      mathematics to real-life situations.
+    </p>
+
+    <p>
+      Over time, the state refined this framework and ultimately replaced it
+      with the <strong>New York State Next Generation Mathematics Learning Standards</strong>,
+      which were fully rolled out by the 2022–2023 school year. These updated
+      standards maintain the rigor and coherence of the Common Core while
+      better reflecting age-appropriate expectations for students.
+    </p>
+  </div>
+
+  <div class="about-card">
+    <h2>Core Features of New York State Mathematics Standards</h2>
+    <ul class="features-list">
+      <li>
+        <strong>Progressive Structure:</strong> Instruction begins with essential
+        foundational concepts, such as counting and early algebraic thinking,
+        and gradually advances to more complex, multi-step problem solving in
+        upper grades.
+      </li>
+
+      <li>
+        <strong>Conceptual Emphasis:</strong> Students are encouraged to
+        understand the reasoning behind mathematical methods rather than simply
+        memorizing formulas or procedures.
+      </li>
+
+      <li>
+        <strong>State-Specific Revisions:</strong> In 2017, the New York State
+        Education Department introduced targeted adjustments, including coin
+        identification in Kindergarten and refinements to algebra content
+        across grade levels.
+      </li>
+
+      <li>
+        <strong>Assessment Alignment:</strong> State math exams continue to
+        reflect high-level reasoning skills consistent with the rigor
+        established under the Common Core framework.
+      </li>
+
+      <li>
+        <strong>Instructional Tools:</strong> Educators and students commonly
+        use digital practice platforms to reinforce skills aligned with
+        college and career readiness goals.
+      </li>
+    </ul>
+  </div>
+
+  <div class="about-card">
+    <h2>Our Mission</h2>
+    <p>
+      Our platform is designed to support students, educators, and families by
+      aligning with the New York State Next Generation Mathematics Learning
+      Standards.
+    </p>
+
+    <p>
+      We strive to strengthen foundational math skills, encourage conceptual
+      understanding, provide structured standards-aligned practice, and build
+      confidence in mathematical thinking.
+    </p>
+
+    <p>
+      Although the current standards evolved from the original 2010 adoption,
+      they are now officially recognized as the New York State Next Generation
+      Mathematics Learning Standards — representing a state-tailored approach
+      to rigorous and meaningful mathematics education.
+    </p>
+  </div>
+
+</div>
+
+{% endblock %}

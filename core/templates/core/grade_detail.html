@@ -1,166 +1,121 @@
 {% extends "base.html" %}
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}Grade {{ grade.level }}{% endblock %}
+{% block body_class %}grade-{{ grade.level }}{% endblock %}
 
 {% block content %}
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap');
 
 /* ===============================
-   BODY SKY BACKGROUND
+   HERO SECTION
 ================================= */
 
-body {
-    font-family: 'Comic Neue', cursive;
-    background: linear-gradient(135deg, #67c4ef 0%, #568eaa 50%, #5491b2 100%);
-    overflow-x: hidden;
+.grade-hero {
+    text-align: center;
+    padding: 100px 20px 60px 20px;
     position: relative;
-    color: white;
+    z-index: 3;
+}
+
+.grade-hero h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.grade-hero p {
+    font-size: 18px;
+    opacity: 0.85;
 }
 
 /* ===============================
-   ⭐ SHOOTING STARS (FIXED)
+   SUN & MOON (ONLY VISIBLE 3–5)
 ================================= */
 
-.shooting-star {
-    position: fixed;   /* FIXED so they don't scroll */
-    width: 3px;
-    height: 3px;
-    background: #ffffff;
-    border-radius: 50%;
-    box-shadow:
-        0 0 6px white,
-        0 0 12px #facc15,
-        0 0 20px #fbbf24;
-    opacity: 0;
-    animation: shoot linear infinite;
-    z-index: 1;
-    pointer-events: none;
+body.grade-3 .sun,
+body.grade-4 .sun,
+body.grade-5 .sun,
+body.grade-3 .moon,
+body.grade-4 .moon,
+body.grade-5 .moon {
+    display: block;
 }
-
-.shooting-star:nth-child(1)  { top: 8%;  left: -10%; animation-duration: 6s;  animation-delay: 0s; }
-.shooting-star:nth-child(2)  { top: 18%; left: -15%; animation-duration: 8s;  animation-delay: 2s; }
-.shooting-star:nth-child(3)  { top: 28%; left: -12%; animation-duration: 7s;  animation-delay: 4s; }
-.shooting-star:nth-child(4)  { top: 38%; left: -18%; animation-duration: 9s;  animation-delay: 6s; }
-.shooting-star:nth-child(5)  { top: 48%; left: -14%; animation-duration: 10s; animation-delay: 1s; }
-.shooting-star:nth-child(6)  { top: 58%; left: -11%; animation-duration: 7s;  animation-delay: 3s; }
-.shooting-star:nth-child(7)  { top: 68%; left: -16%; animation-duration: 8s;  animation-delay: 5s; }
-.shooting-star:nth-child(8)  { top: 78%; left: -13%; animation-duration: 9s;  animation-delay: 7s; }
-
-@keyframes shoot {
-    0%   { opacity: 0; transform: translate(0, 0) scale(1); }
-    10%  { opacity: 1; }
-    100% { opacity: 0; transform: translate(130vw, -60vh) scale(0.5); }
-}
-
-/* ===============================
-   ☀️🌙 SUN & MOON (FIXED)
-================================= */
 
 .sun, .moon {
-    position: fixed;   /* FIXED so they don't scroll */
-    top: 80px;
+    display: none;
+    position: fixed;
+    top: 120px;
     left: -120px;
-    width: 90px;
-    height: 90px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
-    z-index: 2;
     opacity: 0;
-    pointer-events: none;
-    animation: skyMove 10s linear infinite;
+    animation: skyMove 14s linear infinite;
+    z-index: 2;
 }
 
 .sun {
     background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
-    box-shadow:
-        0 0 30px #facc15,
-        0 0 60px #f59e0b,
-        0 0 90px #fde047;
+    box-shadow: 0 0 40px #facc15, 0 0 80px #f59e0b;
 }
 
 .moon {
     background: #e5e7eb;
-    box-shadow:
-        0 0 20px #cbd5e1,
-        0 0 40px #94a3b8;
-    animation-delay: 5s;
-}
-
-.moon::after {
-    content: '';
-    position: absolute;
-    top: 25px;
-    left: 30px;
-    width: 22px;
-    height: 22px;
-    background: #cbd5e1;
-    border-radius: 50%;
-    opacity: 0.6;
+    box-shadow: 0 0 30px #cbd5e1;
+    animation-delay: 7s;
 }
 
 @keyframes skyMove {
     0%   { left: -120px; opacity: 0; }
     10%  { opacity: 1; }
-    50%  { left: 50%; transform: translateX(-50%); opacity: 1; }
+    50%  { left: 50%; transform: translateX(-50%); }
     90%  { opacity: 1; }
     100% { left: 110%; opacity: 0; }
 }
 
 /* ===============================
-   PAGE HEADER
+   DOMAIN GRID
 ================================= */
 
-.page-header {
-    text-align: center;
-    margin-bottom: 50px;
-    position: relative;
-    z-index: 3;
-}
-
-.page-header h1 {
-    font-size: 42px;
-    font-family: 'Fredoka One', cursive;
-    margin-bottom: 10px;
-}
-
-.page-header p {
-    font-size: 18px;
-    opacity: 0.9;
-}
-
-/* ===============================
-   GRID
-================================= */
-
-.grid {
+.domain-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 30px;
-    position: relative;
-    z-index: 3;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-bottom: 100px;
 }
 
-/* ===============================
-   CARD (GLASS STYLE)
-================================= */
-
-.card {
+.domain-card {
     padding: 30px;
-    border-radius: 18px;
+    border-radius: 20px;
     backdrop-filter: blur(12px);
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
     transition: 0.3s ease;
 }
 
-.card:hover {
-    transform: translateY(-6px);
-    background: rgba(255,255,255,0.12);
+/* Dark glass (3–5 only) */
+body.grade-3 .domain-card,
+body.grade-4 .domain-card,
+body.grade-5 .domain-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
 }
 
-.card h3 {
-    color: white;
+/* Light glass (other grades) */
+body:not(.grade-3):not(.grade-4):not(.grade-5) .domain-card {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.domain-card:hover {
+    transform: translateY(-10px);
+}
+
+.domain-card h3 {
+    font-family: 'Fredoka', sans-serif;
+    margin-bottom: 20px;
 }
 
 /* ===============================
@@ -168,78 +123,66 @@ body {
 ================================= */
 
 .standard-link {
-    text-decoration: none;
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.1);
-    transition: 0.25s ease;
-    color: white;
-    font-weight: 500;
     display: block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    text-decoration: none;
+    transition: 0.2s ease;
 }
 
-.standard-link:hover {
-    background: rgba(255,255,255,0.2);
+/* Dark links */
+body.grade-3 .standard-link,
+body.grade-4 .standard-link,
+body.grade-5 .standard-link {
+    background: rgba(255,255,255,0.12);
+    color: white;
 }
 
-.no-standards {
-    opacity: 0.6;
+body.grade-3 .standard-link:hover,
+body.grade-4 .standard-link:hover,
+body.grade-5 .standard-link:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateX(6px);
 }
+
+/* Light links */
+body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link {
+    background: rgba(0,0,0,0.05);
+    color: #1e293b;
+}
+
+body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link:hover {
+    background: rgba(0,0,0,0.1);
+    transform: translateX(6px);
+}
+
 </style>
-
-
-<!-- Shooting Stars -->
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
-<div class="shooting-star"></div>
 
 <!-- Sun & Moon -->
 <div class="sun"></div>
 <div class="moon"></div>
 
-
-<div class="page-header">
-    <h1>{{ page_title }}</h1>
-    <p>{{ description }}</p>
+<!-- HERO -->
+<div class="grade-hero">
+    <h1>Grade {{ grade.level }}</h1>
+    <p>Explore domains and standards for Grade {{ grade.level }}.</p>
 </div>
 
-<div class="grid">
+<!-- DOMAIN GRID -->
+<div class="domain-grid">
+    {% for domain in grade.domains.all %}
+        <div class="domain-card">
+            <h3>{{ domain.name }}</h3>
 
-    {% if grade %}
-        {% for domain in grade.domains.all %}
-
-            <div class="card">
-                <h3 style="margin-bottom:20px;">
-                    {{ domain.name }}
-                </h3>
-
-                {% if domain.standards.all %}
-                    <div style="display:flex;flex-direction:column;gap:14px;">
-
-                        {% for standard in domain.standards.all %}
-                            <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}"
-                               class="standard-link"
-                            >
-                                <strong>{{ standard.code }}</strong> —
-                                {{ standard.description }}
-                            </a>
-                        {% endfor %}
-
-                    </div>
-                {% else %}
-                    <p class="no-standards">No standards available.</p>
-                {% endif %}
-
-            </div>
-
-        {% endfor %}
-    {% endif %}
-
+            {% for standard in domain.standards.all %}
+                <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}"
+                   class="standard-link">
+                    <strong>{{ standard.code }}</strong> — {{ standard.description }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endfor %}
 </div>
 
 {% endblock %}
