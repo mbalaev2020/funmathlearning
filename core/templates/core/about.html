@@ -6,60 +6,122 @@
 {% block content %}
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Comic+Neue:wght@400;700&display=swap');
+
   .about-wrapper {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 80px 20px;
+    max-width: 1200px;
+    margin: 0 auto 30px;
+    padding: 10px 20px 20px;
     font-family: 'Comic Neue', cursive;
-    animation: fadeIn 0.8s ease-in-out;
+    animation: fadeIn 0.7s ease-in-out;
+    position: relative;
+    z-index: 3;
   }
 
-  .about-header {
+  .about-hero {
     text-align: center;
-    margin-bottom: 60px;
+    padding: 70px 20px 44px;
+    margin-bottom: 30px;
+    color: #1e293b;
+    position: relative;
+    z-index: 3;
   }
 
-  .about-header h1 {
-    font-size: 48px;
-    color: #2563eb;
-    margin-bottom: 15px;
+  .sun,
+  .moon {
+    position: absolute;
+    top: 120px;
+    left: -120px;
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    opacity: 0;
+    animation: skyMove 10s linear infinite;
+    z-index: 2;
+    border-radius: 50%;
   }
 
-  .about-header p {
-    font-size: 20px;
-    color: #475569;
+  .sun {
+    background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
+    box-shadow: 0 0 40px #facc15, 0 0 80px #f59e0b;
   }
 
-  .about-card {
-    background: white;
+  .moon {
+    background: #e5e7eb;
+    box-shadow: 0 0 30px #cbd5e1;
+    animation-delay: 10s;
+  }
+
+  @keyframes skyMove {
+    0% { left: -120px; opacity: 0; }
+    10% { opacity: 1; }
+    50% { left: 50%; transform: translateX(-50%); }
+    90% { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+  }
+
+  .about-hero h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    margin: 0 0 14px;
+  }
+
+  .about-hero p {
+    margin: 0 auto;
+    max-width: 760px;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    opacity: 0.85;
+  }
+
+  .about-grid {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .about-card,
+  .about-card-wide {
+    background: rgba(255, 255, 255, 0.7);
     border-radius: 20px;
-    padding: 35px;
-    margin-bottom: 35px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(12px);
     transition: 0.3s ease;
   }
 
-  .about-card:hover {
-    transform: translateY(-6px);
+  .about-card-wide {
+    margin-top: 30px;
   }
 
-  .about-card h2 {
+  .about-card:hover,
+  .about-card-wide:hover {
+    transform: translateY(-10px);
+  }
+
+  .about-card h2,
+  .about-card-wide h2 {
+    font-family: 'Fredoka', sans-serif;
     color: #1e3a8a;
-    margin-bottom: 20px;
+    margin: 0 0 16px;
+    font-size: 1.45rem;
   }
 
-  .about-card p {
+  .about-card p,
+  .about-card-wide p {
     line-height: 1.8;
     color: #334155;
-    margin-bottom: 15px;
+    margin: 0 0 14px;
   }
 
   .features-list {
-    padding-left: 20px;
+    margin: 0;
+    padding-left: 18px;
   }
 
   .features-list li {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     line-height: 1.7;
     color: #334155;
   }
@@ -74,89 +136,66 @@
       transform: translateY(0);
     }
   }
+
+  @media (max-width: 768px) {
+    .about-wrapper {
+      padding: 12px;
+    }
+
+    .about-hero {
+      padding: 60px 12px 34px;
+    }
+  }
 </style>
+
+<div class="sun"></div>
+<div class="moon"></div>
 
 <div class="about-wrapper">
 
-  <div class="about-header">
-    <h1>About Website</h1>
+  <div class="about-hero">
+    <h1>About Us</h1>
     <p>Supporting Mathematics Education Across New York State</p>
   </div>
 
-  <div class="about-card">
-    <p>
-      In 2010, New York State introduced the Common Core State Standards,
-      marking a shift away from memorization-based instruction and toward
-      deeper reasoning, conceptual understanding, and the application of
-      mathematics to real-life situations.
-    </p>
+  <div class="about-grid">
+    <div class="about-card">
+      <h2>How It Started</h2>
+      <p>
+        In 2010, New York State adopted the Common Core State Standards and began
+        moving from memorization-focused instruction to deeper reasoning and real-life
+        math application.
+      </p>
 
-    <p>
-      Over time, the state refined this framework and ultimately replaced it
-      with the <strong>New York State Next Generation Mathematics Learning Standards</strong>,
-      which were fully rolled out by the 2022–2023 school year. These updated
-      standards maintain the rigor and coherence of the Common Core while
-      better reflecting age-appropriate expectations for students.
-    </p>
+      <p>
+        The framework later evolved into the
+        <strong>New York State Next Generation Mathematics Learning Standards</strong>,
+        fully implemented by the 2022-2023 school year.
+      </p>
+    </div>
+
+    <div class="about-card">
+      <h2>Our Mission</h2>
+      <p>
+        We help students, teachers, and families build confidence in math through
+        standards-aligned learning paths, practice tools, and clear progress tracking.
+      </p>
+      <p>
+        Our goal is simple: make high-quality math learning structured, engaging,
+        and accessible for every learner.
+      </p>
+    </div>
   </div>
 
-  <div class="about-card">
-    <h2>Core Features of New York State Mathematics Standards</h2>
+  <div class="about-card-wide">
+    <h2>Core Features of NY Mathematics Standards</h2>
     <ul class="features-list">
-      <li>
-        <strong>Progressive Structure:</strong> Instruction begins with essential
-        foundational concepts, such as counting and early algebraic thinking,
-        and gradually advances to more complex, multi-step problem solving in
-        upper grades.
-      </li>
-
-      <li>
-        <strong>Conceptual Emphasis:</strong> Students are encouraged to
-        understand the reasoning behind mathematical methods rather than simply
-        memorizing formulas or procedures.
-      </li>
-
-      <li>
-        <strong>State-Specific Revisions:</strong> In 2017, the New York State
-        Education Department introduced targeted adjustments, including coin
-        identification in Kindergarten and refinements to algebra content
-        across grade levels.
-      </li>
-
-      <li>
-        <strong>Assessment Alignment:</strong> State math exams continue to
-        reflect high-level reasoning skills consistent with the rigor
-        established under the Common Core framework.
-      </li>
-
-      <li>
-        <strong>Instructional Tools:</strong> Educators and students commonly
-        use digital practice platforms to reinforce skills aligned with
-        college and career readiness goals.
-      </li>
+      <li><strong>Progressive Structure:</strong> Foundational concepts build into multi-step problem solving across grade levels.</li>
+      <li><strong>Conceptual Emphasis:</strong> Students learn the "why" behind methods, not only the final answer.</li>
+      <li><strong>State Revisions:</strong> New York refined content to better fit age-appropriate expectations and instruction.</li>
+      <li><strong>Assessment Alignment:</strong> State exams continue to measure reasoning and mathematical communication.</li>
+      <li><strong>Practical Tools:</strong> Digital practice supports classroom instruction and at-home reinforcement.</li>
     </ul>
-  </div>
-
-  <div class="about-card">
-    <h2>Our Mission</h2>
-    <p>
-      Our platform is designed to support students, educators, and families by
-      aligning with the New York State Next Generation Mathematics Learning
-      Standards.
-    </p>
-
-    <p>
-      We strive to strengthen foundational math skills, encourage conceptual
-      understanding, provide structured standards-aligned practice, and build
-      confidence in mathematical thinking.
-    </p>
-
-    <p>
-      Although the current standards evolved from the original 2010 adoption,
-      they are now officially recognized as the New York State Next Generation
-      Mathematics Learning Standards — representing a state-tailored approach
-      to rigorous and meaningful mathematics education.
-    </p>
   </div>
 
 </div>

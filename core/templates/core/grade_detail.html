@@ -43,14 +43,14 @@ body.grade-5 .moon {
 
 .sun, .moon {
     display: none;
-    position: fixed;
+    position: absolute;
     top: 120px;
     left: -120px;
     width: 80px;
     height: 80px;
     border-radius: 50%;
     opacity: 0;
-    animation: skyMove 14s linear infinite;
+    animation: skyMove 10s linear infinite;
     z-index: 2;
 }
 
@@ -62,7 +62,7 @@ body.grade-5 .moon {
 .moon {
     background: #e5e7eb;
     box-shadow: 0 0 30px #cbd5e1;
-    animation-delay: 7s;
+    animation-delay: 10s; /* start after sun finishes one full pass */
 }
 
 @keyframes skyMove {
