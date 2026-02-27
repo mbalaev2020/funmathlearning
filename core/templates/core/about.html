@@ -9,120 +9,199 @@
   @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Comic+Neue:wght@400;700&display=swap');
 
   .about-wrapper {
-    max-width: 1200px;
-    margin: 0 auto 30px;
-    padding: 10px 20px 20px;
+    max-width: 1180px;
+    margin: 0 auto 24px;
+    padding: 86px 18px 24px;
     font-family: 'Comic Neue', cursive;
-    animation: fadeIn 0.7s ease-in-out;
+    animation: fadeIn 0.55s ease-out;
     position: relative;
     z-index: 3;
+    isolation: isolate;
+  }
+
+  .about-sky {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    height: 92px;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
   }
 
   .about-hero {
-    text-align: center;
-    padding: 70px 20px 44px;
-    margin-bottom: 30px;
-    color: #1e293b;
+    margin-top: 0;
+    padding: 36px 24px 26px;
+    margin-bottom: 22px;
+    color: white;
     position: relative;
-    z-index: 3;
+    z-index: 2;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #1d4ed8 100%);
+    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.28);
+    overflow: hidden;
+    animation: heroLift 0.6s ease-out;
   }
 
   .sun,
   .moon {
     position: absolute;
-    top: 120px;
-    left: -120px;
-    width: 80px;
-    height: 80px;
-    border-radius: 24px;
-    opacity: 0;
-    animation: skyMove 10s linear infinite;
-    z-index: 2;
+    top: 14px;
+    left: -90px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
+    opacity: 0;
+    z-index: 0;
+    filter: saturate(0.9);
   }
 
   .sun {
     background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
-    box-shadow: 0 0 40px #facc15, 0 0 80px #f59e0b;
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.8), 0 0 44px rgba(245, 158, 11, 0.6);
+    animation: sunPass 14s linear infinite;
   }
 
   .moon {
-    background: #e5e7eb;
-    box-shadow: 0 0 30px #cbd5e1;
-    animation-delay: 10s;
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.98), 0 0 46px rgba(226, 232, 240, 0.92);
+    animation: moonPass 14s linear infinite;
   }
 
-  @keyframes skyMove {
-    0% { left: -120px; opacity: 0; }
-    10% { opacity: 1; }
-    50% { left: 50%; transform: translateX(-50%); }
-    90% { opacity: 1; }
-    100% { left: 110%; opacity: 0; }
+  .about-hero::before {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    right: -90px;
+    top: -90px;
+    background: rgba(255, 255, 255, 0.16);
+    animation: glowDrift 9s ease-in-out infinite;
+  }
+
+  .about-hero::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    left: -70px;
+    bottom: -88px;
+    background: rgba(255, 255, 255, 0.11);
+    animation: glowDrift 11s ease-in-out infinite reverse;
   }
 
   .about-hero h1 {
     font-family: 'Fredoka', sans-serif;
     font-size: clamp(2rem, 4.5vw, 3.2rem);
-    margin: 0 0 14px;
+    margin: 0 0 8px;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 2px 10px rgba(15, 23, 42, 0.35);
   }
 
   .about-hero p {
-    margin: 0 auto;
+    margin: 0 auto 18px;
     max-width: 760px;
-    font-size: 1.15rem;
-    line-height: 1.65;
-    opacity: 0.85;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 8px rgba(15, 23, 42, 0.3);
+  }
+
+  .about-badges {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-badge {
+    background: rgba(255, 255, 255, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    animation: badgeFloat 3.4s ease-in-out infinite;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+
+  .about-badge:nth-child(2) {
+    animation-delay: 0.45s;
+  }
+
+  .about-badge:nth-child(3) {
+    animation-delay: 0.9s;
   }
 
   .about-grid {
     display: grid;
-    gap: 30px;
+    gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 
   .about-card,
   .about-card-wide {
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 20px;
-    padding: 30px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(12px);
-    transition: 0.3s ease;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 16px;
+    padding: 22px;
+    border: 1px solid rgba(30, 41, 59, 0.1);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: cardIn 0.55s ease-out both;
   }
 
   .about-card-wide {
-    margin-top: 30px;
+    margin-top: 16px;
+    animation-delay: 0.2s;
+  }
+
+  .about-grid .about-card:nth-child(1) {
+    animation-delay: 0.06s;
+  }
+
+  .about-grid .about-card:nth-child(2) {
+    animation-delay: 0.14s;
   }
 
   .about-card:hover,
   .about-card-wide:hover {
-    transform: translateY(-10px);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
   }
 
   .about-card h2,
   .about-card-wide h2 {
     font-family: 'Fredoka', sans-serif;
-    color: #1e3a8a;
-    margin: 0 0 16px;
-    font-size: 1.45rem;
+    color: #1e40af;
+    margin: 0 0 10px;
+    font-size: 1.3rem;
   }
 
   .about-card p,
   .about-card-wide p {
-    line-height: 1.8;
+    line-height: 1.68;
     color: #334155;
-    margin: 0 0 14px;
+    margin: 0 0 10px;
   }
 
   .features-list {
     margin: 0;
-    padding-left: 18px;
+    padding-left: 16px;
   }
 
   .features-list li {
-    margin-bottom: 10px;
-    line-height: 1.7;
+    margin-bottom: 8px;
+    line-height: 1.62;
     color: #334155;
   }
 
@@ -137,25 +216,133 @@
     }
   }
 
+  @keyframes sunPass {
+    0% {
+      left: -90px;
+      transform: translateY(0);
+      opacity: 0;
+    }
+    6% {
+      opacity: 0.95;
+    }
+    24% {
+      left: 50%;
+      transform: translate(-50%, -10px);
+      opacity: 0.95;
+    }
+    42% {
+      opacity: 0.95;
+    }
+    48%, 100% {
+      left: calc(100% + 90px);
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes moonPass {
+    0%, 50% {
+      left: -90px;
+      transform: translateY(0);
+      opacity: 0;
+    }
+    56% {
+      opacity: 0.98;
+    }
+    74% {
+      left: 50%;
+      transform: translate(-50%, -10px);
+      opacity: 0.98;
+    }
+    92% {
+      opacity: 0.98;
+    }
+    98%, 100% {
+      left: calc(100% + 90px);
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes heroLift {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cardIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes badgeFloat {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+
+  @keyframes glowDrift {
+    0%, 100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(0, -8px, 0) scale(1.03);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-wrapper,
+    .about-hero,
+    .sun,
+    .moon,
+    .about-hero::before,
+    .about-hero::after,
+    .about-badge,
+    .about-card,
+    .about-card-wide {
+      animation: none !important;
+    }
+  }
+
   @media (max-width: 768px) {
     .about-wrapper {
-      padding: 12px;
+      padding: 64px 8px 8px;
     }
 
     .about-hero {
-      padding: 60px 12px 34px;
+      padding: 26px 14px 20px;
     }
   }
 </style>
 
-<div class="sun"></div>
-<div class="moon"></div>
-
 <div class="about-wrapper">
+  <div class="about-sky">
+    <div class="sun"></div>
+    <div class="moon"></div>
+  </div>
 
   <div class="about-hero">
     <h1>About Us</h1>
     <p>Supporting Mathematics Education Across New York State</p>
+    <div class="about-badges">
+      <span class="about-badge">Standards Aligned</span>
+      <span class="about-badge">Student Friendly</span>
+      <span class="about-badge">Teacher Guided</span>
+    </div>
   </div>
 
   <div class="about-grid">

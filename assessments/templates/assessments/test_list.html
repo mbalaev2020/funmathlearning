@@ -2,38 +2,156 @@
 {% block title %}Tests{% endblock %}
 
 {% block content %}
-<h2>Available Tests</h2>
+<style>
+  .tests-wrap {
+    max-width: 1150px;
+    margin: 0 auto;
+  }
 
-<ul>
-  {% for t in tests %}
-    <li>
-      <strong>{{ t.title }}</strong> ({{ t.get_test_type_display }})
-      <a href="{% url 'assessments:start' t.id %}">Start / Resume →</a>
+  .tests-hero {
+    background: linear-gradient(135deg, #67c4ef 0%, #568eaa 50%, #5491b2 100%);
+    color: white;
+    border-radius: 22px;
+    padding: 36px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+  }
 
-      {% with progress=test_progress.forloop.counter0 %}         <ul>
-          {% for s in progress.skillsets %}
-            <li>
-              {% if s.completed %}
-                ✅ {{ s.title }}
+  .tests-hero h1 {
+    margin: 0 0 8px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  }
+
+  .tests-hero p {
+    margin: 0;
+    opacity: 0.95;
+    font-size: 1rem;
+  }
+
+  .grade-section {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(8px);
+  }
+
+  .grade-title {
+    margin: 0 0 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.2rem;
+    color: #0f172a;
+  }
+
+  .tests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .test-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .test-title {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 1rem;
+  }
+
+  .test-meta {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.86rem;
+  }
+
+  .test-bottom {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .chip.unlocked {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .chip.locked {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .start-btn {
+    text-decoration: none;
+    background: #0ea5e9;
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+  }
+
+  .start-btn:hover {
+    background: #0284c7;
+  }
+
+  .empty {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 18px;
+    color: #475569;
+  }
+</style>
+
+<div class="tests-wrap">
+  <div class="tests-hero">
+    <h1>Available Tests</h1>
+    <p>Select your test by grade and continue where you left off.</p>
+  </div>
+
+  {% for section in grade_sections %}
+    <section class="grade-section">
+      <h2 class="grade-title">{{ section.title }}</h2>
+
+      <div class="tests-grid">
+        {% for item in section.items %}
+          <article class="test-card">
+            <h3 class="test-title">{{ item.test.title }}</h3>
+            <p class="test-meta">{{ item.test.get_test_type_display }} · {{ item.progress.skillsets|length }} sections</p>
+
+            <div class="test-bottom">
+              {% if item.progress.unlocked %}
+                <span class="chip unlocked">Unlocked</span>
               {% else %}
-                ❌ {{ s.title }}
+                <span class="chip locked">Locked</span>
               {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
 
-        <p>
-          Status:
-          {% if progress.unlocked %}
-            ✅ Test Unlocked
-          {% else %}
-            🔒 Locked – Complete all SkillSets
-          {% endif %}
-        </p>
-      {% endwith %}
-    </li>
+              <a class="start-btn" href="{% url 'assessments:start' item.test.id %}">Start / Resume</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
   {% empty %}
-    <li>No tests available.</li>
+    <div class="empty">No tests available.</div>
   {% endfor %}
-</ul>
+</div>
 {% endblock %}

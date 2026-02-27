@@ -7,11 +7,25 @@ from gamification.serializers import TestProgressSerializer
 
 @login_required
 def test_list(request):
-    tests = Test.objects.all()
-    test_progress = [TestProgressSerializer(t, context={'request': request}).data for t in tests]
+    tests = Test.objects.select_related("grade").order_by("grade__level", "title")
+    grouped_tests = {}
+    ungraded_key = "Other Tests"
+
+    for test in tests:
+        progress = TestProgressSerializer(test, context={"request": request}).data
+        key = str(test.grade) if test.grade else ungraded_key
+        grouped_tests.setdefault(key, []).append({
+            "test": test,
+            "progress": progress,
+        })
+
+    grade_sections = [
+        {"title": title, "items": items}
+        for title, items in grouped_tests.items()
+    ]
+
     return render(request, "assessments/test_list.html", {
-        "tests": tests,
-        "test_progress": test_progress
+        "grade_sections": grade_sections,
     })
 
 @login_required
