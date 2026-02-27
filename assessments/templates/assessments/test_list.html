@@ -112,6 +112,57 @@
     background: #0284c7;
   }
 
+  .sections {
+    margin-top: 10px;
+  }
+
+  .sections details {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+
+  .sections summary {
+    cursor: pointer;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .section-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 6px;
+    max-height: 170px;
+    overflow: auto;
+  }
+
+  .section-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    color: #334155;
+  }
+
+  .section-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 8px 10px;
+    color: #334155;
+    text-decoration: none;
+  }
+
+  .section-link:hover {
+    background: #eef6ff;
+    color: #0f172a;
+  }
+
   .empty {
     background: rgba(255, 255, 255, 0.78);
     border: 1px solid rgba(15, 23, 42, 0.08);
@@ -145,6 +196,28 @@
               {% endif %}
 
               <a class="start-btn" href="{% url 'assessments:start' item.test.id %}">Start / Resume</a>
+            </div>
+
+            <div class="sections">
+              <details>
+                <summary>View Sections</summary>
+                <ul class="section-list">
+                  {% for s in item.progress.skillsets %}
+                    <li class="section-item">
+                      <a class="section-link" href="{% url 'practice:start' s.id %}">
+                        {% if s.completed %}
+                          <span>✅</span>
+                        {% else %}
+                          <span>❌</span>
+                        {% endif %}
+                        <span>{{ s.title }}</span>
+                      </a>
+                    </li>
+                  {% empty %}
+                    <li class="section-item">No sections linked yet.</li>
+                  {% endfor %}
+                </ul>
+              </details>
             </div>
           </article>
         {% endfor %}

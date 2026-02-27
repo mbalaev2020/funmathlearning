@@ -341,6 +341,7 @@
           <div class="dropdown-content">
             {% if user.is_authenticated %}
               <a>Hello, {{ user.username }}</a>
+              <a href="{% url 'core:home' %}">Home</a>
               <a href="{% url 'core:about' %}">About</a>
               <a href="{% url 'practice:skillset_list' %}">Practice</a>
               <a href="{% url 'assessments:list' %}">Tests</a>
@@ -349,8 +350,10 @@
                 <button type="submit">Logout</button>
               </form>
             {% else %}
+              <a href="{% url 'core:home' %}">Home</a>
+              <a href="{% url 'core:about' %}">About</a>
               <a href="{% url 'login' %}">Log in</a>
-              <a href="{% url 'register' %}">Register</a>
+              <a href="{% url 'core:register' %}">Register</a>
             {% endif %}
           </div>
         </div>
