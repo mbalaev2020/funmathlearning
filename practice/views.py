@@ -25,19 +25,32 @@ def practice_start(request, skillset_id):
             question__skill_set=skillset
         ).delete()
 
-    # Only count questions the user got right
-    correct = Attempt.objects.filter(
+    # Move forward by unanswered questions, not only correct ones.
+    answered = Attempt.objects.filter(
         user=request.user,
         question__skill_set=skillset,
-        is_correct=True
     ).values_list("question_id", flat=True)
 
     q = PracticeQuestion.objects.filter(
         skill_set=skillset
-    ).exclude(id__in=correct).first()
+    ).exclude(id__in=answered).first()
 
     if q:
         return redirect("practice:question", skillset_id=skillset.id, q_id=q.id)
+
+    total = PracticeQuestion.objects.filter(skill_set=skillset).count()
+    correct = Attempt.objects.filter(
+        user=request.user,
+        question__skill_set=skillset,
+        is_correct=True
+    ).values("question_id").distinct().count()
+
+    from .models import UserSkillProgress
+    UserSkillProgress.objects.update_or_create(
+        user=request.user,
+        skill_set=skillset,
+        defaults={"is_mastered": total > 0 and correct == total}
+    )
 
     return render(request, "practice/completed.html", {"skillset": skillset})
 
@@ -46,44 +59,32 @@ def question_view(request, skillset_id, q_id):
     skillset = get_object_or_404(SkillSet, pk=skillset_id)
     question = get_object_or_404(PracticeQuestion, pk=q_id, skill_set=skillset)
 
-    # Count total and correct questions for progress bar
+    # Count total/correct for progress indicator
     total = PracticeQuestion.objects.filter(skill_set=skillset).count()
-    correct = Attempt.objects.filter(user=request.user, question__skill_set=skillset, is_correct=True).count()
+    correct = Attempt.objects.filter(
+        user=request.user,
+        question__skill_set=skillset,
+        is_correct=True
+    ).values("question_id").distinct().count()
     remaining = total - correct
 
     if request.method == "POST":
         sel = request.POST.get("choice")
-        is_ok = sel == question.correct_answer
-
-        Attempt.objects.update_or_create(
-            user=request.user, question=question,
-            defaults={"selected": sel, "is_correct": is_ok},
-        )
-
-        if not is_ok:
+        if not sel:
             return render(request, "practice/question.html", {
-                "skillset": skillset, "question": question,
-                "selected": sel, "is_correct": False,
-                "show_result": True,
-                "message": "Try again until you get it right!",
+                "skillset": skillset,
+                "question": question,
+                "message": "Please select an answer before continuing.",
                 "progress": {"total": total, "correct": correct, "remaining": remaining}
             })
 
-        next_q = PracticeQuestion.objects.filter(
-            skill_set=skillset
-        ).exclude(
-            id__in=Attempt.objects.filter(user=request.user, is_correct=True).values_list("question_id", flat=True)
-        ).first()
+        Attempt.objects.update_or_create(
+            user=request.user, question=question,
+            defaults={"selected": sel, "is_correct": sel == question.correct_answer},
+        )
 
-        if not next_q:
-            from .models import UserSkillProgress
-            UserSkillProgress.objects.update_or_create(
-                user=request.user, skill_set=skillset,
-                defaults={"is_mastered": True}
-            )
-            return render(request, "practice/completed.html", {"skillset": skillset})
-
-        return redirect("practice:question", skillset_id=skillset.id, q_id=next_q.id)
+        # Always continue to next unanswered question.
+        return redirect("practice:start", skillset_id=skillset.id)
 
     return render(request, "practice/question.html", {
         "skillset": skillset,

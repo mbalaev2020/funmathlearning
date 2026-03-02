@@ -2,7 +2,7 @@
 
 {% block content %}
   <h2>✅ Skill Set Completed!</h2>
-  <p>You’ve answered all questions in <strong>{{ skillset.title }}</strong> correctly.</p>
+  <p>You’ve finished all questions in <strong>{{ skillset.title }}</strong>.</p>
 
   <a href="{% url 'practice:start' skillset.id %}?reset=1">
     🔁 Retry Attempt

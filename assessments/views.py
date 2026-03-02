@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .models import Test, Question, UserTest, UserAnswer
+from practice.models import UserSkillProgress
 from practice.utils import has_mastered_standard
 from gamification.serializers import TestProgressSerializer
 
@@ -13,10 +14,47 @@ def test_list(request):
 
     for test in tests:
         progress = TestProgressSerializer(test, context={"request": request}).data
+        raw_skillsets = progress.get("skillsets", [])
+
+        # Use distinct skillsets and real mastery records for progress on this page.
+        # This avoids "always complete" behavior for admin users in serializer shortcuts.
+        unique_skillsets = {}
+        for s in raw_skillsets:
+            sid = s.get("id")
+            if sid and sid not in unique_skillsets:
+                unique_skillsets[sid] = {"id": sid, "title": s.get("title", ""), "completed": False}
+
+        skillset_ids = list(unique_skillsets.keys())
+        mastered_ids = set(
+            UserSkillProgress.objects.filter(
+                user=request.user,
+                skill_set_id__in=skillset_ids,
+                is_mastered=True,
+            ).values_list("skill_set_id", flat=True)
+        )
+
+        for sid in unique_skillsets:
+            unique_skillsets[sid]["completed"] = sid in mastered_ids
+
+        skillsets = list(unique_skillsets.values())
+        progress["skillsets"] = skillsets
+
+        # Test progress should be based on answered test questions.
+        total_questions = test.questions.count()
+        user_test = UserTest.objects.filter(user=request.user, test=test).first()
+        answered_questions = (
+            user_test.answers.values("question_id").distinct().count()
+            if user_test else 0
+        )
+        completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
+
         key = str(test.grade) if test.grade else ungraded_key
         grouped_tests.setdefault(key, []).append({
             "test": test,
             "progress": progress,
+            "total_skillsets": total_questions,
+            "completed_skillsets": answered_questions,
+            "completion_percent": completion_percent,
         })
 
     grade_sections = [
