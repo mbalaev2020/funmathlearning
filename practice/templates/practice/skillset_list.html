@@ -1,16 +1,140 @@
 {% extends "base.html" %}
-{% block title %}Skill Sets{% endblock %}
+{% block title %}Practice{% endblock %}
+
 {% block content %}
-<h2>Practice Skill Sets</h2>
-<ul>
-  {% for ss in skillsets %}
-    <li>
-      <a href="{% url 'practice:start' ss.id %}">
-        {{ ss.title }} ({{ ss.practice_questions.count }} questions)
-      </a>
-    </li>
-  {% empty %}
-    <li>No skill sets available.</li>
-  {% endfor %}
-</ul>
+<style>
+  .practice-wrap {
+    max-width: 1150px;
+    margin: 0 auto;
+  }
+
+  .practice-hero {
+    background: linear-gradient(135deg, #67c4ef 0%, #568eaa 50%, #5491b2 100%);
+    color: white;
+    border-radius: 22px;
+    padding: 36px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+  }
+
+  .practice-hero h1 {
+    margin: 0 0 8px;
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  }
+
+  .practice-hero p {
+    margin: 0;
+    opacity: 0.95;
+    font-size: 1rem;
+  }
+
+  .practice-section {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(8px);
+  }
+
+  .practice-title {
+    margin: 0 0 14px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.2rem;
+    color: #0f172a;
+  }
+
+  .practice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .practice-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .practice-card h3 {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 1rem;
+  }
+
+  .practice-meta {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.86rem;
+  }
+
+  .practice-bottom {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .start-btn {
+    text-decoration: none;
+    background: #0ea5e9;
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+  }
+
+  .start-btn:hover {
+    background: #0284c7;
+  }
+
+  .empty {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 18px;
+    color: #475569;
+  }
+</style>
+
+<div class="practice-wrap">
+  <div class="practice-hero">
+    <h1>Practice Sets</h1>
+    <p>Pick a section and continue your practice.</p>
+  </div>
+
+  <section class="practice-section">
+    <h2 class="practice-title">All Skill Sets</h2>
+    <div class="practice-grid">
+      {% for ss in skillsets %}
+        <article class="practice-card">
+          <h3>{{ ss.title }}</h3>
+          <p class="practice-meta">{{ ss.practice_questions.count }} questions</p>
+
+          <div class="practice-bottom">
+            <span class="chip">Ready</span>
+            <a class="start-btn" href="{% url 'practice:start' ss.id %}">Start / Resume</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty">No skill sets available.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
 {% endblock %}
