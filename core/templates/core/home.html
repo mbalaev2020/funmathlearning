@@ -112,99 +112,6 @@
     100% { transform: translate3d(6vw, 18vh, 0); }
   }
 
-  /* ===============================
-     ⭐ SHOOTING STARS (VARIANTS)
-  ================================= */
-
-  .shooting-star {
-    position: absolute;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  /* Fast, small blue star */
-  .shooting-star.fast {
-    width: 4px;
-    height: 4px;
-    border-radius: 999px;
-    background: #facc15;
-    box-shadow:
-      0 0 12px #fde68a,
-      0 0 22px #facc15;
-    animation: shoot-curve-down-a 7.4s linear infinite;
-  }
-
-  /* Slow, bigger golden star */
-  .shooting-star.slow {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: #fbbf24;
-    box-shadow:
-      0 0 14px #fde68a,
-      0 0 26px #facc15;
-    animation: shoot-curve-down-b 9.8s linear infinite;
-  }
-
-  /* Curved “arc” star (warm yellow) */
-  .shooting-star.arc {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: #fcd34d;
-    box-shadow:
-      0 0 14px #fef3c7,
-      0 0 26px #f59e0b;
-    animation: shoot-curve-down-c 8.7s linear infinite;
-  }
-
-  /* common glowing tail for all shooting stars */
-  .shooting-star::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -180px;
-    width: 180px;
-    height: 3px;
-    transform: translateY(-50%);
-    border-radius: 999px;
-    background: linear-gradient(
-      to right,
-      rgba(253, 224, 71, 0),
-      rgba(253, 224, 71, 0.2),
-      rgba(254, 249, 195, 1)
-    );
-    filter: blur(0.8px);
-  }
-
-  .shooting-star.r1 { top: 22%; left: -14%; animation-delay: 0.2s; }
-  .shooting-star.r2 { top: 34%; left: -24%; animation-delay: 1.3s; }
-  .shooting-star.r3 { top: 15%; left: -10%; animation-delay: 2.5s; }
-  .shooting-star.r4 { top: 46%; left: -20%; animation-delay: 3.8s; }
-
-  @keyframes shoot-curve-down-a {
-    0%   { opacity: 0; transform: translate(0, 0) rotate(-8deg); }
-    12%  { opacity: 1; }
-    45%  { transform: translate(52vw, -8vh) rotate(-6deg); }
-    100% { opacity: 0; transform: translate(128vw, 20vh) rotate(-2deg); }
-  }
-
-  @keyframes shoot-curve-down-b {
-    0%   { opacity: 0; transform: translate(0, 0) rotate(-10deg); }
-    10%  { opacity: 1; }
-    50%  { transform: translate(62vw, -14vh) rotate(-5deg); }
-    100% { opacity: 0; transform: translate(132vw, 26vh) rotate(-1deg); }
-  }
-
-  @keyframes shoot-curve-down-c {
-    0%   { opacity: 0; transform: translate(0, 0) rotate(-7deg); }
-    14%  { opacity: 1; }
-    52%  { transform: translate(58vw, -10vh) rotate(-4deg); }
-    100% { opacity: 0; transform: translate(126vw, 22vh) rotate(0deg); }
-  }
 
   /* ===============================
      ☄️ COMET
@@ -536,11 +443,6 @@
   <div class="comet c1"></div>
   <div class="comet c2"></div>
 
-  <!-- Shooting Stars (limited to hero area) -->
-  <div class="shooting-star fast r1"></div>
-  <div class="shooting-star slow r2"></div>
-  <div class="shooting-star arc r3"></div>
-  <div class="shooting-star fast r4"></div>
   <h1>Learn. Practice. Improve.</h1>
   <p>
     Dive into exciting math quests! Pick your level for fun lessons, track your progress, and become a math superhero!

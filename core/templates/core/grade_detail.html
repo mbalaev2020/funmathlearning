@@ -15,53 +15,233 @@
     padding: 100px 20px 60px 20px;
     position: relative;
     z-index: 3;
+    max-width: 1240px;
+    margin: 0 auto 24px;
+    overflow: hidden;
+    clip-path: inset(0 round 24px);
+    isolation: isolate;
+    border-radius: 24px;
+    background:
+      radial-gradient(120% 90% at 20% 8%, rgba(122, 58, 255, 0.3), rgba(122, 58, 255, 0) 58%),
+      radial-gradient(100% 80% at 82% 14%, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0) 55%),
+      linear-gradient(145deg, rgba(8, 7, 20, 0.98) 0%, rgba(16, 12, 34, 0.98) 45%, rgba(9, 9, 26, 0.98) 100%);
+    color: #fff;
+    box-shadow: 0 24px 52px rgba(7, 8, 24, 0.58);
+    border: 1px solid rgba(180, 163, 255, 0.24);
 }
 
 .grade-hero h1 {
     font-family: 'Fredoka', sans-serif;
     font-size: 48px;
     margin-bottom: 15px;
+    position: relative;
+    z-index: 4;
 }
 
 .grade-hero p {
     font-size: 18px;
     opacity: 0.85;
+    position: relative;
+    z-index: 4;
 }
 
 /* ===============================
-   SUN & MOON (VISIBLE FOR ALL GRADES)
+   HOME-PAGE STYLE ANIMATION LAYERS
 ================================= */
 
-.sun, .moon {
-    display: block;
+.careerstar-stars {
     position: absolute;
-    top: 120px;
-    left: -120px;
-    width: 80px;
-    height: 80px;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.careerstar-stars::before,
+.careerstar-stars::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.4px;
+    height: 2.4px;
+    border-radius: 1px;
+    background: #fff;
+    opacity: 0.65;
+    box-shadow:
+      4vw 5vh #fff, 8vw 6vh #fff, 12vw 8vh #fff, 18vw 9vh #fff, 24vw 6vh #fff, 30vw 7vh #fff, 36vw 9vh #fff, 42vw 10vh #fff, 48vw 7vh #fff, 54vw 8vh #fff, 60vw 10vh #fff, 66vw 11vh #fff, 72vw 8vh #fff, 78vw 7vh #fff, 84vw 10vh #fff, 90vw 9vh #fff, 95vw 7vh #fff,
+      6vw 16vh #fff, 10vw 20vh #fff, 16vw 18vh #fff, 24vw 23vh #fff, 31vw 20vh #fff, 38vw 21vh #fff, 45vw 19vh #fff, 52vw 24vh #fff, 59vw 21vh #fff, 66vw 22vh #fff, 73vw 19vh #fff, 80vw 25vh #fff, 87vw 22vh #fff, 93vw 20vh #fff,
+      5vw 31vh #fff, 12vw 36vh #fff, 20vw 34vh #fff, 28vw 39vh #fff, 36vw 35vh #fff, 44vw 37vh #fff, 52vw 33vh #fff, 60vw 40vh #fff, 68vw 36vh #fff, 76vw 38vh #fff, 84vw 34vh #fff, 92vw 41vh #fff,
+      7vw 48vh #fff, 16vw 52vh #fff, 24vw 49vh #fff, 34vw 55vh #fff, 43vw 51vh #fff, 52vw 53vh #fff, 61vw 49vh #fff, 70vw 56vh #fff, 79vw 52vh #fff, 88vw 54vh #fff, 96vw 50vh #fff;
+    animation:
+      twinkleA 7.5s ease-in-out infinite,
+      driftSlow 38s linear infinite;
+}
+
+.careerstar-stars::after {
+    width: 3.4px;
+    height: 3.4px;
+    opacity: 0.5;
+    animation:
+      twinkleB 8.5s ease-in-out infinite,
+      driftFast 27s linear infinite;
+    animation-delay: 1.3s, 0s;
+}
+
+.careerstar-stars i {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.careerstar-stars i::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow:
+      3vw 4vh #fff, 9vw 12vh #fff, 14vw 6vh #fff, 21vw 14vh #fff, 27vw 9vh #fff, 33vw 16vh #fff, 39vw 6vh #fff, 46vw 13vh #fff, 51vw 7vh #fff, 57vw 15vh #fff, 63vw 10vh #fff, 69vw 5vh #fff, 75vw 14vh #fff, 81vw 8vh #fff, 87vw 16vh #fff, 94vw 11vh #fff,
+      4vw 24vh #fff, 11vw 28vh #fff, 18vw 22vh #fff, 25vw 30vh #fff, 32vw 25vh #fff, 40vw 29vh #fff, 47vw 23vh #fff, 55vw 31vh #fff, 62vw 27vh #fff, 70vw 32vh #fff, 77vw 24vh #fff, 85vw 30vh #fff, 92vw 26vh #fff,
+      6vw 42vh #fff, 13vw 48vh #fff, 19vw 44vh #fff, 26vw 50vh #fff, 35vw 46vh #fff, 42vw 52vh #fff, 49vw 43vh #fff, 58vw 49vh #fff, 65vw 45vh #fff, 73vw 51vh #fff, 82vw 47vh #fff, 90vw 53vh #fff, 97vw 46vh #fff;
+    opacity: 0.5;
+    animation:
+      twinkleC 6.3s ease-in-out infinite,
+      driftSlow 31s linear infinite;
+}
+
+@keyframes twinkleA {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+
+@keyframes twinkleB {
+    0%, 100% { opacity: 0.28; }
+    50% { opacity: 0.82; }
+}
+
+@keyframes twinkleC {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 0.65; }
+}
+
+@keyframes driftSlow {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-4vw, 12vh, 0); }
+}
+
+@keyframes driftFast {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(6vw, 18vh, 0); }
+}
+
+
+.comet {
+    position: absolute;
+    top: 12%;
+    left: -20%;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
+    background: radial-gradient(circle, #fee2e2 0%, #f97316 40%, #ea580c 70%);
+    box-shadow: 0 0 20px rgba(251, 146, 60, 0.9), 0 0 40px rgba(248, 250, 252, 0.6);
     opacity: 0;
-    animation: skyMove 10s linear infinite;
+    pointer-events: none;
     z-index: 2;
+    animation: comet-path-a 11.5s linear infinite;
+}
+
+.comet::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -220px;
+    width: 220px;
+    height: 4px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: linear-gradient(to right, rgba(248, 250, 252, 0), rgba(254, 202, 202, 0.7), rgba(248, 113, 113, 0.9));
+    filter: blur(1px);
+}
+
+.comet.c1 { top: 12%; left: -20%; width: 15px; height: 15px; animation-name: comet-path-a; animation-duration: 16s; animation-delay: 1.2s; }
+.comet.c2 { top: 30%; left: -26%; width: 12px; height: 12px; animation-name: comet-path-b; animation-duration: 20s; animation-delay: 6.4s; }
+
+@keyframes comet-path-a {
+    0% { opacity: 0; transform: translate(0, 0); }
+    10% { opacity: 1; }
+    52% { transform: translate(56vw, -8vh); }
+    90% { opacity: 1; }
+    100% { opacity: 0; transform: translate(82vw, 6vh); }
+}
+
+@keyframes comet-path-b {
+    0% { opacity: 0; transform: translate(0, 0); }
+    12% { opacity: 1; }
+    48% { transform: translate(52vw, -14vh); }
+    88% { opacity: 1; }
+    100% { opacity: 0; transform: translate(80vw, 10vh); }
+}
+
+.sun, .moon {
+    position: absolute;
+    top: 100px;
+    left: -120px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    animation-duration: 36s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    filter: brightness(0.9);
 }
 
 .sun {
     background: radial-gradient(circle, #facc15 40%, #f59e0b 70%);
-    box-shadow: 0 0 40px #facc15, 0 0 80px #f59e0b;
+    box-shadow: 0 0 30px #facc15, 0 0 60px #f59e0b, 0 0 90px #fde047;
+    animation-name: sunPass;
 }
 
 .moon {
     background: #e5e7eb;
-    box-shadow: 0 0 30px #cbd5e1;
-    animation-delay: 10s; /* start after sun finishes one full pass */
+    box-shadow: 0 0 20px #cbd5e1, 0 0 40px #94a3b8;
+    animation-name: moonPass;
 }
 
-@keyframes skyMove {
-    0%   { left: -120px; opacity: 0; }
-    10%  { opacity: 1; }
-    50%  { left: 50%; transform: translateX(-50%); }
-    90%  { opacity: 1; }
-    100% { left: 110%; opacity: 0; }
+.moon::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    width: 22px;
+    height: 22px;
+    background: #cbd5e1;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+@keyframes sunPass {
+    0% { left: -120px; opacity: 0; transform: translateY(0); filter: brightness(0.85); }
+    8% { opacity: 1; filter: brightness(1.25); }
+    23% { transform: translateY(-6px); filter: brightness(1.08); }
+    46% { left: 110%; transform: translateY(0); opacity: 1; filter: brightness(0.95); }
+    54% { opacity: 0; filter: brightness(0.8); }
+    100% { left: 110%; opacity: 0; filter: brightness(0.8); }
+}
+
+@keyframes moonPass {
+    0%, 50% { left: -120px; opacity: 0; transform: translateY(0); filter: brightness(0.82); }
+    58% { opacity: 1; filter: brightness(1.18); }
+    73% { transform: translateY(-6px); filter: brightness(1.03); }
+    96% { left: 110%; transform: translateY(0); opacity: 1; filter: brightness(0.92); }
+    100% { left: 110%; opacity: 0; transform: translateY(0); filter: brightness(0.78); }
 }
 
 /* ===============================
@@ -72,9 +252,9 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 40px;
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding-bottom: 100px;
+    padding: 0 0 100px;
 }
 
 .domain-card {
@@ -150,12 +330,14 @@ body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link:hover {
 
 </style>
 
-<!-- Sun & Moon -->
-<div class="sun"></div>
-<div class="moon"></div>
-
 <!-- HERO -->
 <div class="grade-hero">
+    <div class="sun"></div>
+    <div class="moon"></div>
+    <div class="careerstar-stars"></div>
+    <div class="careerstar-stars"><i aria-hidden="true"></i></div>
+    <div class="comet c1"></div>
+    <div class="comet c2"></div>
     <h1>Grade {{ grade.level }}</h1>
     <p>Explore domains and standards for Grade {{ grade.level }}.</p>
 </div>
