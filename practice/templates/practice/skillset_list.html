@@ -30,6 +30,12 @@
     font-size: 1rem;
   }
 
+  .practice-hours {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    opacity: 0.96;
+  }
+
   .practice-section {
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid rgba(15, 23, 42, 0.08);
@@ -85,6 +91,19 @@
     font-size: 0.78rem;
     font-weight: 700;
     white-space: nowrap;
+  }
+
+  .chip.not-started {
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .chip.in-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .chip.completed {
     background: #dcfce7;
     color: #166534;
   }
@@ -103,6 +122,36 @@
     background: #0284c7;
   }
 
+  .progress-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #475569;
+  }
+
+  .progress-track {
+    margin-top: 6px;
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #0ea5e9);
+  }
+
+  .time-row {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
   .empty {
     background: rgba(255, 255, 255, 0.78);
     border: 1px solid rgba(15, 23, 42, 0.08);
@@ -116,19 +165,40 @@
   <div class="practice-hero">
     <h1>Practice Sets</h1>
     <p>Pick a section and continue your practice.</p>
+    <div class="practice-hours">
+      Total Hours: {{ overall_answered_hours_label }} / {{ overall_total_hours_label }}
+    </div>
   </div>
 
   <section class="practice-section">
     <h2 class="practice-title">All Skill Sets</h2>
     <div class="practice-grid">
-      {% for ss in skillsets %}
+      {% for item in practice_items %}
         <article class="practice-card">
-          <h3>{{ ss.title }}</h3>
-          <p class="practice-meta">{{ ss.practice_questions.count }} questions</p>
+          <h3>{{ item.skillset.title }}</h3>
+          <p class="practice-meta">{{ item.total_questions }} questions</p>
 
           <div class="practice-bottom">
-            <span class="chip">Ready</span>
-            <a class="start-btn" href="{% url 'practice:start' ss.id %}">Start / Restart</a>
+            {% if item.status == "Completed" %}
+              <span class="chip completed">Completed</span>
+            {% elif item.status == "In Progress" %}
+              <span class="chip in-progress">In Progress</span>
+            {% else %}
+              <span class="chip not-started">Not Started</span>
+            {% endif %}
+            <a class="start-btn" href="{% url 'practice:start' item.skillset.id %}">Start / Restart</a>
+          </div>
+
+          <div class="progress-row">
+            <span>Progress: {{ item.answered_questions }}/{{ item.total_questions }} questions</span>
+            <span>{{ item.completion_percent }}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ item.completion_percent }}%;"></div>
+          </div>
+
+          <div class="time-row">
+            Total Time: {{ item.answered_hours_label }} / {{ item.total_hours_label }}
           </div>
         </article>
       {% empty %}
