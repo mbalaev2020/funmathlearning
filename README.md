@@ -9,6 +9,7 @@
 - [Overview](#overview)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
+- [Admin Login](#admin-login)
 - [Curriculum Setup](#curriculum-setup)
 - [Gamification API](#gamification-api)
 - [One-Liner Reset](#one-liner-reset)
@@ -76,6 +77,16 @@ python manage.py createsuperuser
 python manage.py runserver
 # → Open http://127.0.0.1:8000/
 ```
+
+---
+
+## Admin Login
+
+Use these credentials for the current shared admin account:
+
+- Admin URL: `http://127.0.0.1:8000/admin/`
+- Username: `admin`
+- Password: `admin`
 
 ---
 
