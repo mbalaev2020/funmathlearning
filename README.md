@@ -1,103 +1,161 @@
-## Hi there 👋
+# 🌱 Math Learning Site
 
-<!--
-**MathLearningSite/MathLearningSite** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+> A Django-powered math education platform with gamified learning, curriculum management, and an interactive Garden Dashboard.
 
-Here are some ideas to get you started:
+---
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 📚 Table of Contents
 
+- [Overview](#overview)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Curriculum Setup](#curriculum-setup)
+- [Gamification API](#gamification-api)
+- [One-Liner Reset](#one-liner-reset)
 
-# Math Learning Django Project - Internal Setup Guide
+---
 
-## Python Version
-Use the latest stable Python 3 (e.g. 3.11.x). 
-Avoid preview or experimental builds like 3.13.
+## Overview
 
-## Required Libraries
-Install dependencies:
+Math Learning Site is an interactive platform for students to practice math standards by grade level. It includes:
 
-If missing PDF parsing support:
-    pip install PyPDF2
+- 📖 Standards-aligned curriculum (Grades, Domains, Standards, Topics)
+- 🧠 Practice questions linked to math standards
+- 🌿 A gamified **Garden Dashboard** that grows as students master skills
+- 🏅 Badges, streaks, and progress tracking
 
-## Fresh Setup (from scratch)
+---
 
-1. Flush the database (optional full reset):
-    python manage.py flush
-    # Type 'yes' if prompted
+## Tech Stack
 
-2. Run migrations to create tables:
-    python manage.py makemigrations
-    python manage.py migrate
+- **Backend:** Python 3.11+, Django
+- **Data Import:** XLSX / PDF curriculum parsers
+- **Gamification:** REST API (JSON)
+- **Frontend Integration:** `fetch()`, Axios, or HTMX
 
-3. Import the curriculum (Grades, Domains, Standards):
-    python manage.py import_pdf_curriculum
+---
 
-4. Apply correct domain ordering for each grade:
-    python manage.py set_domain_order
+## Getting Started
 
-5. Import topics for Standards:
-    # Uses fixtures/grade3_math_topics.json + topics_map.json
-    python manage.py import_topics
+### Prerequisites
 
-6. Import practice questions (optional):
-    python manage.py import_pdf_practice fixtures/multiplication_grade3.pdf \
-      --skillset "Grade 3 Multiplication Practice (PDF Import)" \
-      --standard "Multiplication and division within 100"
+- Python 3.11.x (avoid preview builds like 3.13)
+- pip
 
-7. Run the development server:
-    python manage.py runserver
-    # Open http://127.0.0.1:8000/
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Data Flow
-- Curriculum.txt → populates Grades, Domains, Standards
-- set_domain_order → fixes Domain sort order by grade
-- grade3_math_topics.json + topics_map.json → creates Topics linked to Standards
-- PDFs → creates Practice Questions linked to Standards
+# If PDF parsing support is missing
+pip install PyPDF2
+```
 
-## One-liner for full reset
-    python manage.py flush && python manage.py makemigrations && python manage.py migrate && python manage.py import_pdf_curriculum && python manage.py set_domain_order && python manage.py import_topics && python manage.py runserver
+### Fresh Setup
 
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
 
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
 
-==============================
-🌱 Gamification API - Frontend Integration Guide
-==============================
+# macOS/Linux:
+source .venv/bin/activate
 
-This file explains how to connect the frontend of the Garden Dashboard to the backend gamification system.
+# 2. (Optional) Full database reset
+python manage.py flush        # type 'yes' when prompted
 
-------------------------------
-✅ Requirements
-------------------------------
-- User must be logged in (session-based).
-- All endpoints return JSON in this format:
+# 3. Run migrations
+python manage.py makemigrations
+python manage.py migrate
 
+# 4. (Optional) Create an admin user
+python manage.py createsuperuser
+
+# 5. Start the development server
+python manage.py runserver
+# → Open http://127.0.0.1:8000/
+```
+
+---
+
+## Curriculum Setup
+
+Math Learning Site supports two import methods: **XLSX** (recommended) and **PDF**.
+
+### Option A — Import from XLSX (Recommended)
+
+Place `Math_Content.xlsx` in the repo root, then run:
+
+```bash
+python manage.py import_xlsx_curriculum --xlsx Math_Content.xlsx --prune-standards
+```
+
+> `--prune-standards` removes standards/domains for grades no longer present in the sheet. Safe to re-run — it updates existing rows and adds new ones.
+
+---
+
+### Option B — Import from PDF
+
+Run the following commands in order:
+
+```bash
+# 1. Import Grades, Domains, and Standards from curriculum PDF
+python manage.py import_pdf_curriculum
+
+# 2. Fix domain sort order per grade
+python manage.py set_domain_order
+
+# 3. Import Topics linked to Standards
+#    Uses: fixtures/grade3_math_topics.json + topics_map.json
+python manage.py import_topics
+
+# 4. (Optional) Import practice questions from a PDF
+python manage.py import_pdf_practice fixtures/multiplication_grade3.pdf \
+  --skillset "Grade 3 Multiplication Practice (PDF Import)" \
+  --standard "Multiplication and division within 100"
+```
+
+### Data Flow
+
+```
+Curriculum.txt       → Grades, Domains, Standards
+set_domain_order     → Fixes Domain sort order by grade
+grade3_math_topics.json + topics_map.json → Topics linked to Standards
+PDFs                 → Practice Questions linked to Standards
+```
+
+---
+
+## Gamification API
+
+All endpoints require the user to be **logged in** (session-based).
+
+All responses follow this format:
+
+```json
 {
   "status": "success",
   "data": { ... }
 }
+```
 
-------------------------------
-📡 API Endpoints
-------------------------------
+### Endpoints
 
-1. /gamification/dashboard/
-- Method: GET
-- Returns all gamification data:
-  - plants
-  - login streak
-  - badges
-  - garden health
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/gamification/dashboard/` | Full gamification data (plants, streaks, badges, garden health) |
+| `POST` | `/gamification/streak/` | Update login streak (trigger on login or page load) |
+| `POST` | `/gamification/progress/` | Track skill mastery and update plant growth |
+| `GET` | `/gamification/badges/` | List all unlocked badges for the user |
+| `GET` | `/gamification/garden/` | All plants and their current growth stages |
+| `GET` | `/gamification/categories/` | All categories the user can progress in |
 
-Sample response:
+---
+
+### Example: Dashboard Response
+
+```json
 {
   "status": "success",
   "data": {
@@ -117,32 +175,18 @@ Sample response:
     }
   }
 }
+```
 
+### Example: POST Progress
 
-2. /gamification/streak/
-- Method: POST
-- Use this to update login streak (should be triggered on login or load)
-
-Response:
-{
-  "status": "success",
-  "data": {
-    "current_streak": 5,
-    "longest_streak": 12
-  }
-}
-
-
-3. /gamification/progress/
-- Method: POST
-- Body example:
+```json
+// Request body
 {
   "category": "fractions",
   "skill_mastered": true
 }
-- Tracks skill mastery and updates plant growth
 
-Response:
+// Response
 {
   "status": "success",
   "data": {
@@ -154,93 +198,42 @@ Response:
     "new_stage": "budding"
   }
 }
+```
 
+### Plant Growth Stages
 
-4. /gamification/badges/
-- Method: GET
-- Returns list of all unlocked badges for the user
+| Stage | Description |
+|-------|-------------|
+| `seedling` | Just started |
+| `budding` | Making progress |
+| `bloomed` | Skill fully mastered |
 
+---
 
-5. /gamification/garden/
-- Method: GET
-- Returns all plants and their current growth stages
+### Frontend Integration Tips
 
-Response:
-{
-  "status": "success",
-  "data": [
-    { "category": "fractions", "growth_stage": "bloomed" }
-  ]
-}
+- Match category **slugs** from `/gamification/categories/` to progress data
+- Visualize plants using `growth_stage` values
+- Display streak count and badges with icons
+- Show `health_score` and `visual_theme` from the garden endpoint
+- Use `fetch()`, Axios, or HTMX to hit the API
 
+---
 
-6. /gamification/categories/
-- Method: GET
-- Returns list of all categories the user can progress in
+## One-Liner Reset
 
-Sample:
-{
-  "status": "success",
-  "data": [
-    { "slug": "fractions", "name": "Fractions", "grade": "Grade 4" }
-  ]
-}
+Full database flush and reimport (PDF method):
 
-------------------------------
-🧠 Frontend Ideas
-------------------------------
-- Show garden health score and theme
-- Visualize plants using growth_stage (seedling, budding, bloomed)
-- Display streak and badges with icons
-- Use slugs to match categories with progress
+```bash
+python manage.py flush && \
+python manage.py makemigrations && \
+python manage.py migrate && \
+python manage.py import_pdf_curriculum && \
+python manage.py set_domain_order && \
+python manage.py import_topics && \
+python manage.py runserver
+```
 
-------------------------------
-🛠 Dev Notes
-------------------------------
-- All views require user to be logged in
-- JSON responses follow REST conventions
-- Can use fetch(), Axios, or HTMX to access
+---
 
-==============================
-XLSX Parser: Fresh Server Setup + DB Update
-==============================
-
-Use this when deploying a fresh clone and loading curriculum from `Math_Content.xlsx`.
-
-1. Open terminal in project folder:
-    cd MathLearningSite
-
-2. Create and activate virtual environment:
-    python -m venv .venv
-    # Windows PowerShell:
-    .\.venv\Scripts\Activate.ps1
-    # macOS/Linux:
-    # source .venv/bin/activate
-
-3. Install dependencies:
-    pip install -r requirements.txt
-
-4. Run migrations:
-    python manage.py migrate
-
-5. Put workbook file in place:
-    - Place `Math_Content.xlsx` in the repo root (`MathLearningSite/`), or use `--xlsx` with full path.
-
-6. Run parser/importer:
-    # If file is in repo root:
-    python manage.py import_xlsx_curriculum --xlsx Math_Content.xlsx --prune-standards
-
-    # If file is outside repo root:
-    # python manage.py import_xlsx_curriculum --xlsx ../Math_Content.xlsx --prune-standards
-
-7. (Optional) Create admin user:
-    python manage.py createsuperuser
-
-8. Start server:
-    python manage.py runserver
-
-Notes:
-- `--prune-standards` deletes standards/domains for workbook grades that are no longer in the sheet file.
-- Re-running the importer updates existing rows and adds new rows (safe for repeat syncs).
-
-
+*Built with 💚 for math learners everywhere.*
