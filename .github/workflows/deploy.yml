@@ -13,6 +13,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DEPLOY_SCRIPT_PATH: ${{ secrets.DEPLOY_SCRIPT_PATH }}
+      DEPLOY_LOG_PATH: ${{ secrets.DEPLOY_LOG_PATH }}
 
     steps:
       - name: Set up SSH
@@ -23,10 +26,21 @@ jobs:
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      - name: Resolve deploy paths
+        run: |
+          if [ -z "$DEPLOY_SCRIPT_PATH" ]; then
+            DEPLOY_SCRIPT_PATH="/home/mathfun/deploy/deploy.sh"
+          fi
+          if [ -z "$DEPLOY_LOG_PATH" ]; then
+            DEPLOY_LOG_PATH="/home/mathfun/deploy/deploy.log"
+          fi
+          echo "DEPLOY_SCRIPT_PATH=$DEPLOY_SCRIPT_PATH" >> "$GITHUB_ENV"
+          echo "DEPLOY_LOG_PATH=$DEPLOY_LOG_PATH" >> "$GITHUB_ENV"
+
       - name: Deploy on server
         run: |
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" '/home/mathfun/deploy/deploy.sh'
+          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "bash \"$DEPLOY_SCRIPT_PATH\""
 
       - name: Show last deploy log line
         run: |
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'tail -n 5 /home/mathfun/deploy/deploy.log'
+          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "tail -n 5 \"$DEPLOY_LOG_PATH\""
