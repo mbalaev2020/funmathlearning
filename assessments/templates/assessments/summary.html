@@ -2,6 +2,7 @@
 {% block title %}Results – {{ ut.test.title }}{% endblock %}
 {% block content %}
 <h2>{{ ut.test.title }} – Score {{ ut.score }}%</h2>
+<p><strong>Correct:</strong> {{ correct_questions }}/{{ total_questions }}</p>
 <table>
   <tr><th>#</th><th>Question</th><th>Your</th><th>Correct</th></tr>
   {% for a in answers %}

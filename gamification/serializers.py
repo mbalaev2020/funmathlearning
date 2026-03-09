@@ -3,7 +3,7 @@ from .models import Plant, UserProgress, LoginStreak, Badge, GardenState
 from curriculum.models import Domain
 from assessments.models import Test
 from practice.models import SkillSet, UserSkillProgress
-from practice.utils import is_admin_user
+from practice.utils import is_admin_user, is_skillset_completed
 
 class PlantSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,13 +52,7 @@ class SkillSetProgressSerializer(serializers.ModelSerializer):
         user = getattr(request, 'user', None)
         if not user or not user.is_authenticated:
             return False
-        if is_admin_user(user):
-            return True
-        return UserSkillProgress.objects.filter(
-            user=user,
-            skill_set=obj,
-            is_mastered=True,
-        ).exists()
+        return is_skillset_completed(user, obj)
 
 class TestProgressSerializer(serializers.ModelSerializer):
     skillsets = serializers.SerializerMethodField()

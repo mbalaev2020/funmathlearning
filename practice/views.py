@@ -25,6 +25,7 @@ def skillset_list(request):
     ).order_by("title")
 
     answered_by_skillset = {}
+    correct_by_skillset = {}
     if request.user.is_authenticated:
         answered_rows = (
             Attempt.objects.filter(user=request.user, question__skill_set__in=skillsets)
@@ -34,6 +35,18 @@ def skillset_list(request):
         answered_by_skillset = {
             row["question__skill_set"]: row["answered"] for row in answered_rows
         }
+        correct_rows = (
+            Attempt.objects.filter(
+                user=request.user,
+                question__skill_set__in=skillsets,
+                is_correct=True,
+            )
+            .values("question__skill_set")
+            .annotate(correct=Count("question", distinct=True))
+        )
+        correct_by_skillset = {
+            row["question__skill_set"]: row["correct"] for row in correct_rows
+        }
 
     practice_items = []
     overall_total_questions = 0
@@ -42,6 +55,7 @@ def skillset_list(request):
     for ss in skillsets:
         total = ss.total_questions or 0
         answered = answered_by_skillset.get(ss.id, 0)
+        correct = correct_by_skillset.get(ss.id, 0)
         completion_percent = int((answered / total) * 100) if total else 0
         total_minutes = total * minutes_per_question
         answered_minutes = answered * minutes_per_question
@@ -53,6 +67,7 @@ def skillset_list(request):
             "skillset": ss,
             "total_questions": total,
             "answered_questions": answered,
+            "correct_questions": correct,
             "completion_percent": completion_percent,
             "total_minutes": total_minutes,
             "answered_minutes": answered_minutes,
@@ -102,6 +117,10 @@ def practice_start(request, skillset_id):
         return redirect("practice:question", skillset_id=skillset.id, q_id=q.id)
 
     total = PracticeQuestion.objects.filter(skill_set=skillset).count()
+    answered = Attempt.objects.filter(
+        user=request.user,
+        question__skill_set=skillset,
+    ).values("question_id").distinct().count()
     correct = Attempt.objects.filter(
         user=request.user,
         question__skill_set=skillset,
@@ -112,10 +131,15 @@ def practice_start(request, skillset_id):
     UserSkillProgress.objects.update_or_create(
         user=request.user,
         skill_set=skillset,
-        defaults={"is_mastered": total > 0 and correct == total}
+        defaults={"is_mastered": total > 0 and answered == total}
     )
 
-    return render(request, "practice/completed.html", {"skillset": skillset})
+    return render(request, "practice/completed.html", {
+        "skillset": skillset,
+        "total_questions": total,
+        "correct_questions": correct,
+        "score_percent": int((correct / total) * 100) if total else 0,
+    })
 
 @login_required
 def question_view(request, skillset_id, q_id):

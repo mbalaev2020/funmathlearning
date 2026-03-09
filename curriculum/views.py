@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, DetailView
 
-from .models import Grade, Domain, Standard, Lesson
+from .models import Grade, Domain, Standard, Lesson, UserLessonProgress
 from practice.models import SkillSet
 from assessments.models import Test
 from practice.utils import has_mastered_standard
@@ -86,9 +86,16 @@ class LessonDetailView(DetailView):
     context_object_name = "lesson"
 
     def get_object(self):
-        return get_object_or_404(
+        lesson = get_object_or_404(
             Lesson,
             pk=self.kwargs["pk"],
             standard__domain__grade__level=self.kwargs["grade_level"],
             standard__domain__slug=self.kwargs["domain_slug"],
         )
+        user = self.request.user
+        if user.is_authenticated:
+            UserLessonProgress.objects.update_or_create(
+                user=user,
+                lesson=lesson,
+            )
+        return lesson

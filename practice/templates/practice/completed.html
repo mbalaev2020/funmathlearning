@@ -3,6 +3,7 @@
 {% block content %}
   <h2>✅ Skill Set Completed!</h2>
   <p>You’ve finished all questions in <strong>{{ skillset.title }}</strong>.</p>
+  <p><strong>Correct:</strong> {{ correct_questions }}/{{ total_questions }} ({{ score_percent }}%)</p>
 
   <a href="{% url 'practice:start' skillset.id %}?reset=1">
     🔁 Retry Attempt

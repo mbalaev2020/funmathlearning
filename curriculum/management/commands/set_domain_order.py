@@ -24,18 +24,18 @@ class Command(BaseCommand):
             if not line:
                 continue
 
-            # SHSAT → Grade 9
+            # SHSAT -> Grade 10
             if line.upper() == "SHSAT":
-                current_grade = Grade.objects.get(level=9)
-                domain_position = 0
-                self.stdout.write(self.style.MIGRATE_HEADING("Found SHSAT (Grade 9)"))
-                continue
-
-            # SAT → Grade 10
-            if line.upper() == "SAT":
                 current_grade = Grade.objects.get(level=10)
                 domain_position = 0
-                self.stdout.write(self.style.MIGRATE_HEADING("Found SAT (Grade 10)"))
+                self.stdout.write(self.style.MIGRATE_HEADING("Found SHSAT (Grade 10)"))
+                continue
+
+            # SAT -> Grade 11
+            if line.upper() == "SAT":
+                current_grade = Grade.objects.get(level=11)
+                domain_position = 0
+                self.stdout.write(self.style.MIGRATE_HEADING("Found SAT (Grade 11)"))
                 continue
 
             # Detect "Grade 3", "Grade 6", etc.

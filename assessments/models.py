@@ -20,6 +20,36 @@ class Test(models.Model):
         return self.title
     
     def is_unlocked_for(self, user):
+        if not user or not getattr(user, "is_authenticated", False):
+            return False
+
+        if getattr(user, "role", "") == "admin":
+            return True
+
+        standards = self.standards.all()
+        if not standards.exists():
+            return False
+
+        for standard in standards:
+            lessons = standard.lessons.all()
+            if not lessons.exists():
+                return False
+
+            completed_lessons = lessons.filter(
+                user_progress__user=user
+            ).values("id").distinct().count()
+            if completed_lessons < lessons.count():
+                return False
+
+            skillsets = standard.skillset_set.all().distinct()
+            if not skillsets.exists():
+                return False
+
+            from practice.utils import is_skillset_completed
+            for skillset in skillsets:
+                if not is_skillset_completed(user, skillset):
+                    return False
+
         return True
 
 class Question(models.Model):

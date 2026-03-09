@@ -3,6 +3,10 @@
 {% block content %}
   <h3>{{ skillset.title }}</h3>
 
+  {% if message %}
+    <p style="color:#b91c1c; font-weight:700;">{{ message }}</p>
+  {% endif %}
+
     {% if progress %}
   <div style="margin-bottom: 1em;">
     <strong>Progress:</strong> {{ progress.correct }} of {{ progress.total }} correct.
@@ -24,6 +28,7 @@
     {% for lbl in "ABCD" %}
       <label>
         <input type="radio" name="choice" value="{{ lbl }}"
+          {% if forloop.first %}required{% endif %}
           {% if show_result and selected == lbl %}checked{% endif %}>
         {{ lbl }}.
         {% if lbl == "A" %}{{ question.choice_a }}{% endif %}

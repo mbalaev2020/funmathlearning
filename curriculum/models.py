@@ -1,18 +1,19 @@
+from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
 class Grade(models.Model):
-    level = models.PositiveSmallIntegerField(unique=True)   # 3-8, 9(SHSAT), 10(SAT)
+    level = models.PositiveSmallIntegerField(unique=True)   # 3-8, 10(SHSAT), 11(SAT)
 
     class Meta:
         ordering = ["level"]
 
     def __str__(self):
 
-        #turn grades 9 and 10 to SHSAT and SAT
+        # turn grades 10 and 11 to SHSAT and SAT
         special_names = {
-            9: "SHSAT",
-            10: "SAT",
+            10: "SHSAT",
+            11: "SAT",
         }
         return special_names.get(self.level, f"Grade {self.level}")
 
@@ -55,6 +56,15 @@ class Lesson(models.Model):
 
 
 
+class UserLessonProgress(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="user_progress")
+    completed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "lesson")
+
+
 class Topic(models.Model):
     standard = models.ForeignKey(Standard, on_delete=models.CASCADE, related_name="topics")
     title = models.CharField(max_length=255)
@@ -63,4 +73,3 @@ class Topic(models.Model):
 
     class Meta:
         unique_together = ("standard", "title")
-

@@ -56,29 +56,6 @@
   }
 
   /* ===============================
-     DARK THEME ONLY FOR GRADES 3-5
-  ================================= */
-
-  body.grade-3,
-  body.grade-4,
-  body.grade-5 {
-    background: linear-gradient(
-      180deg,
-      #0f172a 0%,
-      #1e293b 40%,
-      #1e3a8a 100%
-    );
-    color: white;
-  }
-
-  body.grade-3 footer,
-  body.grade-4 footer,
-  body.grade-5 footer {
-    background: rgba(255,255,255,0.08);
-    color: white;
-  }
-
-  /* ===============================
      HEADER
   ================================= */
 
@@ -95,22 +72,13 @@
     transition: background 0.4s ease;
   }
 
-  /* Light header - soft transparent glass over background */
-  body:not(.grade-3):not(.grade-4):not(.grade-5) .main-header {
+  /* Soft transparent glass header */
+  .main-header {
     background: rgba(255, 255, 255, 0.20);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-  }
-
-  /* Dark header */
-  body.grade-3 .main-header,
-  body.grade-4 .main-header,
-  body.grade-5 .main-header {
-    background: rgba(255,255,255,0.08);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
   }
 
   .header-inner {
@@ -224,8 +192,17 @@
 
 
   @media (max-width: 768px) {
+    main {
+      padding: 22px 14px;
+    }
     .logo { font-size: 22px; }
     .right-menu { padding-right: 20px; }
+  }
+
+  @media (min-width: 769px) and (max-width: 1024px) {
+    main {
+      padding: 28px 24px;
+    }
   }
 
   </style>

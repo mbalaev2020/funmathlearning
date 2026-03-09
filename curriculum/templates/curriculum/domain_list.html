@@ -1,17 +1,43 @@
 {% extends "base.html" %}
 {% block title %}Grade {{ grade.level }} Domains{% endblock %}
 {% block content %}
+<style>
+  .domain-scroll-box {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .domain-scroll {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+
+  .domain-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .domain-scroll::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.28);
+    border-radius: 999px;
+  }
+</style>
+
 <h2>Grade {{ grade.level }}</h2>
 
-<ul>
-  {% for domain in domains %}
-    <li>
-      <a href="{% url 'curriculum:standard_list' grade.level domain.slug %}">
-        {{ domain.name }}
-      </a>
-    </li>
-  {% endfor %}
-</ul>
+<div class="domain-scroll-box">
+  <ul class="domain-scroll">
+    {% for domain in domains %}
+      <li>
+        <a href="{% url 'curriculum:standard_list' grade.level domain.slug %}">
+          {{ domain.name }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
 
 <a href="{% url 'curriculum:grade_list' %}">← Back to Grades</a>
 {% endblock %}

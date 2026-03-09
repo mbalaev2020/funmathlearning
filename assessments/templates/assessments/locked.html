@@ -23,12 +23,18 @@
   {% if progress.unlocked %}
     ✅ Test Unlocked
   {% else %}
-    🔒 Test Locked – complete all required SkillSets
+    🔒 Test Locked – complete lessons and required SkillSets
   {% endif %}
 </p>
 
 <!-- Back button -->
-<a href="{% url 'curriculum:standard_list' standard.domain.grade.level standard.domain.slug %}">
-  ← Back to Curriculum
-</a>
+{% if standard %}
+  <a href="{% url 'curriculum:standard_list' standard.domain.grade.level standard.domain.slug %}">
+    ← Back to Curriculum
+  </a>
+{% else %}
+  <a href="{% url 'assessments:list' %}">
+    ← Back to Tests
+  </a>
+{% endif %}
 {% endblock %}

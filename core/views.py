@@ -51,14 +51,14 @@ def home_view(request):
 
 def grades_view(request, grade_id):
     """
-    Accepts '3'..'8', 'SHSAT'->9, 'SAT'->10; loads Grade and related content.
+    Accepts '3'..'8', 'SHSAT'->10, 'SAT'->11; loads Grade and related content.
     """
     s = str(grade_id).strip().upper()
 
     if s == "SHSAT":
-        level = 9
-    elif s == "SAT":
         level = 10
+    elif s == "SAT":
+        level = 11
     else:
         try:
             level = int(s)

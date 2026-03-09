@@ -2,8 +2,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .models import Test, Question, UserTest, UserAnswer
-from practice.models import UserSkillProgress
-from practice.utils import has_mastered_standard
+from practice.models import SkillSet
+from practice.utils import has_mastered_standard, is_skillset_completed
 from gamification.serializers import TestProgressSerializer
 
 @login_required
@@ -24,17 +24,12 @@ def test_list(request):
             if sid and sid not in unique_skillsets:
                 unique_skillsets[sid] = {"id": sid, "title": s.get("title", ""), "completed": False}
 
-        skillset_ids = list(unique_skillsets.keys())
-        mastered_ids = set(
-            UserSkillProgress.objects.filter(
-                user=request.user,
-                skill_set_id__in=skillset_ids,
-                is_mastered=True,
-            ).values_list("skill_set_id", flat=True)
-        )
-
+        skillset_map = SkillSet.objects.in_bulk(unique_skillsets.keys())
         for sid in unique_skillsets:
-            unique_skillsets[sid]["completed"] = sid in mastered_ids
+            skillset = skillset_map.get(sid)
+            unique_skillsets[sid]["completed"] = bool(
+                skillset and is_skillset_completed(request.user, skillset)
+            )
 
         skillsets = list(unique_skillsets.values())
         progress["skillsets"] = skillsets
@@ -46,6 +41,10 @@ def test_list(request):
             user_test.answers.values("question_id").distinct().count()
             if user_test else 0
         )
+        correct_questions = (
+            user_test.answers.filter(is_correct=True).values("question_id").distinct().count()
+            if user_test else 0
+        )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
 
         key = str(test.grade) if test.grade else ungraded_key
@@ -54,6 +53,7 @@ def test_list(request):
             "progress": progress,
             "total_skillsets": total_questions,
             "completed_skillsets": answered_questions,
+            "correct_questions": correct_questions,
             "completion_percent": completion_percent,
         })
 
@@ -70,6 +70,22 @@ def test_list(request):
 def test_start(request, test_id):
     test = get_object_or_404(Test, pk=test_id)
 
+    if not test.is_unlocked_for(request.user):
+        progress = TestProgressSerializer(test, context={"request": request}).data
+        standards = list(test.standards.all())
+        blocked_standard = standards[0] if standards else None
+
+        message = "This test is locked. Complete all lessons and master all related practice skill sets first."
+        if not standards:
+            message = "This test is locked because it has no linked standards yet."
+
+        return render(request, "assessments/locked.html", {
+            "test": test,
+            "standard": blocked_standard,
+            "message": message,
+            "progress": progress,
+        })
+
     # Check all related standards are mastered
     for standard in test.standards.all():
         if not has_mastered_standard(request.user, standard):
@@ -79,7 +95,7 @@ def test_start(request, test_id):
             return render(request, "assessments/locked.html", {
                 "test": test,
                 "standard": standard,  # Just show the first blocked one
-                "message": "This test is locked. You must complete all related skills first.",
+                "message": "This test is locked. Complete all lessons and master all related practice skill sets first.",
                 "progress": progress  # Send progress to template
             })
 
@@ -90,7 +106,7 @@ def test_start(request, test_id):
 
     # Serve next unanswered question
     answered = ut.answers.values_list("question_id", flat=True)
-    q = test.questions.exclude(id__in=answered).first()
+    q = test.questions.exclude(id__in=answered).order_by("id").first()
     if q:
         return redirect("assessments:question", ut.id, q.id)
 
@@ -118,10 +134,29 @@ def question_view(request, ut_id, q_id):
 
     if request.method == "POST":
         sel = request.POST.get("choice")
+        if sel not in {"A", "B", "C", "D"}:
+            return render(request, "assessments/question.html", {
+                "question": q,
+                "ut": ut,
+                "choices": [
+                    ('A', q.choice_a),
+                    ('B', q.choice_b),
+                    ('C', q.choice_c),
+                    ('D', q.choice_d)
+                ],
+                "message": "Please select an answer before continuing.",
+            })
+
         UserAnswer.objects.update_or_create(
             user_test=ut, question=q,
             defaults={"selected": sel, "is_correct": sel == q.correct_answer},
         )
+
+        # Always advance after submit (correct or wrong) to the next unanswered question.
+        answered = ut.answers.values_list("question_id", flat=True)
+        next_q = ut.test.questions.exclude(id__in=answered).order_by("id").first()
+        if next_q:
+            return redirect("assessments:question", ut.id, next_q.id)
         return redirect("assessments:start", ut.test.id)
 
     return render(request, "assessments/question.html", {
@@ -138,4 +173,11 @@ def question_view(request, ut_id, q_id):
 @login_required
 def summary_view(request, ut_id):
     ut = get_object_or_404(UserTest, pk=ut_id, user=request.user)
-    return render(request, "assessments/summary.html", {"ut": ut, "answers": ut.answers.select_related("question")})
+    total_questions = ut.test.questions.count()
+    correct_questions = ut.answers.filter(is_correct=True).count()
+    return render(request, "assessments/summary.html", {
+        "ut": ut,
+        "answers": ut.answers.select_related("question"),
+        "total_questions": total_questions,
+        "correct_questions": correct_questions,
+    })

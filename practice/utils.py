@@ -1,17 +1,45 @@
 from .models import SkillSet, UserSkillProgress, Attempt
 from assessments.models import Test
+from curriculum.models import UserLessonProgress
 
 def is_admin_user(user):
-    return bool(user and (getattr(user, "is_superuser", False) or getattr(user, "role", "") == "admin"))
+    return bool(user and getattr(user, "role", "") == "admin")
+
+def is_skillset_completed(user, skillset):
+    if is_admin_user(user):
+        return True
+
+    total_questions = skillset.practice_questions.count()
+    if total_questions == 0:
+        return False
+
+    answered_questions = Attempt.objects.filter(
+        user=user,
+        question__skill_set=skillset,
+    ).values("question_id").distinct().count()
+    return answered_questions >= total_questions
 
 def has_mastered_standard(user, standard):
     if is_admin_user(user):
         return True
 
+    lessons = standard.lessons.all()
+    if not lessons.exists():
+        return False
+
+    completed_lessons = UserLessonProgress.objects.filter(
+        user=user,
+        lesson__in=lessons,
+    ).values("lesson_id").distinct().count()
+    if completed_lessons < lessons.count():
+        return False
+
     skillsets = SkillSet.objects.filter(related_standards=standard).distinct()
+    if not skillsets.exists():
+        return False
+
     for skillset in skillsets:
-        progress = UserSkillProgress.objects.filter(user =user, skill_set = skillset, is_mastered=True).exists()
-        if not progress:
+        if not is_skillset_completed(user, skillset):
             return False
 
     return True
@@ -53,4 +81,3 @@ def evaluate_test_readiness(user, test):
             return "needs_review"
 
     return "ready"
-

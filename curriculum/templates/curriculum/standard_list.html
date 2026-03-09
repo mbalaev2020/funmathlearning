@@ -1,31 +1,56 @@
 {% extends "base.html" %}
 {% block title %}{{ domain }} Standards{% endblock %}
 {% block content %}
+<style>
+  .standard-box {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .lesson-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+
+  .lesson-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .lesson-scroll::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.28);
+    border-radius: 999px;
+  }
+</style>
+
 <h2>{{ domain }}</h2>
 
 {% for s in standards %}
-  <h3>{{ s.code }}</h3>
+  <div class="standard-box">
+    <h3>{{ s.code }}</h3>
 
-  <!-- Make the description clickable -->
-  <p>
-    <a href="{% url 'curriculum:standard_detail' domain.grade.level domain.slug s.id %}">
-      {{ s.description }}
-    </a>
-  </p>
+    <p>
+      <a href="{% url 'curriculum:standard_detail' domain.grade.level domain.slug s.id %}">
+        {{ s.description }}
+      </a>
+    </p>
 
-  <!-- Show lessons -->
-  <ul>
-    {% for lesson in s.lessons.all %}
-      <li>
-        <a href="{% url 'curriculum:lesson_detail' domain.grade.level domain.slug lesson.pk %}">
-          {{ lesson.title }}
-        </a>
-      </li>
-    {% empty %}
-      <li>No lessons yet.</li>
-    {% endfor %}
-  </ul>
+    <ul class="lesson-scroll">
+      {% for lesson in s.lessons.all %}
+        <li>
+          <a href="{% url 'curriculum:lesson_detail' domain.grade.level domain.slug lesson.pk %}">
+            {{ lesson.title }}
+          </a>
+        </li>
+      {% empty %}
+        <li>No lessons yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
 {% endfor %}
 
-<a href="{% url 'grade_detail' grade.level %}">← Back to domains</a>
+<a href="{% url 'core:grade_detail' grade.level %}">← Back to domains</a>
 {% endblock %}

@@ -152,7 +152,8 @@
     opacity: 0;
     pointer-events: none;
     z-index: 2;
-    animation: comet-path-a 11.5s linear infinite;
+    animation: comet-path-a 11.5s linear 1;
+    animation-fill-mode: both;
 }
 
 .comet::after {
@@ -168,8 +169,8 @@
     filter: blur(1px);
 }
 
-.comet.c1 { top: 12%; left: -20%; width: 15px; height: 15px; animation-name: comet-path-a; animation-duration: 16s; animation-delay: 1.2s; }
-.comet.c2 { top: 30%; left: -26%; width: 12px; height: 12px; animation-name: comet-path-b; animation-duration: 20s; animation-delay: 6.4s; }
+.comet.c1 { top: 28%; left: -20%; width: 15px; height: 15px; animation-name: comet-path-a; animation-duration: 16s; animation-delay: 1.2s; }
+.comet.c2 { top: 48%; left: -26%; width: 12px; height: 12px; animation-name: comet-path-b; animation-duration: 20s; animation-delay: 6.4s; }
 
 @keyframes comet-path-a {
     0% { opacity: 0; transform: translate(0, 0); }
@@ -187,9 +188,36 @@
     100% { opacity: 0; transform: translate(80vw, 10vh); }
 }
 
+.rocket {
+    position: absolute;
+    top: 22%;
+    left: -10%;
+    font-size: 42px;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.45));
+    animation: rocket-path 10s ease-in-out 1;
+    animation-fill-mode: both;
+}
+
+.rocket.rocket-loop {
+    animation: none;
+    opacity: 0;
+}
+
+@keyframes rocket-path {
+    0% { opacity: 0; transform: translate(0, 0) rotate(20deg); }
+    10% { opacity: 1; }
+    45% { transform: translate(44vw, 6vh) rotate(18deg); opacity: 1; }
+    75% { transform: translate(72vw, 12vh) rotate(13deg); opacity: 1; }
+    100% { opacity: 0; transform: translate(94vw, 18vh) rotate(10deg); }
+}
+
 .sun, .moon {
     position: absolute;
-    top: 100px;
+    top: 130px;
     left: -120px;
     width: 90px;
     height: 90px;
@@ -250,7 +278,7 @@
 
 .domain-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 40px;
     max-width: 1240px;
     margin: 0 auto;
@@ -262,19 +290,6 @@
     border-radius: 20px;
     backdrop-filter: blur(12px);
     transition: 0.3s ease;
-}
-
-/* Dark glass (3–5 only) */
-body.grade-3 .domain-card,
-body.grade-4 .domain-card,
-body.grade-5 .domain-card {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-}
-
-/* Light glass (other grades) */
-body:not(.grade-3):not(.grade-4):not(.grade-5) .domain-card {
     background: rgba(255,255,255,0.7);
     border: 1px solid rgba(0,0,0,0.08);
     box-shadow: 0 10px 25px rgba(0,0,0,0.15);
@@ -289,6 +304,21 @@ body:not(.grade-3):not(.grade-4):not(.grade-5) .domain-card {
     margin-bottom: 20px;
 }
 
+.standards-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.standards-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.standards-scroll::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.28);
+    border-radius: 999px;
+}
+
 /* ===============================
    STANDARD LINKS
 ================================= */
@@ -300,32 +330,45 @@ body:not(.grade-3):not(.grade-4):not(.grade-5) .domain-card {
     margin-bottom: 12px;
     text-decoration: none;
     transition: 0.2s ease;
-}
-
-/* Dark links */
-body.grade-3 .standard-link,
-body.grade-4 .standard-link,
-body.grade-5 .standard-link {
-    background: rgba(255,255,255,0.12);
-    color: white;
-}
-
-body.grade-3 .standard-link:hover,
-body.grade-4 .standard-link:hover,
-body.grade-5 .standard-link:hover {
-    background: rgba(255,255,255,0.25);
-    transform: translateX(6px);
-}
-
-/* Light links */
-body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link {
     background: rgba(0,0,0,0.05);
     color: #1e293b;
 }
 
-body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link:hover {
+.standard-link:hover {
     background: rgba(0,0,0,0.1);
     transform: translateX(6px);
+}
+
+@media (max-width: 768px) {
+    .grade-hero {
+        padding: 82px 14px 52px;
+        border-radius: 16px;
+    }
+
+    .grade-hero h1 {
+        font-size: 34px;
+    }
+
+    .domain-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding-bottom: 64px;
+    }
+
+    .domain-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+
+    .standards-scroll {
+        max-height: 360px;
+        padding-right: 4px;
+    }
+
+    .standard-link {
+        padding: 9px 10px;
+        margin-bottom: 8px;
+    }
 }
 
 </style>
@@ -334,10 +377,11 @@ body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link:hover {
 <div class="grade-hero">
     <div class="sun"></div>
     <div class="moon"></div>
+    <div class="rocket rocket-loop" aria-hidden="true">🚀</div>
     <div class="careerstar-stars"></div>
     <div class="careerstar-stars"><i aria-hidden="true"></i></div>
-    <div class="comet c1"></div>
-    <div class="comet c2"></div>
+    <div class="comet c1 minute-loop"></div>
+    <div class="comet c2 minute-loop"></div>
     <h1>Grade {{ grade.level }}</h1>
     <p>Explore domains and standards for Grade {{ grade.level }}.</p>
 </div>
@@ -347,15 +391,53 @@ body:not(.grade-3):not(.grade-4):not(.grade-5) .standard-link:hover {
     {% for domain in grade.domains.all %}
         <div class="domain-card">
             <h3>{{ domain.name }}</h3>
-
-            {% for standard in domain.standards.all %}
-                <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}"
-                   class="standard-link">
-                    <strong>{{ standard.code }}</strong> — {{ standard.description }}
-                </a>
-            {% endfor %}
+            <div class="standards-scroll">
+                {% for standard in domain.standards.all %}
+                    <a href="{% url 'curriculum:standard_detail' grade.level domain.slug standard.id %}"
+                       class="standard-link">
+                        <strong>{{ standard.code }}</strong> — {{ standard.description }}
+                    </a>
+                {% endfor %}
+            </div>
         </div>
     {% endfor %}
 </div>
+
+<script>
+  (function () {
+    const comets = document.querySelectorAll('.comet.minute-loop');
+    const rockets = document.querySelectorAll('.rocket.rocket-loop');
+    if (!comets.length && !rockets.length) return;
+
+    function restart(nodes) {
+      nodes.forEach((el) => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+    }
+
+    function launchRockets(nodes) {
+      nodes.forEach((el) => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = 'rocket-path 10s ease-in-out 1';
+        el.style.animationFillMode = 'both';
+      });
+    }
+
+    if (comets.length) {
+      restart(comets);
+      setInterval(() => restart(comets), 60000);
+    }
+
+    if (rockets.length) {
+      setTimeout(() => {
+        launchRockets(rockets);
+        setInterval(() => launchRockets(rockets), 60000);
+      }, 20000);
+    }
+  })();
+</script>
 
 {% endblock %}

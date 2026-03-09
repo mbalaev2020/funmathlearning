@@ -1,6 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+  .list-box {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .scroll-list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+
+  .scroll-list::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .scroll-list::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.28);
+    border-radius: 999px;
+  }
+</style>
+
 <h1>{{ standard.description }}</h1>
 <p><strong>Domain:</strong> {{ standard.domain.name }}</p>
 <p><strong>Grade:</strong> {{ standard.domain.grade.level }}</p>
@@ -9,14 +34,16 @@
 
 <h2>Topics</h2>
 {% if standard.topics.all %}
-    <ul>
-    {% for topic in standard.topics.all %}
-    <li>
-        <strong>{{ topic.title }}</strong><br>
-        <p>{{ topic.description }}</p>
-    </li>
-    {% endfor %}
-    </ul>
+    <div class="list-box">
+      <ul class="scroll-list">
+      {% for topic in standard.topics.all %}
+      <li>
+          <strong>{{ topic.title }}</strong><br>
+          <p>{{ topic.description }}</p>
+      </li>
+      {% endfor %}
+      </ul>
+    </div>
 
 {% else %}
     <p>No topics yet for this standard</p>
@@ -25,34 +52,46 @@
 <hr>
 
 <h2>Lessons</h2>
-{% for lesson in lessons %}
-    <li>
-        <a href="{% url 'curriculum:lesson_detail' grade_level=standard.domain.grade.level domain_slug=standard.domain.slug pk=lesson.id %}" 
-           style="color: blue; text-decoration: underline;">
-            📖 {{ lesson.title }}
-        </a>
-    </li>
-{% endfor %}
+<div class="list-box">
+  <ul class="scroll-list">
+    {% for lesson in lessons %}
+      <li>
+          <a href="{% url 'curriculum:lesson_detail' grade_level=standard.domain.grade.level domain_slug=standard.domain.slug pk=lesson.id %}" 
+             style="color: blue; text-decoration: underline;">
+              📖 {{ lesson.title }}
+          </a>
+      </li>
+    {% empty %}
+      <li>No lessons yet.</li>
+    {% endfor %}
+  </ul>
+</div>
 
 <h2>Practice Skill Sets</h2>
-{% for s in skillsets %}
-    <li>
-        <a href="{% url 'practice:start' s.id %}">{{ s.title }}</a>
+<div class="list-box">
+  <ul class="scroll-list">
+  {% for s in skillsets %}
+      <li>
+          <a href="{% url 'practice:start' s.id %}">{{ s.title }}</a>
 
-        <!-- Live Readiness Button -->
-        <button
-            hx-get="{% url 'practice:skillset_readiness' s.id %}"
-            hx-target="#readiness-status-{{ s.id }}"
-            hx-swap="innerHTML"
-            style="margin-left: 10px;"
-        >
-            Check My Readiness
-        </button>
+          <!-- Live Readiness Button -->
+          <button
+              hx-get="{% url 'practice:skillset_readiness' s.id %}"
+              hx-target="#readiness-status-{{ s.id }}"
+              hx-swap="innerHTML"
+              style="margin-left: 10px;"
+          >
+              Check My Readiness
+          </button>
 
-        <!-- 📥 Target area for live result -->
-        <span id="readiness-status-{{ s.id }}" style="margin-left: 10px;"></span>
-    </li>
-{% endfor %}
+          <!-- Target area for live result -->
+          <span id="readiness-status-{{ s.id }}" style="margin-left: 10px;"></span>
+      </li>
+  {% empty %}
+      <li>No skill sets yet.</li>
+  {% endfor %}
+  </ul>
+</div>
 
 
 <h2>Assessment</h2>

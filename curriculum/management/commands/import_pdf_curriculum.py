@@ -42,7 +42,7 @@ class Command(BaseCommand):
 
             #Detect SHSAT AND SAT
             if line.startswith("SHSAT"):
-                current_grade, _ = Grade.objects.get_or_create(level=9)
+                current_grade, _ = Grade.objects.get_or_create(level=10)
                 current_grade.display_name = "SHSAT"
                 current_grade.save()
                 self.stdout.write(self.style.MIGRATE_HEADING("SHSAT found"))
@@ -50,7 +50,7 @@ class Command(BaseCommand):
                 continue
 
             if line.startswith("SAT"):
-                current_grade, _ = Grade.objects.get_or_create(level=10)
+                current_grade, _ = Grade.objects.get_or_create(level=11)
                 current_grade.display_name = "SAT"
                 current_grade.save()
                 self.stdout.write(self.style.MIGRATE_HEADING("SAT found"))
