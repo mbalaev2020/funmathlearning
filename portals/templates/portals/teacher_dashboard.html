@@ -1,105 +1,410 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="mb-3">Teacher Dashboard</h1>
+<style>
+  .teacher-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 118px 20px 72px;
+    color: #0f172a;
+  }
 
-<nav class="mb-4 d-flex gap-2 flex-wrap">
-  <a href="{% url 'practice:teacher_upload_practice' %}" class="btn btn-primary">Upload Practice Questions</a>
-  <a href="{% url 'assessments:teacher_create_test' %}" class="btn btn-outline-secondary">Create a Test</a>
-  <a href="{% url 'assessments:teacher_bulk_test_upload' %}" class="btn btn-outline-secondary">Bulk Upload Test Questions (CSV)</a>
-  <a href="{% url 'curriculum:teacher_create_lesson' %}" class="btn btn-outline-secondary">Create a Lesson</a>
-</nav>
+  .teacher-hero {
+    border-radius: 32px;
+    padding: 34px 32px;
+    background:
+      radial-gradient(circle at top right, rgba(253, 224, 71, 0.24), transparent 24%),
+      radial-gradient(circle at left center, rgba(255,255,255,0.22), transparent 24%),
+      linear-gradient(135deg, #6ec8ef 0%, #4d96c7 44%, #284f77 100%);
+    color: #fff;
+    box-shadow: 0 24px 56px rgba(14, 116, 144, 0.15);
+  }
 
-<section class="mb-5">
-  <h2>My Classes</h2>
-  {% if classes %}
-    <div class="accordion" id="classesAccordion">
-      {% for c in classes %}
-        <div class="accordion-item">
-          <h2 class="accordion-header" id="heading-{{ c.id }}">
-            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#collapse-{{ c.id }}"
-                    aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
-                    aria-controls="collapse-{{ c.id }}">
-              {{ c.name }} — {{ c.students|length }} student{% if c.students|length != 1 %}s{% endif %}
-            </button>
-          </h2>
-          <div id="collapse-{{ c.id }}"
-               class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
-               aria-labelledby="heading-{{ c.id }}" data-bs-parent="#classesAccordion">
-            <div class="accordion-body">
-              {% if c.students %}
-                <div class="table-responsive">
-                  <table class="table table-striped align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Student</th>
-                        <th>Grade</th>
-                        <th>Mastery %</th>
-                        <th>Last Active</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for s in c.students %}
-                        <tr>
-                          <td>{{ s.username }}</td>
-                          <td>{{ s.grade|default:"—" }}</td>
-                          <td>{{ s.mastery_percent|default:"—" }}</td>
-                          <td>{{ s.last_login|date:"M j, Y" }}</td>
-                          <td>
-                            <a class="btn btn-sm btn-outline-primary disabled" aria-disabled="true">View Progress</a>
-                          </td>
-                        </tr>
-                      {% empty %}
-                        <tr>
-                          <td colspan="5" class="text-muted">No students yet.</td>
-                        </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
+  .teacher-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(2.1rem, 4vw, 3.8rem);
+    line-height: 0.95;
+    font-family: "Fredoka", sans-serif;
+  }
+
+  .teacher-hero p {
+    margin: 0;
+    max-width: 760px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.7;
+  }
+
+  .action-row,
+  .metric-grid,
+  .snapshot-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .action-row {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    margin-top: 22px;
+  }
+
+  .action-link {
+    display: block;
+    text-decoration: none;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.92);
+    color: #0f172a;
+    font-weight: 800;
+    box-shadow: 0 18px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  .action-link span {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.88rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .section-block {
+    margin-top: 34px;
+  }
+
+  .section-block h2 {
+    margin: 0 0 14px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.55rem;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .metric-card,
+  .class-card,
+  .student-card {
+    border-radius: 24px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid rgba(186,230,253,0.95);
+    box-shadow: 0 18px 38px rgba(14,116,144,0.1);
+  }
+
+  .metric-card {
+    padding: 22px;
+  }
+
+  .metric-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .metric-value {
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .metric-note {
+    margin-top: 8px;
+    color: #475569;
+  }
+
+  .class-stack {
+    display: grid;
+    gap: 20px;
+  }
+
+  .class-card {
+    padding: 24px;
+  }
+
+  .class-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .class-top h3 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+  }
+
+  .class-meta {
+    color: #64748b;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .pill.good {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .pill.warn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .pill.info {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .student-grid,
+  .snapshot-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .student-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .student-card {
+    padding: 18px;
+  }
+
+  .student-card h4 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+  }
+
+  .student-meta,
+  .student-copy {
+    color: #64748b;
+    line-height: 1.6;
+    margin: 0 0 12px;
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .mini-stat {
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: #f8fbff;
+    border: 1px solid #e0f2fe;
+  }
+
+  .mini-stat strong {
+    display: block;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .mini-stat span {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .empty-state {
+    padding: 18px;
+    border-radius: 18px;
+    background: #f8fbff;
+    border: 1px dashed #bae6fd;
+    color: #64748b;
+  }
+
+  @media (max-width: 700px) {
+    .teacher-shell {
+      padding: 102px 16px 56px;
+    }
+
+    .class-top {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="teacher-shell">
+  <section class="teacher-hero">
+    <h1>Teacher Dashboard</h1>
+    <p>Track class performance, see which students need help first, and jump directly into content creation without digging through separate pages.</p>
+
+    <div class="action-row">
+      <a href="{% url 'practice:teacher_upload_practice' %}" class="action-link">
+        Upload Practice
+        <span>Add or update question sets</span>
+      </a>
+      <a href="{% url 'assessments:teacher_create_test' %}" class="action-link">
+        Create Test
+        <span>Build a new assessment</span>
+      </a>
+      <a href="{% url 'assessments:teacher_bulk_test_upload' %}" class="action-link">
+        Bulk Upload Tests
+        <span>Import questions faster</span>
+      </a>
+      <a href="{% url 'curriculum:teacher_create_lesson' %}" class="action-link">
+        Create Lesson
+        <span>Add lesson content for students</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>At A Glance</h2>
+    <div class="metric-grid">
+      <article class="metric-card">
+        <div class="metric-label">Total Students</div>
+        <div class="metric-value">{{ student_count|default:"0" }}</div>
+        <div class="metric-note">Across all of your classes.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Average Mastery</div>
+        <div class="metric-value">{{ avg_mastery|default:"0" }}{% if avg_mastery %}%{% endif %}</div>
+        <div class="metric-note">Overall student skill mastery.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Active Today</div>
+        <div class="metric-value">{{ active_today|default:"0" }}</div>
+        <div class="metric-note">Students who logged in today.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Completed Tests</div>
+        <div class="metric-value">{{ completed_tests_total|default:"0" }}</div>
+        <div class="metric-note">Finished attempts across your students.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Tests Unlocked</div>
+        <div class="metric-value">{{ tests_unlocked|default:"0" }}</div>
+        <div class="metric-note">Tests currently available to students.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Need Support</div>
+        <div class="metric-value">{{ students_needing_attention|default:"0" }}</div>
+        <div class="metric-note">Students under 40% mastery.</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Students Snapshot</h2>
+    {% if students_snapshot %}
+      <div class="snapshot-grid">
+        {% for s in students_snapshot %}
+          <article class="student-card">
+            <h4>{{ s.username }}</h4>
+            <p class="student-meta">Grade {{ s.grade|default:"-" }} · Last active {{ s.last_active|date:"M j, Y"|default:"No recent activity" }}</p>
+            <div class="pill-row">
+              {% if s.readiness_label == "On Track" %}
+                <span class="pill good">{{ s.readiness_label }}</span>
+              {% elif s.readiness_label == "Watch List" %}
+                <span class="pill warn">{{ s.readiness_label }}</span>
               {% else %}
-                <p class="text-muted mb-0">No students enrolled in this class yet.</p>
+                <span class="pill warn">{{ s.readiness_label }}</span>
               {% endif %}
             </div>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="text-muted">You don’t have any classes yet.</p>
-  {% endif %}
-</section>
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <strong>{{ s.mastery_percent }}%</strong>
+                <span>Mastery</span>
+              </div>
+              <div class="mini-stat">
+                <strong>{{ s.tests_completed }}/{{ s.tests_total }}</strong>
+                <span>Tests done</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No student data is available yet.</div>
+    {% endif %}
+  </section>
 
-<section class="mb-5">
-  <h2>At-a-Glance Metrics</h2>
-  <div class="row g-3">
-    <div class="col-12 col-md-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="h5">Average Mastery</div>
-          <div class="display-6">
-            {{ avg_mastery|default:"—" }}{% if avg_mastery %}%{% endif %}
-          </div>
-        </div>
+  <section class="section-block">
+    <h2>My Classes</h2>
+    {% if classes %}
+      <div class="class-stack">
+        {% for c in classes %}
+          <article class="class-card">
+            <div class="class-top">
+              <div>
+                <h3>{{ c.name }}</h3>
+                <div class="class-meta">{{ c.students|length }} student{% if c.students|length != 1 %}s{% endif %}</div>
+              </div>
+              <div class="pill-row">
+                <span class="pill info">Avg Mastery: {{ c.avg_mastery|default:"0" }}{% if c.avg_mastery %}%{% endif %}</span>
+                <span class="pill good">Active Today: {{ c.active_today }}</span>
+              </div>
+            </div>
+
+            {% if c.students %}
+              <div class="student-grid">
+                {% for s in c.students %}
+                  <article class="student-card">
+                    <h4>{{ s.username }}</h4>
+                    <p class="student-meta">
+                      Grade {{ s.grade|default:"-" }} · Last login {{ s.last_login|date:"M j, Y"|default:"Never" }}
+                    </p>
+                    <div class="pill-row">
+                      {% if s.readiness_label == "On Track" %}
+                        <span class="pill good">{{ s.readiness_label }}</span>
+                      {% elif s.readiness_label == "Watch List" %}
+                        <span class="pill warn">{{ s.readiness_label }}</span>
+                      {% else %}
+                        <span class="pill warn">{{ s.readiness_label }}</span>
+                      {% endif %}
+                      <span class="pill info">{{ s.tests_unlocked }} tests unlocked</span>
+                    </div>
+                    <p class="student-copy">
+                      {% if s.recent_skill_title %}
+                        Recent skill: {{ s.recent_skill_title }}
+                      {% else %}
+                        No recent skill activity yet.
+                      {% endif %}
+                    </p>
+                    <div class="mini-stats">
+                      <div class="mini-stat">
+                        <strong>{{ s.mastery_percent }}%</strong>
+                        <span>Mastery</span>
+                      </div>
+                      <div class="mini-stat">
+                        <strong>{{ s.mastered_skills }}</strong>
+                        <span>Skills mastered</span>
+                      </div>
+                      <div class="mini-stat">
+                        <strong>{{ s.tests_completed }}</strong>
+                        <span>Tests completed</span>
+                      </div>
+                      <div class="mini-stat">
+                        <strong>{{ s.tests_total }}</strong>
+                        <span>Total tests</span>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">No students enrolled in this class yet.</div>
+            {% endif %}
+          </article>
+        {% endfor %}
       </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="h5">Active Today</div>
-          <div class="display-6">{{ active_today|default:"—" }}</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="h5">Tests Unlocked</div>
-          <div class="display-6">{{ tests_unlocked|default:"—" }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    {% else %}
+      <div class="empty-state">You do not have any classes yet.</div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

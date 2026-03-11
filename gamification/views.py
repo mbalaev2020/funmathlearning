@@ -87,6 +87,7 @@ class DashboardAPIView(APIView):
         return Response({
             'plants': plant_data,
             'streaks': streak_data,
+            'streak': streak_data,
             'badges': badges_data,
             'garden': garden_data,
         })
@@ -105,29 +106,25 @@ class StreakUpdateView(APIView):
         streak , created = LoginStreak.objects.get_or_create(user = user)
 
     #if brand new start the streak
-        if created or streak.last_login is None:
-            streak.current_streak = 1
+        if created or streak.last_login_day is None:
+            streak.count = 1
         else:
-            days_since = (today - streak.last_login).days
+            days_since = (today - streak.last_login_day).days
 
             if days_since == 1:
-                streak.current_streak +=1
+                streak.count += 1
             elif days_since > 1:
-                streak.current_streak = 1 # streak broken
+                streak.count = 1 # streak broken
         #if 0, same day login dont increment again
 
-
-        if streak.current_streak > streak.longest_streak:
-            streak.longest_streak = streak.current_streak
-
-        streak.last_login = today
+        streak.last_login_day = today
         streak.save()
 
         return Response({
             "status": "success",
             "data": {
-                "current_streak": streak.current_streak,
-                "longest_streak": streak.longest_streak
+                "current_streak": streak.count,
+                "longest_streak": streak.count
             }
         })
 

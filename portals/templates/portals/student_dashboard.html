@@ -1,93 +1,449 @@
 {% extends "base.html" %}
 {% block content %}
-<!-- Student Dashboard -->
-<h1 class="mb-3">Student Dashboard</h1>
+<style>
+  .student-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 118px 20px 72px;
+    color: #0f172a;
+  }
 
-<!-- Quick Actions -->
-<nav class="mb-4">
-  <a href="{% url 'practice:skillset_list' %}" class="btn btn-primary">Practice Skill Sets</a>
-  {% if user and user.is_authenticated %}
-    <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Log out</a>
-  {% endif %}
-</nav>
+  .student-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+    padding: 34px 32px;
+    background:
+      radial-gradient(circle at top right, rgba(253, 224, 71, 0.28), transparent 26%),
+      radial-gradient(circle at left center, rgba(255, 255, 255, 0.24), transparent 24%),
+      linear-gradient(135deg, #67c4ef 0%, #4e90bf 52%, #2d567f 100%);
+    color: #fff;
+    box-shadow: 0 24px 54px rgba(14, 116, 144, 0.16);
+  }
 
-<!-- Progress -->
-<section class="mb-5">
-  <h2>My Skill Progress</h2>
-  {% if progress %}
-    <div class="table-responsive">
-      <table class="table table-striped align-middle">
-        <thead>
-          <tr>
-            <th>Skill Set</th>
-            <th>Status</th>
-            <th>Accuracy</th>
-            <th>Last Attempt</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in progress %}
-            <tr>
-              <td>{{ p.skill_set.title }}</td>
-              <td>
-                {% if p.mastered %}✅ Mastered
-                {% elif p.in_progress %}🟡 In Progress
-                {% else %}🔴 Not Started
-                {% endif %}
-              </td>
-              <td>{{ p.accuracy|default:"—" }}{% if p.accuracy %}%{% endif %}</td>
-              <td>{{ p.updated_at|date:"M j, Y" }}</td>
-              <td>
-                <a href="{% url 'practice:skillset_start' p.skill_set.id %}" class="btn btn-sm btn-primary">
-                  Continue
-                </a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  .student-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(2.1rem, 4vw, 3.8rem);
+    line-height: 0.95;
+    font-family: "Fredoka", sans-serif;
+  }
+
+  .student-hero p {
+    margin: 0;
+    max-width: 720px;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.7;
+    font-size: 1.02rem;
+  }
+
+  .hero-meta,
+  .hero-actions,
+  .metric-grid,
+  .card-grid,
+  .activity-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .hero-meta {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    margin-top: 24px;
+  }
+
+  .hero-chip {
+    border-radius: 18px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .hero-chip strong {
+    display: block;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .hero-chip span {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .hero-actions {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-top: 22px;
+  }
+
+  .hero-action {
+    display: block;
+    text-decoration: none;
+    border-radius: 18px;
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font-weight: 800;
+    box-shadow: 0 18px 32px rgba(15, 23, 42, 0.14);
+  }
+
+  .hero-action span {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.88rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .metric-grid,
+  .card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .section-block {
+    margin-top: 34px;
+  }
+
+  .section-block h2 {
+    margin: 0 0 14px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.55rem;
+    color: #0f172a;
+  }
+
+  .metric-card,
+  .info-card,
+  .reco-card,
+  .activity-item {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(186, 230, 253, 0.95);
+    box-shadow: 0 18px 38px rgba(14, 116, 144, 0.1);
+  }
+
+  .metric-card {
+    padding: 22px;
+  }
+
+  .metric-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .metric-value {
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .metric-note {
+    margin-top: 8px;
+    color: #475569;
+  }
+
+  .info-card,
+  .reco-card {
+    padding: 22px;
+  }
+
+  .reco-card h3,
+  .info-card h3 {
+    margin: 0 0 8px;
+    color: #0f172a;
+  }
+
+  .eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .reco-copy,
+  .empty-copy,
+  .mini-copy {
+    color: #64748b;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .pill.good {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .pill.warn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .pill.info {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .inline-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 800;
+    box-shadow: 0 18px 34px rgba(37, 99, 235, 0.18);
+  }
+
+  .simple-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .simple-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: #f8fbff;
+    border: 1px solid #e0f2fe;
+  }
+
+  .activity-list {
+    margin-top: 14px;
+  }
+
+  .activity-item {
+    padding: 18px 20px;
+  }
+
+  .activity-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .activity-type {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #2563eb;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .activity-date {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 700px) {
+    .student-shell {
+      padding: 102px 16px 56px;
+    }
+
+    .simple-list li,
+    .activity-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<div class="student-shell">
+  <section class="student-hero">
+    <h1>Hi {{ user.username }}</h1>
+    <p>Your dashboard is organized around what to do next: continue practice, review weak skills, and move into the next test when you are ready.</p>
+
+    <div class="hero-meta">
+      <div class="hero-chip">
+        <strong>Learning Path</strong>
+        <span>{{ student_grade_label }}</span>
+      </div>
+      <div class="hero-chip">
+        <strong>Skills Mastered</strong>
+        <span>{{ mastered_count }} / {{ total_skillsets }}</span>
+      </div>
+      <div class="hero-chip">
+        <strong>Tests Completed</strong>
+        <span>{{ test_completed_count }} / {{ test_total_count }}</span>
+      </div>
     </div>
-  {% else %}
-    <p class="text-muted">No progress yet — start with your first Skill Set!</p>
-  {% endif %}
-</section>
 
-<!-- Tests -->
-<section class="mb-5">
-  <h2>My Tests</h2>
-  {% if tests %}
-    <div class="row g-3">
-      {% for t in tests %}
-        {% with test_obj=t.test|default:t %}
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
-              <div class="card-body">
-                <h5 class="card-title">{{ test_obj.title }}</h5>
-                <p class="card-text">
-                  {% if t.status %}
-                    Status: <strong>{{ t.status }}</strong>
-                  {% elif t.unlocked is not None %}
-                    Status: <strong>{% if t.unlocked %}Unlocked{% else %}Locked{% endif %}</strong>
-                  {% else %}
-                    Status: <strong>—</strong>
-                  {% endif %}
-                  <br>
-                  {% if t.score %}Last Score: {{ t.score }}%{% endif %}
-                </p>
-                {% if t.status == "locked" or t.unlocked == False %}
-                  <button class="btn btn-secondary" disabled>Locked</button>
-                {% else %}
-                  <a href="{% url 'assessments:test_start' test_obj.id %}" class="btn btn-primary">Start / Continue</a>
-                {% endif %}
-              </div>
-            </div>
+    <div class="hero-actions">
+      <a href="{% url 'practice:skillset_list' %}" class="hero-action">
+        Continue Practice
+        <span>Work on your next skill set</span>
+      </a>
+      <a href="{% url 'assessments:list' %}" class="hero-action">
+        Take a Test
+        <span>Review tests available for you</span>
+      </a>
+      <a href="{% url 'gamification:gamification-page' %}" class="hero-action">
+        View My Progress
+        <span>Open badges, garden, and readiness</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Overview</h2>
+    <div class="metric-grid">
+      <article class="metric-card">
+        <div class="metric-label">Mastered Skills</div>
+        <div class="metric-value">{{ mastered_count }}</div>
+        <div class="metric-note">Solid wins already completed.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">In Progress</div>
+        <div class="metric-value">{{ active_count }}</div>
+        <div class="metric-note">Skills you recently touched.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Recommended Next</div>
+        <div class="metric-value">{{ next_skillsets|length }}</div>
+        <div class="metric-note">Ready to keep momentum going.</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">Tests Waiting</div>
+        <div class="metric-value">{{ recommended_tests|length }}</div>
+        <div class="metric-note">Grade-based tests not finished yet.</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Recommended For You</h2>
+    <div class="card-grid">
+      {% for skill in next_skillsets %}
+        <article class="reco-card">
+          <div class="eyebrow">Practice</div>
+          <h3>{{ skill.title }}</h3>
+          <p class="reco-copy">{{ skill.description|default:"Strengthen this skill set next to keep your progress moving." }}</p>
+          <div class="pill-row">
+            <span class="pill info">Next Skill</span>
           </div>
-        {% endwith %}
+          <a href="{% url 'practice:start' skill.id %}" class="inline-link">Start Practice</a>
+        </article>
+      {% endfor %}
+
+      {% for test in recommended_tests %}
+        <article class="reco-card">
+          <div class="eyebrow">Test</div>
+          <h3>{{ test.title }}</h3>
+          <p class="reco-copy">Use this to check how ready you are after practice and lessons in {{ student_grade_label }}.</p>
+          <div class="pill-row">
+            {% if test.id in started_test_ids %}
+              <span class="pill warn">Started</span>
+            {% else %}
+              <span class="pill good">Ready To Begin</span>
+            {% endif %}
+          </div>
+          <a href="{% url 'assessments:start' test.id %}" class="inline-link">
+            {% if test.id in started_test_ids %}Continue Test{% else %}Start Test{% endif %}
+          </a>
+        </article>
+      {% endfor %}
+
+      {% if not next_skillsets and not recommended_tests %}
+        <article class="info-card">
+          <h3>Nothing pending right now</h3>
+          <p class="empty-copy">You have cleared the current recommendations. Open practice or tests to keep exploring more content.</p>
+        </article>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Skill Progress</h2>
+    <div class="card-grid">
+      <article class="info-card">
+        <h3>Recent skill activity</h3>
+        {% if progress %}
+          <ul class="simple-list">
+            {% for p in progress|slice:":6" %}
+              <li>
+                <span>{{ p.skill_set.title }}</span>
+                {% if p.is_mastered %}
+                  <span class="pill good">Mastered</span>
+                {% else %}
+                  <span class="pill warn">In Progress</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-copy">No practice progress yet. Start your first skill set to build your dashboard.</p>
+        {% endif %}
+      </article>
+
+      <article class="info-card">
+        <h3>Tests you started</h3>
+        {% if tests %}
+          <ul class="simple-list">
+            {% for t in tests|slice:":6" %}
+              <li>
+                <span>{{ t.test.title }}</span>
+                {% if t.completed %}
+                  <span class="pill good">Completed</span>
+                {% else %}
+                  <span class="pill warn">In Progress</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-copy">No tests started yet. When you begin one, it will show up here.</p>
+        {% endif %}
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Recent Activity</h2>
+    <div class="activity-list">
+      {% for item in recent_activity %}
+        <article class="activity-item">
+          <div class="activity-top">
+            <span class="activity-type">{{ item.type }}</span>
+            <span class="activity-date">{{ item.date|date:"M j, Y" }}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p class="mini-copy">{{ item.meta }}</p>
+        </article>
+      {% empty %}
+        <article class="activity-item">
+          <h3>No recent activity yet</h3>
+          <p class="mini-copy">Start with a lesson, practice skill set, or test and your recent activity will appear here.</p>
+        </article>
       {% endfor %}
     </div>
-  {% else %}
-    <p class="text-muted">No tests assigned yet.</p>
-  {% endif %}
-</section>
+  </section>
+</div>
 {% endblock %}

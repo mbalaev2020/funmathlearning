@@ -175,3 +175,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Teacher accounts require this invite-style code during registration.
+TEACHER_SIGNUP_CODE = os.getenv("TEACHER_SIGNUP_CODE", "FLM-Teacher-2026")

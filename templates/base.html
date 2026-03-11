@@ -184,6 +184,20 @@
     background: rgba(15,23,42,0.9);
   }
 
+  .dropdown-user {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dropdown-role {
+    font-size: 12px;
+    color: #93c5fd;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
   /* Add a soft divider before logout */
   .dropdown-content form {
     border-top: 1px solid rgba(148,163,184,0.35);
@@ -220,12 +234,24 @@
 
           <div class="dropdown-content">
             {% if user.is_authenticated %}
-              <a>Hello, {{ user.username }}</a>
+              <a>
+                <span class="dropdown-user">
+                  <span>Hello, {{ user.username }}</span>
+                  <span class="dropdown-role">Logged in as {{ user.get_role_display }}</span>
+                </span>
+              </a>
               <a href="{% url 'core:home' %}">Home</a>
               <a href="{% url 'core:about' %}">About</a>
               <a href="{% url 'practice:skillset_list' %}">Practice</a>
               <a href="{% url 'assessments:list' %}">Tests</a>
-              <a href="{% url 'gamification:gamification-page' %}">My Progress</a>
+              {% if user.role == 'student' %}
+                <a href="{% url 'gamification:gamification-page' %}">My Progress</a>
+                <a href="{% url 'portals:student' %}">Student Dashboard</a>
+              {% elif user.role == 'teacher' %}
+                <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
+              {% elif user.role == 'parent' %}
+                <a href="{% url 'portals:parent' %}">Parent Dashboard</a>
+              {% endif %}
               <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button type="submit">Logout</button>

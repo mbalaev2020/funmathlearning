@@ -16,9 +16,19 @@ class UserProgressSerializer(serializers.ModelSerializer):
         fields = ['category', 'percent_complete', 'skills_mastered']
 
 class LoginStreakSerializer(serializers.ModelSerializer):
+    current_streak = serializers.SerializerMethodField()
+    longest_streak = serializers.SerializerMethodField()
+
     class Meta:
         model = LoginStreak
         fields = ['current_streak', 'longest_streak']
+
+    def get_current_streak(self, obj):
+        return getattr(obj, "count", 0)
+
+    def get_longest_streak(self, obj):
+        # The current schema no longer stores a separate longest streak.
+        return getattr(obj, "count", 0)
 
 class BadgeSerializer(serializers.ModelSerializer):
     class Meta:

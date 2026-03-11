@@ -23,7 +23,7 @@ class Test(models.Model):
         if not user or not getattr(user, "is_authenticated", False):
             return False
 
-        if getattr(user, "role", "") == "admin":
+        if getattr(user, "role", "") in {"admin", "teacher"}:
             return True
 
         standards = self.standards.all()

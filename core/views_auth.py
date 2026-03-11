@@ -22,7 +22,7 @@ def register_teacher(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
-        return redirect("portals:teacher")
+        return redirect("portals:teacher_dashboard")
     return render(request, "portals/register_teacher.html", {"form": form})
 
 @require_http_methods(["GET", "POST"])

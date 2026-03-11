@@ -6,10 +6,18 @@
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
 
-  <p><label>{{ form.username.label }}</label><br>{{ form.username }} {{ form.username.errors }}</p>
-  <p><label>{{ form.email.label }}</label><br>{{ form.email }} {{ form.email.errors }}</p>
-  <p><label>{{ form.password1.label }}</label><br>{{ form.password1 }} {{ form.password1.errors }}</p>
-  <p><label>{{ form.password2.label }}</label><br>{{ form.password2 }} {{ form.password2.errors }}</p>
+  <p>Teacher account creation requires a separate access code.</p>
+
+  {% for field in form %}
+    <p>
+      <label>{{ field.label }}</label><br>
+      {{ field }}
+      {{ field.errors }}
+      {% if field.help_text %}
+        <br><small>{{ field.help_text }}</small>
+      {% endif %}
+    </p>
+  {% endfor %}
 
   <button type="submit" class="btn btn-primary">Create account</button>
 </form>

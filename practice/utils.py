@@ -2,11 +2,14 @@ from .models import SkillSet, UserSkillProgress, Attempt
 from assessments.models import Test
 from curriculum.models import UserLessonProgress
 
+def is_privileged_user(user):
+    return bool(user and getattr(user, "role", "") in {"admin", "teacher"})
+
 def is_admin_user(user):
-    return bool(user and getattr(user, "role", "") == "admin")
+    return is_privileged_user(user)
 
 def is_skillset_completed(user, skillset):
-    if is_admin_user(user):
+    if is_privileged_user(user):
         return True
 
     total_questions = skillset.practice_questions.count()
@@ -20,7 +23,7 @@ def is_skillset_completed(user, skillset):
     return answered_questions >= total_questions
 
 def has_mastered_standard(user, standard):
-    if is_admin_user(user):
+    if is_privileged_user(user):
         return True
 
     lessons = standard.lessons.all()
@@ -45,7 +48,7 @@ def has_mastered_standard(user, standard):
     return True
 
 def evaluate_skillset_readiness(user, skillset):
-    if is_admin_user(user):
+    if is_privileged_user(user):
         return "ready"
 
     attempts = Attempt.objects.filter(user=user, question__skill_set=skillset)
@@ -64,7 +67,7 @@ def evaluate_skillset_readiness(user, skillset):
     return "ready"
 
 def evaluate_test_readiness(user, test):
-    if is_admin_user(user):
+    if is_privileged_user(user):
         return "ready"
 
     for standard in test.standards.all():

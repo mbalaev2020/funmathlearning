@@ -1,58 +1,245 @@
 {% extends "base.html" %}
 {% block title %}Create an account{% endblock %}
 {% block content %}
-<h1>Create an account</h1>
-<p>Pick the type of account you want to create:</p>
-
 <style>
-.tabs { display:flex; gap:8px; margin:12px 0; }
-.tabs a {
-  padding:8px 12px; border:1px solid #ccc; border-bottom:none;
-  border-radius:8px 8px 0 0; text-decoration:none; color:#333; background:#f5f5f5;
-}
-.tabs a.active { background:#fff; font-weight:600; }
-.tabpanel { border:1px solid #ccc; border-radius:0 8px 8px 8px; padding:16px; }
-.hidden { display:none; }
+  .register-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 120px 20px 70px;
+  }
+
+  .register-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.06fr;
+    gap: 26px;
+  }
+
+  .register-intro,
+  .register-card {
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 28px 60px rgba(10, 37, 64, 0.12);
+  }
+
+  .register-intro {
+    padding: 38px;
+    background:
+      radial-gradient(circle at 85% 16%, rgba(253, 224, 71, 0.18), transparent 28%),
+      radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.2), transparent 25%),
+      linear-gradient(135deg, #6ec8ef 0%, #4d96c7 44%, #284f77 100%);
+    color: #fff;
+  }
+
+  .register-intro h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.1rem, 4vw, 3.8rem);
+    line-height: 0.95;
+    font-family: "Fredoka", sans-serif;
+  }
+
+  .register-intro p {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .intro-points {
+    margin-top: 26px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .intro-point {
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+  }
+
+  .register-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(186, 230, 253, 0.95);
+    padding: 28px;
+  }
+
+  .register-card p {
+    color: #64748b;
+    line-height: 1.65;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0 18px;
+  }
+
+  .tabs a {
+    padding: 12px 16px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: #334155;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    font-weight: 700;
+  }
+
+  .tabs a.active {
+    color: #fff;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    border-color: transparent;
+  }
+
+  .tabpanel {
+    padding: 6px 0 0;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .form-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .form-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .auth-input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    color: #0f172a;
+    background: #fff;
+  }
+
+  .submit-btn {
+    margin-top: 8px;
+    border: 0;
+    border-radius: 16px;
+    padding: 14px 18px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    cursor: pointer;
+    box-shadow: 0 18px 34px rgba(37, 99, 235, 0.2);
+  }
+
+  .error-list {
+    margin-top: 6px;
+    color: #b91c1c;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 900px) {
+    .register-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 
-<div class="tabs" role="tablist" aria-label="Registration tabs">
-  <a href="#tab-student" id="tab-student" role="tab" aria-controls="panel-student" aria-selected="true" class="active">Student</a>
-  <a href="#tab-teacher" id="tab-teacher" role="tab" aria-controls="panel-teacher" aria-selected="false">Teacher</a>
-  <a href="#tab-parent"  id="tab-parent"  role="tab" aria-controls="panel-parent"  aria-selected="false">Parent / Guardian</a>
-</div>
+<section class="register-shell">
+  <div class="register-wrap">
+    <aside class="register-intro">
+      <h1>Start your<br>learning path</h1>
+      <p>Create the right account type and move straight into lessons, practice, tests, and a clearer progress dashboard.</p>
 
-{# ---------- Student ---------- #}
-{% url 'core:register_student' as rs_ns %}
-{% url 'register_student' as rs_plain %}
-<div class="tabpanel" id="panel-student" role="tabpanel" aria-labelledby="tab-student">
-  <form method="post" action="{{ rs_ns|default:rs_plain|default:'/register/student/' }}">
-    {% csrf_token %}
-    {{ student_form.as_p }}
-    <button type="submit">Create Student Account</button>
-  </form>
-</div>
+      <div class="intro-points">
+        <div class="intro-point">Students get a grade-based dashboard with recommended next steps.</div>
+        <div class="intro-point">Teachers can monitor classroom growth and unlock better interventions.</div>
+        <div class="intro-point">Parents can follow progress without guessing what their child still needs.</div>
+      </div>
+    </aside>
 
-{# ---------- Teacher ---------- #}
-{% url 'core:register_teacher' as rt_ns %}
-{% url 'register_teacher' as rt_plain %}
-<div class="tabpanel hidden" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher">
-  <form method="post" action="{{ rt_ns|default:rt_plain|default:'/register/teacher/' }}">
-    {% csrf_token %}
-    {{ teacher_form.as_p }}
-    <button type="submit">Create Teacher Account</button>
-  </form>
-</div>
+    <section class="register-card">
+      <h1>Create an account</h1>
+      <p>Pick the type of account you want to create and finish setup in one screen.</p>
 
-{# ---------- Parent ---------- #}
-{% url 'core:register_parent' as rp_ns %}
-{% url 'register_parent' as rp_plain %}
-<div class="tabpanel hidden" id="panel-parent" role="tabpanel" aria-labelledby="tab-parent">
-  <form method="post" action="{{ rp_ns|default:rp_plain|default:'/register/parent/' }}">
-    {% csrf_token %}
-    {{ parent_form.as_p }}
-    <button type="submit">Create Parent Account</button>
-  </form>
-</div>
+      <div class="tabs" role="tablist" aria-label="Registration tabs">
+        <a href="#tab-student" id="tab-student" role="tab" aria-controls="panel-student" aria-selected="true" class="active">Student</a>
+        <a href="#tab-teacher" id="tab-teacher" role="tab" aria-controls="panel-teacher" aria-selected="false">Teacher</a>
+        <a href="#tab-parent"  id="tab-parent"  role="tab" aria-controls="panel-parent"  aria-selected="false">Parent / Guardian</a>
+      </div>
+
+      {% url 'core:register_student' as rs_ns %}
+      {% url 'register_student' as rs_plain %}
+      <div class="tabpanel" id="panel-student" role="tabpanel" aria-labelledby="tab-student">
+        <form method="post" action="{{ rs_ns|default:rs_plain|default:'/register/student/' }}">
+          {% csrf_token %}
+          <div class="form-grid">
+            {% for field in student_form %}
+              <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="submit-btn">Create Student Account</button>
+        </form>
+      </div>
+
+      {% url 'core:register_teacher' as rt_ns %}
+      {% url 'register_teacher' as rt_plain %}
+      <div class="tabpanel hidden" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher">
+        <form method="post" action="{{ rt_ns|default:rt_plain|default:'/register/teacher/' }}">
+          {% csrf_token %}
+          <p style="margin: 0 0 14px;">Teacher account creation requires a separate access code.</p>
+          <div class="form-grid">
+            {% for field in teacher_form %}
+              <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+                {% if field.help_text %}
+                  <div style="margin-top:6px; color:#64748b; font-size:0.9rem;">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="submit-btn">Create Teacher Account</button>
+        </form>
+      </div>
+
+      {% url 'core:register_parent' as rp_ns %}
+      {% url 'register_parent' as rp_plain %}
+      <div class="tabpanel hidden" id="panel-parent" role="tabpanel" aria-labelledby="tab-parent">
+        <form method="post" action="{{ rp_ns|default:rp_plain|default:'/register/parent/' }}">
+          {% csrf_token %}
+          <div class="form-grid">
+            {% for field in parent_form %}
+              <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="submit-btn">Create Parent Account</button>
+        </form>
+      </div>
+
+      <p style="margin-top:16px;">
+        Already have an account? <a href="{% url 'login' %}">Log in</a>.
+      </p>
+    </section>
+  </div>
+</section>
 
 <script>
 (function(){
@@ -78,7 +265,4 @@
 })();
 </script>
 
-<p style="margin-top:16px;">
-  Already have an account? <a href="{% url 'login' %}">Log in</a>.
-</p>
 {% endblock %}

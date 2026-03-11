@@ -1,5 +1,7 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.forms import UserCreationForm
+from django.conf import settings
 from .models import User
 
 class BaseSignUpForm(UserCreationForm):
@@ -11,20 +13,62 @@ class BaseSignUpForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for f in ("username", "email", "password1", "password2"):
-            self.fields[f].widget.attrs.update({"class": "form-control"})
+            self.fields[f].widget.attrs.update({
+                "class": "form-control auth-input",
+                "placeholder": self.fields[f].label,
+            })
 
 class StudentSignUpForm(BaseSignUpForm):
-    grade = forms.IntegerField(min_value = 1, max_value = 12, required = False)
+    grade = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "Select your grade"),
+            (3, "Grade 3"),
+            (4, "Grade 4"),
+            (5, "Grade 5"),
+            (6, "Grade 6"),
+            (7, "Grade 7"),
+            (8, "Grade 8"),
+            (10, "SHSAT"),
+            (11, "SAT"),
+        ],
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["grade"].widget.attrs.update({"class": "form-control auth-input"})
 
     def save(self, commit = True):
         user = super().save(commit = False)
         user.role = "student"
-        user.grade = self.cleaned_data.get("grade")
+        grade = self.cleaned_data.get("grade")
+        user.grade = int(grade) if grade not in (None, "") else None
         if commit:
             user.save()
         return user
 
 class TeacherSignUpForm(BaseSignUpForm):
+    teacher_access_code = forms.CharField(
+        label="Teacher access code",
+        max_length=100,
+        help_text="Required for teacher account creation.",
+        widget=forms.PasswordInput(),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["teacher_access_code"].widget.attrs.update({
+            "class": "form-control auth-input",
+            "placeholder": self.fields["teacher_access_code"].label,
+        })
+
+    def clean_teacher_access_code(self):
+        code = (self.cleaned_data.get("teacher_access_code") or "").strip()
+        expected_code = getattr(settings, "TEACHER_SIGNUP_CODE", "")
+        if not expected_code or code != expected_code:
+            raise forms.ValidationError("Teacher access code is not valid.")
+        return code
+
     def save(self, commit = True):
         user = super().save(commit = False)
         user.role = "teacher"
@@ -45,3 +89,20 @@ class ParentSignUpForm(BaseSignUpForm):
         #relationship is used later if they link a child
         user._relationship = self.cleaned_data.get("relationship")
         return user
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["relationship"].widget.attrs.update({
+            "class": "form-control auth-input",
+            "placeholder": self.fields["relationship"].label,
+        })
+
+
+class StyledAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("username", "password"):
+            self.fields[name].widget.attrs.update({
+                "class": "form-control auth-input",
+                "placeholder": self.fields[name].label,
+            })
