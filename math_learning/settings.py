@@ -75,6 +75,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", not DEBUG)
 SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
+SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://funlearningmath.com").rstrip("/")
 
 
 # Application definition
