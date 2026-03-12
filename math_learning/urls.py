@@ -4,6 +4,7 @@ from gamification.views import dashboard_page
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
+from core.views_auth import RoleAwareLoginView
 
 urlpatterns = [
     # Core site (home, grades, register shim, per-role register, link-child)
@@ -11,7 +12,7 @@ urlpatterns = [
     # Portals (student/teacher/parent dashboards)
     path("portal/", include(("portals.urls", "portals"), namespace="portals")),
     # Built-in auth (so /accounts/login and /accounts/logout also work)
-    path("accounts/login/", auth_views.LoginView.as_view(template_name="core/login.html"), name="login"),
+    path("accounts/login/", RoleAwareLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(next_page="/"), name="logout"),
     path("accounts/", include("django.contrib.auth.urls")),
     # Apps used by header links
