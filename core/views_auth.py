@@ -1,11 +1,54 @@
-from django.contrib.auth import login
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_http_methods
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.views import PasswordResetDoneView, PasswordResetView
+from django.shortcuts import redirect, render
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from django.views.decorators.http import require_http_methods
 
-from .forms import StudentSignUpForm, TeacherSignUpForm, ParentSignUpForm
+from .forms import StudentSignUpForm, TeacherSignUpForm, ParentSignUpForm, ForgotUsernameForm
 from .models import User, ParentLink
+
+
+class LocalPasswordResetView(PasswordResetView):
+    template_name = "core/password_reset_form.html"
+    email_template_name = "core/password_reset_email.txt"
+    subject_template_name = "core/password_reset_subject.txt"
+    success_url = "/password-reset/done/"
+
+    def form_valid(self, form: PasswordResetForm):
+        response = super().form_valid(form)
+
+        if settings.DEBUG:
+            email = (form.cleaned_data.get("email") or "").strip()
+            user = (
+                User.objects.filter(email__iexact=email, is_active=True)
+                .order_by("id")
+                .first()
+            )
+            if user:
+                uid = urlsafe_base64_encode(force_bytes(user.pk))
+                token = default_token_generator.make_token(user)
+                local_reset_link = self.request.build_absolute_uri(f"/reset/{uid}/{token}/")
+                return render(
+                    self.request,
+                    "core/password_reset_done.html",
+                    {
+                        "local_reset_link": local_reset_link,
+                        "local_reset_email": user.email,
+                    },
+                )
+
+        return response
+
+
+class LocalPasswordResetDoneView(PasswordResetDoneView):
+    template_name = "core/password_reset_done.html"
+
 
 @require_http_methods(["GET", "POST"])
 def register_student(request):
@@ -16,14 +59,15 @@ def register_student(request):
         return redirect("portals:student")
     return render(request, "portals/register_student.html", {"form": form})
 
+
 @require_http_methods(["GET", "POST"])
 def register_teacher(request):
     form = TeacherSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        return redirect("portals:teacher_dashboard")
+        form.save()
+        return redirect(f"{settings.LOGIN_URL if hasattr(settings, 'LOGIN_URL') else '/login/'}?teacher_pending=1")
     return render(request, "portals/register_teacher.html", {"form": form})
+
 
 @require_http_methods(["GET", "POST"])
 def register_parent(request):
@@ -33,6 +77,7 @@ def register_parent(request):
         login(request, user)
         return redirect("core:link_child")
     return render(request, "portals/register_parent.html", {"form": form})
+
 
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -57,3 +102,26 @@ def link_child(request):
             return redirect("portals:parent")
 
     return render(request, "portals/link_child.html", {})
+
+
+@require_http_methods(["GET", "POST"])
+def forgot_username(request):
+    form = ForgotUsernameForm(request.POST or None)
+    matched_user = None
+    if request.method == "POST" and form.is_valid():
+        email = (form.cleaned_data.get("email") or "").strip()
+        matched_user = (
+            User.objects.filter(email__iexact=email, is_active=True)
+            .order_by("id")
+            .first()
+        )
+        return render(
+            request,
+            "core/forgot_username.html",
+            {
+                "form": ForgotUsernameForm(),
+                "submitted_email": email,
+                "matched_user": matched_user,
+            },
+        )
+    return render(request, "core/forgot_username.html", {"form": form})

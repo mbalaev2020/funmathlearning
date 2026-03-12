@@ -72,7 +72,8 @@ class TeacherSignUpForm(BaseSignUpForm):
     def save(self, commit = True):
         user = super().save(commit = False)
         user.role = "teacher"
-        user.is_staff = True
+        user.is_active = False
+        user.is_staff = False
         user.is_superuser = False
         if commit:
             user.save()
@@ -106,3 +107,14 @@ class StyledAuthenticationForm(AuthenticationForm):
                 "class": "form-control auth-input",
                 "placeholder": self.fields[name].label,
             })
+
+
+class ForgotUsernameForm(forms.Form):
+    email = forms.EmailField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs.update({
+            "class": "form-control auth-input",
+            "placeholder": "Email",
+        })

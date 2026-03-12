@@ -1,10 +1,15 @@
+from pathlib import Path
+
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, DetailView
 
 from .models import Grade, Domain, Standard, Lesson, UserLessonProgress
-from practice.models import SkillSet
+from practice.models import SkillSet, Attempt
 from assessments.models import Test
 from practice.utils import has_mastered_standard
+
+
+VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov", ".m4v"}
 
 
 class GradeListView(ListView):
@@ -61,22 +66,75 @@ class StandardDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-
-        # get all SkillSets for this standard
-        ctx["skillsets"] = SkillSet.objects.filter(related_standards=self.object)
-
-        # get all Lessons for this standard
-        ctx["lessons"] = self.object.lessons.all()
-
-        # check if test should be unlocked
         user = self.request.user
+
+        lessons = list(self.object.lessons.all().order_by("id"))
+        if user.is_authenticated:
+            for lesson in lessons:
+                UserLessonProgress.objects.update_or_create(user=user, lesson=lesson)
+
+        lesson_blocks = []
+        for lesson in lessons:
+            media_url = lesson.attachment.url if lesson.attachment else None
+            media_suffix = Path(lesson.attachment.name).suffix.lower() if lesson.attachment else ""
+            lesson_blocks.append({
+                "lesson": lesson,
+                "media_url": media_url,
+                "is_video": media_suffix in VIDEO_EXTENSIONS,
+            })
+
+        skillsets = list(
+            SkillSet.objects.filter(related_standards=self.object)
+            .prefetch_related("practice_questions")
+            .distinct()
+        )
+
+        answered_counts = {}
+        if user.is_authenticated and skillsets:
+            answered_rows = (
+                Attempt.objects.filter(user=user, question__skill_set__in=skillsets)
+                .values("question__skill_set")
+                .distinct()
+            )
+            for row in answered_rows:
+                skillset_id = row["question__skill_set"]
+                answered_counts[skillset_id] = answered_counts.get(skillset_id, 0) + 1
+
+        practice_sections = []
+        total_practice_questions = 0
+        answered_practice_questions = 0
+        for skillset in skillsets:
+            questions = list(skillset.practice_questions.all().order_by("order", "id"))
+            total_questions = len(questions)
+            answered_questions = answered_counts.get(skillset.id, 0)
+            completed = total_questions > 0 and answered_questions >= total_questions
+
+            total_practice_questions += total_questions
+            answered_practice_questions += min(answered_questions, total_questions)
+
+            practice_sections.append({
+                "skillset": skillset,
+                "questions": questions,
+                "total_questions": total_questions,
+                "answered_questions": answered_questions,
+                "completed": completed,
+            })
+
         test = Test.objects.filter(standards=self.object).first()
-        ctx["test"] = test
-        ctx["test_unlocked"] = False
-
+        test_unlocked = False
         if user.is_authenticated and test:
-            ctx["test_unlocked"] = has_mastered_standard(user, self.object)
+            test_unlocked = has_mastered_standard(user, self.object)
 
+        ctx.update({
+            "lessons": lessons,
+            "lesson_blocks": lesson_blocks,
+            "skillsets": skillsets,
+            "practice_sections": practice_sections,
+            "total_practice_questions": total_practice_questions,
+            "answered_practice_questions": answered_practice_questions,
+            "test": test,
+            "test_unlocked": test_unlocked,
+        })
         return ctx
 
 

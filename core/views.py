@@ -41,7 +41,7 @@ def home_view(request):
         # If using custom role field
         has_teacher_role = getattr(user, "role", None) == "teacher"
 
-        show_teacher_card = in_teacher_group or has_teacher_role
+        show_teacher_card = in_teacher_group and not has_teacher_role
 
     return render(request, "core/home.html", {
         "grades": grades,

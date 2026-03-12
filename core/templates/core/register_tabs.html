@@ -195,7 +195,7 @@
       <div class="tabpanel hidden" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher">
         <form method="post" action="{{ rt_ns|default:rt_plain|default:'/register/teacher/' }}">
           {% csrf_token %}
-          <p style="margin: 0 0 14px;">Teacher account creation requires a separate access code.</p>
+          <p style="margin: 0 0 14px;">Teacher account creation requires a separate access code and site admin approval before login is allowed.</p>
           <div class="form-grid">
             {% for field in teacher_form %}
               <div class="form-field">

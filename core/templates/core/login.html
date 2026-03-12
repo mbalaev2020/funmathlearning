@@ -188,6 +188,11 @@
     <section class="auth-form-card">
       <h2>Log In</h2>
       <p>Use your username and password to open your learning dashboard.</p>
+      {% if request.GET.teacher_pending %}
+        <div class="form-errors" style="background:#ecfeff; color:#155e75; border:1px solid #a5f3fc; padding:12px 14px; border-radius:14px; margin-bottom:18px;">
+          Your teacher account was created and is now waiting for site admin approval.
+        </div>
+      {% endif %}
 
       <form method="post" novalidate>
         {% csrf_token %}
@@ -217,6 +222,8 @@
       </form>
 
       <div class="auth-links">
+        <a href="http://127.0.0.1:8000/password-reset/">Forgot your password?</a><br>
+        <a href="http://127.0.0.1:8000/forgot-username/">Forgot your username?</a><br>
         New here? <a href="{% url 'core:register' %}">Create an account</a><br>
         Want to learn first? <a href="{% url 'core:home' %}">Return to home</a>
       </div>
