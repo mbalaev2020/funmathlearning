@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .models import Test, Question, UserTest, UserAnswer
 from practice.models import SkillSet
-from practice.utils import has_mastered_standard, is_skillset_completed
+from practice.utils import has_mastered_standard, is_skillset_completed, is_admin_user
 from gamification.serializers import TestProgressSerializer
 
 @login_required
@@ -11,6 +11,7 @@ def test_list(request):
     tests = Test.objects.select_related("grade").order_by("grade__level", "title")
     grouped_tests = {}
     ungraded_key = "Other Tests"
+    admin_override = is_admin_user(request.user)
 
     for test in tests:
         progress = TestProgressSerializer(test, context={"request": request}).data
@@ -28,7 +29,7 @@ def test_list(request):
         for sid in unique_skillsets:
             skillset = skillset_map.get(sid)
             unique_skillsets[sid]["completed"] = bool(
-                skillset and is_skillset_completed(request.user, skillset)
+                admin_override or (skillset and is_skillset_completed(request.user, skillset))
             )
 
         skillsets = list(unique_skillsets.values())
@@ -36,16 +37,18 @@ def test_list(request):
 
         # Test progress should be based on answered test questions.
         total_questions = test.questions.count()
-        user_test = UserTest.objects.filter(user=request.user, test=test).first()
-        answered_questions = (
+        user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
+        answered_questions = total_questions if admin_override else (
             user_test.answers.values("question_id").distinct().count()
             if user_test else 0
         )
-        correct_questions = (
+        correct_questions = total_questions if admin_override else (
             user_test.answers.filter(is_correct=True).values("question_id").distinct().count()
             if user_test else 0
         )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
+        if admin_override:
+            progress["unlocked"] = True
 
         key = str(test.grade) if test.grade else ungraded_key
         grouped_tests.setdefault(key, []).append({
@@ -69,6 +72,7 @@ def test_list(request):
 @login_required
 def test_start(request, test_id):
     test = get_object_or_404(Test, pk=test_id)
+    restart = request.GET.get("restart") == "1"
 
     if not test.is_unlocked_for(request.user):
         progress = TestProgressSerializer(test, context={"request": request}).data
@@ -98,6 +102,9 @@ def test_start(request, test_id):
                 "message": "This test is locked. Complete all lessons and master all related practice skill sets first.",
                 "progress": progress  # Send progress to template
             })
+
+    if restart:
+        UserTest.objects.filter(user=request.user, test=test).delete()
 
     # Test already completed
     ut, _ = UserTest.objects.get_or_create(user=request.user, test=test)
@@ -180,4 +187,14 @@ def summary_view(request, ut_id):
         "answers": ut.answers.select_related("question"),
         "total_questions": total_questions,
         "correct_questions": correct_questions,
+    })
+
+
+@login_required
+def printable_test_view(request, test_id):
+    test = get_object_or_404(Test.objects.prefetch_related("questions"), pk=test_id)
+    questions = list(test.questions.order_by("id"))
+    return render(request, "assessments/printable_test.html", {
+        "test": test,
+        "questions": questions,
     })

@@ -5,6 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from pathlib import Path, PurePosixPath
+from typing import Dict, List, Match, Optional, Tuple
 from zipfile import ZipFile
 
 from django.core.management.base import BaseCommand, CommandError
@@ -29,7 +30,7 @@ LESSON_HEADERS = {
 
 QUESTION_HEADERS = {
     "standard": ("standard",),
-    "section": ("section",),
+    "section": ("section", "irrational"),
     "question_set": ("questionset", "question set"),
     "question_number": ("questionnumber", "question number"),
     "question": ("question",),
@@ -133,8 +134,8 @@ def header_key(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", normalize_header(value))
 
 
-def alias_to_field_map(definition: dict[str, tuple[str, ...]]) -> dict[str, str]:
-    field_map: dict[str, str] = {}
+def alias_to_field_map(definition: Dict[str, Tuple[str, ...]]) -> Dict[str, str]:
+    field_map = {}
     for field_name, aliases in definition.items():
         for alias in aliases:
             field_map[header_key(alias)] = field_name
@@ -142,8 +143,8 @@ def alias_to_field_map(definition: dict[str, tuple[str, ...]]) -> dict[str, str]
 
 
 def contains_required_headers(
-    headers: list[str],
-    aliases: dict[str, str],
+    headers: List[str],
+    aliases: Dict[str, str],
     required_fields=None,
 
 ) -> bool:
@@ -153,7 +154,7 @@ def contains_required_headers(
     return required.issubset(matched_fields)
 
 
-def remap_row_fields(row: dict, aliases: dict[str, str]) -> dict:
+def remap_row_fields(row: dict, aliases: Dict[str, str]) -> dict:
     mapped = {}
     for source_key, value in row.items():
         target_key = aliases.get(header_key(source_key))
@@ -162,11 +163,11 @@ def remap_row_fields(row: dict, aliases: dict[str, str]) -> dict:
     return mapped
 
 
-def missing_required(row: dict, required: list[str]) -> list[str]:
+def missing_required(row: dict, required: List[str]) -> List[str]:
     return [key for key in required if not norm(row.get(key))]
 
 
-def forward_fill_context(rows: list[dict], carry_fields: tuple[str, ...]) -> list[dict]:
+def forward_fill_context(rows: List[dict], carry_fields: Tuple[str, ...]) -> List[dict]:
     last_seen = {}
     filled = []
 
@@ -235,7 +236,7 @@ def build_lesson_content(row: dict) -> str:
 
 def skillset_title_for(standard_code: str, section: str, question_set: str) -> str:
     def title_case_section(text: str) -> str:
-        def fix_word(match: re.Match[str]) -> str:
+        def fix_word(match: Match) -> str:
             word = match.group(0)
             if word.isupper() and len(word) <= 3:
                 return word
@@ -266,7 +267,7 @@ def is_assessment_qset(question_set: str) -> bool:
     return norm(question_set).lower() in {"test", "exam", "assessment"}
 
 
-def resolve_correct_letter(correct_raw: str, choices: dict[str, str]) -> str:
+def resolve_correct_letter(correct_raw: str, choices: Dict[str, str]) -> str:
     def canonical(value: str) -> str:
         text = norm(value)
         text = text.lstrip("'")
@@ -300,7 +301,7 @@ def column_index_from_reference(reference: str) -> int:
     return total - 1
 
 
-def cell_text(cell: ET.Element, shared_strings: list[str]) -> str:
+def cell_text(cell: ET.Element, shared_strings: List[str]) -> str:
     cell_type = cell.attrib.get("t")
 
     if cell_type == "s":
@@ -325,7 +326,7 @@ def cell_text(cell: ET.Element, shared_strings: list[str]) -> str:
     return ""
 
 
-def load_shared_strings(zip_file: ZipFile) -> list[str]:
+def load_shared_strings(zip_file: ZipFile) -> List[str]:
     path = "xl/sharedStrings.xml"
     if path not in zip_file.namelist():
         return []
@@ -337,11 +338,11 @@ def load_shared_strings(zip_file: ZipFile) -> list[str]:
     return values
 
 
-def iter_sheet_rows(zip_file: ZipFile, sheet_path: str, shared_strings: list[str]):
+def iter_sheet_rows(zip_file: ZipFile, sheet_path: str, shared_strings: List[str]):
     root = ET.fromstring(zip_file.read(sheet_path))
     for row_node in root.findall("main:sheetData/main:row", MAIN_NS):
         row_number = to_int(row_node.attrib.get("r")) or 0
-        values_by_index: dict[int, str] = {}
+        values_by_index = {}
         fallback_index = 0
 
         for cell in row_node.findall("main:c", MAIN_NS):
@@ -408,7 +409,7 @@ def read_workbook_sheets(xlsx_path: Path):
     return sheets
 
 
-def score_candidate(path: Path) -> tuple[int, float]:
+def score_candidate(path: Path) -> Tuple[int, float]:
     name = path.name.lower()
     preferred = 0
     if "math_content" in name:
@@ -426,7 +427,7 @@ def score_candidate(path: Path) -> tuple[int, float]:
     return preferred, mtime
 
 
-def discover_xlsx_file(project_root: Path, explicit_path: str | None, search_roots: list[str] | None):
+def discover_xlsx_file(project_root: Path, explicit_path: Optional[str], search_roots: Optional[List[str]]):
     if explicit_path:
         path = Path(explicit_path).expanduser()
         if not path.is_absolute():
@@ -492,7 +493,17 @@ class Command(BaseCommand):
         parser.add_argument(
             "--prune",
             action="store_true",
-            help="Delete existing lessons/questions for imported standards when absent from workbook.",
+            help="Legacy full prune: equivalent to --prune-lessons plus --prune-questions, and also removes stale imported skill sets/tests.",
+        )
+        parser.add_argument(
+            "--prune-lessons",
+            action="store_true",
+            help="Delete existing lessons for imported standards when absent from the workbook.",
+        )
+        parser.add_argument(
+            "--prune-questions",
+            action="store_true",
+            help="Delete existing practice/assessment question rows for imported standards when absent from the workbook, without deleting standards, lessons, skill sets, or tests.",
         )
         parser.add_argument(
             "--prune-standards",
@@ -510,11 +521,19 @@ class Command(BaseCommand):
         )
         include_old_sheets = bool(kwargs.get("include_old_sheets"))
         prune = bool(kwargs.get("prune"))
+        prune_lessons = prune or bool(kwargs.get("prune_lessons"))
+        prune_questions = prune or bool(kwargs.get("prune_questions"))
         prune_standards = bool(kwargs.get("prune_standards"))
 
         self.stdout.write(f"Using workbook: {xlsx_path}")
-        if not prune:
+        if not prune_lessons and not prune_questions:
             self.stdout.write("Prune is OFF: existing DB content not present in this workbook will be preserved.")
+        if prune_lessons:
+            self.stdout.write(self.style.WARNING("Prune-lessons is ON for imported standards."))
+        if prune_questions:
+            self.stdout.write(self.style.WARNING("Prune-questions is ON for imported standards."))
+        if prune:
+            self.stdout.write(self.style.WARNING("Legacy full prune is ON: stale imported skill sets/tests will also be removed."))
         if prune_standards:
             self.stdout.write(self.style.WARNING("Prune-standards is ON for grades found in workbook."))
 
@@ -564,10 +583,32 @@ class Command(BaseCommand):
             )
             question_rows.extend(mapped)
 
+        question_codes_by_grade = {}
+        for row in question_rows:
+            standard_code = norm(row.get("standard"))
+            if not standard_code:
+                continue
+            grade_token = standard_code.split(".", 1)[0]
+            grade_level = to_int(grade_token)
+            if grade_level is None:
+                continue
+            question_codes_by_grade.setdefault(grade_level, set()).add(standard_code)
+
         self.stdout.write(
             f"Detected {len(lessons_rows)} lesson rows from '{lesson_sheet['name']}' "
             f"and {len(question_rows)} question rows from {len(question_sheets)} sheet(s)."
         )
+
+        lesson_only_grades = sorted(
+            grade_level
+            for grade_level, codes in workbook_codes_by_grade.items()
+            if codes and not question_codes_by_grade.get(grade_level)
+        )
+        if lesson_only_grades:
+            self.stdout.write(self.style.WARNING(
+                "Workbook has lessons but no question rows for grade(s): "
+                + ", ".join(str(g) for g in lesson_only_grades)
+            ))
 
         from assessments.models import Question as AssessmentQuestion
         from assessments.models import Test as AssessmentTest
@@ -654,7 +695,7 @@ class Command(BaseCommand):
             lesson_updated += int(not created)
             lesson_titles_by_standard.setdefault(standard_code, set()).add(lesson_title)
 
-        if prune:
+        if prune_lessons:
             for standard_code, titles in lesson_titles_by_standard.items():
                 standard_obj = Standard.objects.filter(code=standard_code).first()
                 if not standard_obj:
@@ -855,7 +896,7 @@ class Command(BaseCommand):
             for hint in hint_texts:
                 Hint.objects.create(question=question_obj, text=hint)
 
-        if prune:
+        if prune_questions:
             for skillset_id, orders in imported_orders_by_skillset.items():
                 PracticeQuestion.objects.filter(skill_set_id=skillset_id).exclude(order__in=orders).delete()
 
@@ -868,9 +909,11 @@ class Command(BaseCommand):
                 if keep_ids:
                     stale_qs = stale_qs.exclude(id__in=keep_ids)
                 for stale_skillset in stale_qs:
-                    stale_skillset.related_standards.remove(standard_id)
-                    if not stale_skillset.related_standards.exists():
-                        stale_skillset.delete()
+                    PracticeQuestion.objects.filter(skill_set=stale_skillset).delete()
+                    if prune:
+                        stale_skillset.related_standards.remove(standard_id)
+                        if not stale_skillset.related_standards.exists():
+                            stale_skillset.delete()
 
             for standard_id in imported_standard_ids:
                 keep_test_ids = imported_assessment_ids_by_standard.get(standard_id, set())
@@ -885,9 +928,11 @@ class Command(BaseCommand):
                 if keep_test_ids:
                     stale_tests = stale_tests.exclude(id__in=keep_test_ids)
                 for stale_test in stale_tests:
-                    stale_test.standards.remove(standard_id)
-                    if not stale_test.standards.exists():
-                        stale_test.delete()
+                    AssessmentQuestion.objects.filter(test=stale_test).delete()
+                    if prune:
+                        stale_test.standards.remove(standard_id)
+                        if not stale_test.standards.exists():
+                            stale_test.delete()
 
         deleted_standards = 0
         deleted_domains = 0

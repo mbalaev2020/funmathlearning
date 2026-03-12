@@ -1,0 +1,41 @@
+from django.utils.cache import patch_vary_headers
+from django.conf import settings
+from django.http import HttpResponsePermanentRedirect
+from urllib.parse import urlsplit
+
+
+class NoStoreHTMLMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        content_type = response.get("Content-Type", "")
+        if "text/html" not in content_type.lower():
+            return response
+
+        # Prevent shared caches from serving anonymous HTML to logged-in users.
+        patch_vary_headers(response, ("Cookie",))
+        response["Cache-Control"] = "private, no-store, no-cache, must-revalidate, max-age=0"
+        response["Pragma"] = "no-cache"
+        response["Expires"] = "0"
+        return response
+
+
+class CanonicalHostMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+        parsed = urlsplit(getattr(settings, "SITE_BASE_URL", ""))
+        self.canonical_host = (parsed.hostname or "").lower().strip()
+
+    def __call__(self, request):
+        if self.canonical_host:
+            current_host = request.get_host().split(":", 1)[0].lower().strip()
+            if current_host and current_host != self.canonical_host and request.method in {"GET", "HEAD"}:
+                target = "{}://{}{}".format(
+                    request.scheme,
+                    self.canonical_host,
+                    request.get_full_path(),
+                )
+                return HttpResponsePermanentRedirect(target)
+        return self.get_response(request)

@@ -227,8 +227,8 @@
       </form>
 
       <div class="auth-links">
-        <a href="http://127.0.0.1:8000/password-reset/">Forgot your password?</a><br>
-        <a href="http://127.0.0.1:8000/forgot-username/">Forgot your username?</a><br>
+        <a href="{% url 'core:password_reset' %}">Forgot your password?</a><br>
+        <a href="{% url 'core:forgot_username' %}">Forgot your username?</a><br>
         New here? <a href="{% url 'core:register' %}">Create an account</a><br>
         Want to learn first? <a href="{% url 'core:home' %}">Return to home</a>
       </div>

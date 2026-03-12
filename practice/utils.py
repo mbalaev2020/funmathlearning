@@ -3,10 +3,18 @@ from assessments.models import Test
 from curriculum.models import UserLessonProgress
 
 def is_privileged_user(user):
-    return bool(user and getattr(user, "role", "") in {"admin", "teacher"})
+    return bool(
+        user
+        and getattr(user, "is_authenticated", False)
+        and (getattr(user, "role", "") in {"admin", "teacher"} or getattr(user, "is_superuser", False))
+    )
 
 def is_admin_user(user):
-    return is_privileged_user(user)
+    return bool(
+        user
+        and getattr(user, "is_authenticated", False)
+        and (getattr(user, "role", "") == "admin" or getattr(user, "is_superuser", False))
+    )
 
 def is_skillset_completed(user, skillset):
     if is_privileged_user(user):

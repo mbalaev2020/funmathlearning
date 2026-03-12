@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -74,7 +75,36 @@ USE_X_FORWARDED_HOST = _env_bool("USE_X_FORWARDED_HOST", True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", not DEBUG)
+SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "flm_sessionid")
+SESSION_SAVE_EVERY_REQUEST = _env_bool("SESSION_SAVE_EVERY_REQUEST", True)
+SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
+CSRF_COOKIE_NAME = os.environ.get("CSRF_COOKIE_NAME", "flm_csrftoken")
+CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "Lax")
 SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
+SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://funlearningmath.com").rstrip("/")
+
+
+def _default_cookie_domain():
+    explicit = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip()
+    if explicit:
+        return explicit
+    if DEBUG:
+        return None
+    parsed = urlparse(SITE_BASE_URL if "://" in SITE_BASE_URL else "https://" + SITE_BASE_URL)
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host in {"127.0.0.1", "localhost"}:
+        return None
+    if host.startswith("www."):
+        host = host[4:]
+    if host.count(".") < 1:
+        return None
+    return "." + host
+
+
+COOKIE_DOMAIN = _default_cookie_domain()
+if COOKIE_DOMAIN:
+    SESSION_COOKIE_DOMAIN = COOKIE_DOMAIN
+    CSRF_COOKIE_DOMAIN = os.environ.get("CSRF_COOKIE_DOMAIN", COOKIE_DOMAIN).strip() or COOKIE_DOMAIN
 
 
 # Application definition
@@ -101,11 +131,13 @@ AUTH_USER_MODEL = 'core.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'core.middleware.CanonicalHostMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'core.middleware.NoStoreHTMLMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -175,6 +207,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR / "static",   # this tells Django to look in /static
 ]

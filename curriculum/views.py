@@ -6,7 +6,7 @@ from django.views.generic import ListView, DetailView
 from .models import Grade, Domain, Standard, Lesson, UserLessonProgress
 from practice.models import SkillSet, Attempt
 from assessments.models import Test
-from practice.utils import has_mastered_standard
+from practice.utils import has_mastered_standard, is_admin_user
 
 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov", ".m4v"}
@@ -67,9 +67,10 @@ class StandardDetailView(DetailView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         user = self.request.user
+        admin_override = is_admin_user(user)
 
         lessons = list(self.object.lessons.all().order_by("id"))
-        if user.is_authenticated:
+        if user.is_authenticated and not admin_override:
             for lesson in lessons:
                 UserLessonProgress.objects.update_or_create(user=user, lesson=lesson)
 
@@ -90,7 +91,12 @@ class StandardDetailView(DetailView):
         )
 
         answered_counts = {}
-        if user.is_authenticated and skillsets:
+        if admin_override:
+            answered_counts = {
+                skillset.id: skillset.practice_questions.count()
+                for skillset in skillsets
+            }
+        elif user.is_authenticated and skillsets:
             answered_rows = (
                 Attempt.objects.filter(user=user, question__skill_set__in=skillsets)
                 .values("question__skill_set")
@@ -121,8 +127,8 @@ class StandardDetailView(DetailView):
             })
 
         test = Test.objects.filter(standards=self.object).first()
-        test_unlocked = False
-        if user.is_authenticated and test:
+        test_unlocked = bool(admin_override and test)
+        if user.is_authenticated and test and not admin_override:
             test_unlocked = has_mastered_standard(user, self.object)
 
         ctx.update({
@@ -151,7 +157,7 @@ class LessonDetailView(DetailView):
             standard__domain__slug=self.kwargs["domain_slug"],
         )
         user = self.request.user
-        if user.is_authenticated:
+        if user.is_authenticated and not is_admin_user(user):
             UserLessonProgress.objects.update_or_create(
                 user=user,
                 lesson=lesson,

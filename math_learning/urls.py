@@ -1,9 +1,10 @@
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from gamification.views import dashboard_page
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
+from core.static_views import serve_app_static
 
 urlpatterns = [
     # Core site (home, grades, register shim, per-role register, link-child)
@@ -24,6 +25,7 @@ urlpatterns = [
     path("curriculum/", include(("curriculum.urls", "curriculum"), namespace="curriculum")),
     # Admin
     path("admin/", admin.site.urls),
+    re_path(r"^static/(?P<path>.*)$", serve_app_static),
 ]
 
 if settings.DEBUG:

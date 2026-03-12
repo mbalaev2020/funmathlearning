@@ -1,5 +1,6 @@
+from django.db.models import Prefetch
 from django.shortcuts import render, redirect
-from curriculum.models import Grade
+from curriculum.models import Grade, Domain, Standard
 from .forms import StudentSignUpForm, TeacherSignUpForm, ParentSignUpForm
 
 
@@ -71,7 +72,14 @@ def grades_view(request, grade_id):
 
     grade = (
         Grade.objects
-        .prefetch_related("domains__standards")
+        .prefetch_related(
+            Prefetch(
+                "domains",
+                queryset=Domain.objects.order_by("sort_order", "name").prefetch_related(
+                    Prefetch("standards", queryset=Standard.objects.order_by("code"))
+                ),
+            )
+        )
         .filter(level=level)
         .first()
     )

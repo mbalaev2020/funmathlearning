@@ -23,6 +23,14 @@ def build_teacher_approval_token(user):
     return TimestampSigner(salt=APPROVAL_SALT).sign(str(user.pk))
 
 
+def build_teacher_approval_url(token, request=None):
+    if request is not None:
+        host = request.get_host()
+        if host and host not in {"127.0.0.1:8000", "localhost:8000"}:
+            return request.build_absolute_uri(f"/teacher-approve/{token}/")
+    return f"{settings.SITE_BASE_URL}/teacher-approve/{token}/"
+
+
 class LocalPasswordResetView(PasswordResetView):
     template_name = "core/password_reset_form.html"
     email_template_name = "core/password_reset_email.txt"
@@ -77,7 +85,7 @@ def register_teacher(request):
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
         email_sent = False
         approval_token = build_teacher_approval_token(user)
-        approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
+        approval_url = build_teacher_approval_url(approval_token, request=request)
         try:
             delivered = send_mail(
                 subject="Teacher account approval needed",

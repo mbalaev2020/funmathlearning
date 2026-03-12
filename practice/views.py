@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 
-from .utils import evaluate_skillset_readiness
+from .utils import evaluate_skillset_readiness, is_admin_user
 from .models import SkillSet, PracticeQuestion, Attempt
 
 
@@ -51,11 +51,16 @@ def skillset_list(request):
     practice_items = []
     overall_total_questions = 0
     overall_answered_questions = 0
+    admin_override = is_admin_user(request.user)
 
     for ss in skillsets:
         total = ss.total_questions or 0
-        answered = answered_by_skillset.get(ss.id, 0)
-        correct = correct_by_skillset.get(ss.id, 0)
+        if admin_override:
+            answered = total
+            correct = total
+        else:
+            answered = answered_by_skillset.get(ss.id, 0)
+            correct = correct_by_skillset.get(ss.id, 0)
         completion_percent = int((answered / total) * 100) if total else 0
         total_minutes = total * minutes_per_question
         answered_minutes = answered * minutes_per_question
