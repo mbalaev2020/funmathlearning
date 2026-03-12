@@ -4,7 +4,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.views import PasswordResetDoneView, PasswordResetView
+from django.contrib.auth.views import LoginView, PasswordResetDoneView, PasswordResetView
 from django.core.mail import send_mail
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.shortcuts import redirect, render
@@ -17,6 +17,25 @@ from .models import User, ParentLink
 
 
 APPROVAL_SALT = "teacher-approval"
+
+
+class RoleAwareLoginView(LoginView):
+    template_name = "core/login.html"
+    redirect_authenticated_user = True
+
+    def get_success_url(self):
+        next_url = self.get_redirect_url()
+        if next_url:
+            return next_url
+
+        role = getattr(self.request.user, "role", "")
+        if role == "teacher":
+            return "/portal/teacher/"
+        if role == "parent":
+            return "/portal/parent/"
+        if role == "student":
+            return "/portal/student/"
+        return "/"
 
 
 def build_teacher_approval_token(user):
