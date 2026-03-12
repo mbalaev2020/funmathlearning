@@ -76,9 +76,9 @@ def register_teacher(request):
         user = form.save()
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mahmudbalaev2004@icloud.com")
         email_sent = True
+        approval_token = build_teacher_approval_token(user)
+        approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
         try:
-            approval_token = build_teacher_approval_token(user)
-            approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
             send_mail(
                 subject="Teacher account approval needed",
                 message=(
@@ -106,6 +106,18 @@ def register_teacher(request):
             )
         except Exception:
             email_sent = False
+
+        if settings.DEBUG:
+            return render(
+                request,
+                "core/teacher_pending.html",
+                {
+                    "pending_user": user,
+                    "approval_url": approval_url,
+                    "admin_email": admin_email,
+                    "email_sent": email_sent,
+                },
+            )
 
         next_url = "/login/?teacher_pending=1"
         if not email_sent:
