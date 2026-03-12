@@ -10,6 +10,7 @@ from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.shortcuts import redirect, render
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from .forms import StudentSignUpForm, TeacherSignUpForm, ParentSignUpForm, ForgotUsernameForm
@@ -30,12 +31,12 @@ class RoleAwareLoginView(LoginView):
 
         role = getattr(self.request.user, "role", "")
         if role == "teacher":
-            return "/portal/teacher/"
+            return reverse("portals:teacher_dashboard")
         if role == "parent":
-            return "/portal/parent/"
+            return reverse("portals:parent")
         if role == "student":
-            return "/portal/student/"
-        return "/"
+            return reverse("portals:student")
+        return reverse("core:home")
 
 
 def build_teacher_approval_token(user):

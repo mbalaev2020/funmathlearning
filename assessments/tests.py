@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Question, Test, UserTest
@@ -8,12 +8,16 @@ from .models import Question, Test, UserTest
 User = get_user_model()
 
 
+@override_settings(
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
+    SITE_BASE_URL="http://testserver",
+)
 class AssessmentFlowTests(TestCase):
     def test_completed_test_keeps_user_logged_in_and_shows_summary(self):
         user = User.objects.create_user(
-            username="teacher1",
+            username="admin1",
             password="testpass123",
-            role="teacher",
+            role="admin",
         )
         test = Test.objects.create(title="Fractions Check", test_type="review")
         question = Question.objects.create(
