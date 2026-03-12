@@ -128,6 +128,10 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'core.User'
+SESSION_ENGINE = os.environ.get(
+    "SESSION_ENGINE",
+    "django.contrib.sessions.backends.signed_cookies",
+)
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
