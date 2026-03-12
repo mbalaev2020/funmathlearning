@@ -1,15 +1,37 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
-from django.http import JsonResponse, HttpResponse
-from django.template.loader import render_to_string
 from django.db.models import Count
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 
-from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
 
+from .models import Attempt, PracticeQuestion, SkillSet
 from .utils import evaluate_skillset_readiness, is_admin_user
-from .models import SkillSet, PracticeQuestion, Attempt
+
+
+def _get_skillset_display_context(skillset):
+    standard = skillset.related_standards.select_related("domain__grade").prefetch_related("lessons").first()
+    lesson_title = ""
+    if standard:
+        first_lesson = standard.lessons.order_by("id").first()
+        lesson_title = (first_lesson.title or "").strip() if first_lesson else ""
+
+    display_title = lesson_title or (standard.description.strip() if standard and standard.description else "") or skillset.title
+    display_meta = []
+    if standard:
+        display_meta.append(standard.code)
+        if standard.domain_id:
+            display_meta.append(str(standard.domain.grade))
+            display_meta.append(standard.domain.name)
+    else:
+        display_meta.append(skillset.title)
+
+    return {
+        "practice_display_title": display_title,
+        "practice_display_meta": " | ".join(display_meta),
+    }
 
 
 def skillset_list(request):
@@ -94,26 +116,26 @@ def skillset_list(request):
         "overall_answered_hours_label": format_hours(overall_answered_minutes),
     })
 
+
 @login_required
 def practice_start(request, skillset_id):
     skillset = get_object_or_404(SkillSet, pk=skillset_id)
 
-    # 🔁 RESET PRACTICE IF USER CLICKS "RETRY"
     if request.GET.get("reset") == "1":
         Attempt.objects.filter(
             user=request.user,
-            question__skill_set=skillset
+            question__skill_set=skillset,
         ).delete()
 
-    # Move forward by unanswered questions, not only correct ones.
-    answered = Attempt.objects.filter(
+    mastered_ids = Attempt.objects.filter(
         user=request.user,
         question__skill_set=skillset,
+        is_correct=True,
     ).values_list("question_id", flat=True)
 
     q = (
         PracticeQuestion.objects.filter(skill_set=skillset)
-        .exclude(id__in=answered)
+        .exclude(id__in=mastered_ids)
         .order_by("order", "id")
         .first()
     )
@@ -122,21 +144,18 @@ def practice_start(request, skillset_id):
         return redirect("practice:question", skillset_id=skillset.id, q_id=q.id)
 
     total = PracticeQuestion.objects.filter(skill_set=skillset).count()
-    answered = Attempt.objects.filter(
-        user=request.user,
-        question__skill_set=skillset,
-    ).values("question_id").distinct().count()
     correct = Attempt.objects.filter(
         user=request.user,
         question__skill_set=skillset,
-        is_correct=True
+        is_correct=True,
     ).values("question_id").distinct().count()
 
     from .models import UserSkillProgress
+
     UserSkillProgress.objects.update_or_create(
         user=request.user,
         skill_set=skillset,
-        defaults={"is_mastered": total > 0 and answered == total}
+        defaults={"is_mastered": total > 0 and correct == total},
     )
 
     return render(request, "practice/completed.html", {
@@ -146,57 +165,123 @@ def practice_start(request, skillset_id):
         "score_percent": int((correct / total) * 100) if total else 0,
     })
 
+
 @login_required
 def question_view(request, skillset_id, q_id):
     skillset = get_object_or_404(SkillSet, pk=skillset_id)
     question = get_object_or_404(PracticeQuestion, pk=q_id, skill_set=skillset)
+    questions = list(
+        PracticeQuestion.objects.filter(skill_set=skillset).order_by("order", "id")
+    )
+    current_index = next((i for i, item in enumerate(questions) if item.id == question.id), -1)
+    question_number = current_index + 1 if current_index >= 0 else 1
+    is_last_question = current_index == (len(questions) - 1)
+    mastered_ids = list(
+        Attempt.objects.filter(
+            user=request.user,
+            question__skill_set=skillset,
+            is_correct=True,
+        ).values_list("question_id", flat=True)
+    )
 
-    # Count total/correct for progress indicator
-    total = PracticeQuestion.objects.filter(skill_set=skillset).count()
-    correct = Attempt.objects.filter(
-        user=request.user,
-        question__skill_set=skillset,
-        is_correct=True
-    ).values("question_id").distinct().count()
+    total = len(questions)
+    correct = len(set(mastered_ids))
     remaining = total - correct
+    display_context = _get_skillset_display_context(skillset)
+    base_context = {
+        "skillset": skillset,
+        "question": question,
+        "progress": {"total": total, "correct": correct, "remaining": remaining},
+        "questions": questions,
+        "mastered_ids": mastered_ids,
+        "question_number": question_number,
+        "is_last_question": is_last_question,
+        **display_context,
+    }
 
     if request.method == "POST":
         sel = request.POST.get("choice")
         if not sel:
-            return render(request, "practice/question.html", {
-                "skillset": skillset,
-                "question": question,
+            context = dict(base_context)
+            context.update({
+                "show_result": False,
+                "feedback_type": "",
                 "message": "Please select an answer before continuing.",
-                "progress": {"total": total, "correct": correct, "remaining": remaining}
             })
+            return render(request, "practice/question.html", context)
+
+        is_correct = sel == question.correct_answer
 
         Attempt.objects.update_or_create(
-            user=request.user, question=question,
-            defaults={"selected": sel, "is_correct": sel == question.correct_answer},
+            user=request.user,
+            question=question,
+            defaults={"selected": sel, "is_correct": is_correct},
         )
 
-        # Always move to the next unanswered question (right or wrong).
-        answered_ids = Attempt.objects.filter(
-            user=request.user,
-            question__skill_set=skillset,
-        ).values_list("question_id", flat=True)
+        refreshed_mastered_ids = list(
+            Attempt.objects.filter(
+                user=request.user,
+                question__skill_set=skillset,
+                is_correct=True,
+            ).values_list("question_id", flat=True)
+        )
+        refreshed_correct = len(set(refreshed_mastered_ids))
+        refreshed_remaining = total - refreshed_correct
+
+        if not is_correct:
+            context = dict(base_context)
+            context.update({
+                "selected": sel,
+                "is_correct": False,
+                "show_result": True,
+                "feedback_type": "wrong",
+                "message": "Try again until you get it right.",
+                "mastered_ids": refreshed_mastered_ids,
+                "progress": {
+                    "total": total,
+                    "correct": refreshed_correct,
+                    "remaining": refreshed_remaining,
+                },
+            })
+            return render(request, "practice/question.html", context)
 
         next_q = (
             PracticeQuestion.objects.filter(skill_set=skillset)
-            .exclude(id__in=answered_ids)
+            .exclude(id__in=refreshed_mastered_ids)
             .order_by("order", "id")
             .first()
         )
 
-        if next_q:
-            return redirect("practice:question", skillset_id=skillset.id, q_id=next_q.id)
-        return redirect("practice:start", skillset_id=skillset.id)
+        if not next_q:
+            from .models import UserSkillProgress
 
-    return render(request, "practice/question.html", {
-        "skillset": skillset,
-        "question": question,
-        "progress": {"total": total, "correct": correct, "remaining": remaining}
-    })
+            UserSkillProgress.objects.update_or_create(
+                user=request.user,
+                skill_set=skillset,
+                defaults={"is_mastered": True},
+            )
+            next_url = redirect("practice:start", skillset_id=skillset.id).url
+        else:
+            next_url = redirect("practice:question", skillset_id=skillset.id, q_id=next_q.id).url
+
+        context = dict(base_context)
+        context.update({
+            "selected": sel,
+            "is_correct": True,
+            "show_result": True,
+            "feedback_type": "correct",
+            "next_url": next_url,
+            "mastered_ids": refreshed_mastered_ids,
+            "progress": {
+                "total": total,
+                "correct": refreshed_correct,
+                "remaining": refreshed_remaining,
+            },
+        })
+        return render(request, "practice/question.html", context)
+
+    return render(request, "practice/question.html", base_context)
+
 
 class SkillSetReadinessView(APIView):
     permission_classes = [IsAuthenticated]
@@ -205,7 +290,6 @@ class SkillSetReadinessView(APIView):
         skillset = SkillSet.objects.get(pk=skillset_id)
         status = evaluate_skillset_readiness(request.user, skillset)
 
-        # Return HTML for HTMX
         html = render_to_string("practice/partials/readiness_result.html", {
             "status": status
         })

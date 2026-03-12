@@ -1,19 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Results - {{ ut.test.title }}{% endblock %}
+
 {% block content %}
 <h2>{{ ut.test.title }} - Score {{ ut.score }}%</h2>
 <p><strong>Correct:</strong> {{ correct_questions }}/{{ total_questions }}</p>
-<table>
-  <tr><th>#</th><th>Question</th><th>Your</th><th>Correct</th></tr>
+<p>Time Taken: <span id="finalTime">00:00</span></p>
+
+<table border="1" cellpadding="8" cellspacing="0">
+  <tr>
+    <th>#</th>
+    <th>Questions</th>
+    <th>Your</th>
+    <th>Correct</th>
+  </tr>
+
   {% for a in answers %}
     <tr>
       <td>{{ forloop.counter }}</td>
       <td>{{ a.question.text|truncatechars:60 }}</td>
-      <td>{{ a.selected }}</td>
-      <td>{{ a.question.correct_answer }}</td>
+      <td {% if a.selected != a.question.correct_answer %}style="color:red;font-weight:bold;"{% else %}style="color:green;font-weight:bold;"{% endif %}>
+        {{ a.selected }}
+        {% if a.selected == "A" %} ({{ a.question.choice_a }}){% endif %}
+        {% if a.selected == "B" %} ({{ a.question.choice_b }}){% endif %}
+        {% if a.selected == "C" %} ({{ a.question.choice_c }}){% endif %}
+        {% if a.selected == "D" %} ({{ a.question.choice_d }}){% endif %}
+      </td>
+      <td>
+        {{ a.question.correct_answer }}
+        {% if a.question.correct_answer == "A" %} ({{ a.question.choice_a }}){% endif %}
+        {% if a.question.correct_answer == "B" %} ({{ a.question.choice_b }}){% endif %}
+        {% if a.question.correct_answer == "C" %} ({{ a.question.choice_c }}){% endif %}
+        {% if a.question.correct_answer == "D" %} ({{ a.question.choice_d }}){% endif %}
+      </td>
     </tr>
   {% endfor %}
 </table>
+
 <p>
   <a href="{% url 'assessments:start' ut.test.id %}?restart=1">Retry Test</a>
 </p>
@@ -23,4 +45,20 @@
   </a>
 </p>
 <a href="{% url 'assessments:list' %}">&larr; Back to Tests</a>
+
+<script>
+  const startTime = localStorage.getItem("testStartTime");
+
+  if (startTime) {
+    const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+
+    document.getElementById("finalTime").textContent =
+      (mins < 10 ? "0" + mins : mins) + ":" +
+      (secs < 10 ? "0" + secs : secs);
+
+    localStorage.removeItem("testStartTime");
+  }
+</script>
 {% endblock %}
