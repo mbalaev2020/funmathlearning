@@ -41,6 +41,23 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "bash \"$DEPLOY_SCRIPT_PATH\""
 
+      - name: Reset admin login on VPS
+        if: contains(github.event.head_commit.message, '[reset-admin]')
+        run: |
+          ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" 'bash -s' <<EOF
+          set -euo pipefail
+          BASE_DIR="\$(dirname "\$(dirname "$DEPLOY_SCRIPT_PATH")")"
+          REPO_DIR="\$BASE_DIR/repo/MathLearningSite"
+          PY_BIN="\$BASE_DIR/venv/bin/python"
+          if [ ! -x "\$PY_BIN" ]; then
+            PY_BIN="\$BASE_DIR/venv/bin/python3"
+          fi
+          test -d "\$REPO_DIR" || { echo "Missing repo directory: \$REPO_DIR"; exit 1; }
+          test -x "\$PY_BIN" || { echo "Missing Python binary: \$PY_BIN"; exit 1; }
+          cd "\$REPO_DIR"
+          "\$PY_BIN" manage.py shell -c "from django.contrib.auth import get_user_model; U=get_user_model(); u, _ = U.objects.get_or_create(username='admin', defaults={'email': 'admin@example.com'}); u.is_staff=True; u.is_superuser=True; u.is_active=True; u.set_password('admin'); u.save(); print('Reset admin login to admin/admin')"
+          EOF
+
       - name: Show last deploy log line
         run: |
           ssh -i ~/.ssh/id_ed25519 "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "tail -n 5 \"$DEPLOY_LOG_PATH\""
