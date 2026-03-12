@@ -75,11 +75,11 @@ def register_teacher(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
-        email_sent = True
+        email_sent = False
         approval_token = build_teacher_approval_token(user)
         approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
         try:
-            send_mail(
+            delivered = send_mail(
                 subject="Teacher account approval needed",
                 message=(
                     f"A new teacher account is waiting for approval.\n\n"
@@ -104,6 +104,7 @@ def register_teacher(request):
                 ),
                 fail_silently=False,
             )
+            email_sent = delivered > 0
         except Exception:
             email_sent = False
 

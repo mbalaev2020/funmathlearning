@@ -192,9 +192,9 @@
         <div class="form-errors" style="background:#ecfeff; color:#155e75; border:1px solid #a5f3fc; padding:12px 14px; border-radius:14px; margin-bottom:18px;">
           Your teacher account was created and is now waiting for site admin approval.
           {% if request.GET.email_failed %}
-            The approval email could not be sent yet.
+            The approval email could not be sent yet. Please check the mail setup.
           {% else %}
-            A notice was sent to mathlearningsite@gmail.com.
+            A notice was queued for mathlearningsite@gmail.com.
           {% endif %}
         </div>
       {% endif %}
