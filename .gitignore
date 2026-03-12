@@ -23,5 +23,6 @@ staticfiles/
 
 # Build / misc
 *.log
+Math_Content.xlsx
 
 .env
