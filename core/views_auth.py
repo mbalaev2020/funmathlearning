@@ -74,7 +74,7 @@ def register_teacher(request):
     form = TeacherSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mahmudbalaev2004@icloud.com")
+        admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsitr@gmail.com")
         email_sent = True
         approval_token = build_teacher_approval_token(user)
         approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
