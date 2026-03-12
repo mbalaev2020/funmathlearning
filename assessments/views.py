@@ -69,6 +69,7 @@ def test_list(request):
 @login_required
 def test_start(request, test_id):
     test = get_object_or_404(Test, pk=test_id)
+    restart = request.GET.get("restart") == "1"
 
     if not test.is_unlocked_for(request.user):
         progress = TestProgressSerializer(test, context={"request": request}).data
@@ -98,6 +99,9 @@ def test_start(request, test_id):
                 "message": "This test is locked. Complete all lessons and master all related practice skill sets first.",
                 "progress": progress  # Send progress to template
             })
+
+    if restart:
+        UserTest.objects.filter(user=request.user, test=test).delete()
 
     # Test already completed
     ut, _ = UserTest.objects.get_or_create(user=request.user, test=test)
@@ -180,4 +184,14 @@ def summary_view(request, ut_id):
         "answers": ut.answers.select_related("question"),
         "total_questions": total_questions,
         "correct_questions": correct_questions,
+    })
+
+
+@login_required
+def printable_test_view(request, test_id):
+    test = get_object_or_404(Test.objects.prefetch_related("questions"), pk=test_id)
+    questions = list(test.questions.order_by("id"))
+    return render(request, "assessments/printable_test.html", {
+        "test": test,
+        "questions": questions,
     })

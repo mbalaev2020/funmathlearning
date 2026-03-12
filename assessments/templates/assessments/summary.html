@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Results – {{ ut.test.title }}{% endblock %}
+{% block title %}Results - {{ ut.test.title }}{% endblock %}
 {% block content %}
-<h2>{{ ut.test.title }} – Score {{ ut.score }}%</h2>
+<h2>{{ ut.test.title }} - Score {{ ut.score }}%</h2>
 <p><strong>Correct:</strong> {{ correct_questions }}/{{ total_questions }}</p>
 <table>
   <tr><th>#</th><th>Question</th><th>Your</th><th>Correct</th></tr>
@@ -14,5 +14,13 @@
     </tr>
   {% endfor %}
 </table>
-<a href="{% url 'assessments:list' %}">← Back to Tests</a>
+<p>
+  <a href="{% url 'assessments:start' ut.test.id %}?restart=1">Retry Test</a>
+</p>
+<p>
+  <a href="{% url 'assessments:printable' ut.test.id %}" target="_blank" rel="noopener">
+    Print this test / Save as PDF
+  </a>
+</p>
+<a href="{% url 'assessments:list' %}">&larr; Back to Tests</a>
 {% endblock %}

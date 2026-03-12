@@ -6,6 +6,11 @@
 
 {% block content %}
 <h3>{{ ut.test.title }}</h3>
+<p>
+  <a href="{% url 'assessments:printable' ut.test.id %}" target="_blank" rel="noopener">
+    Print this test / Save as PDF
+  </a>
+</p>
 <p><strong>{{ question.text }}</strong></p>
 {% if message %}
   <p style="color:#b91c1c;">{{ message }}</p>
