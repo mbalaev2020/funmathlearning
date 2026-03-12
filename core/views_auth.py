@@ -107,18 +107,6 @@ def register_teacher(request):
         except Exception:
             email_sent = False
 
-        if settings.DEBUG:
-            return render(
-                request,
-                "core/teacher_pending.html",
-                {
-                    "pending_user": user,
-                    "approval_url": approval_url,
-                    "admin_email": admin_email,
-                    "email_sent": email_sent,
-                },
-            )
-
         next_url = "/login/?teacher_pending=1"
         if not email_sent:
             next_url += "&email_failed=1"
