@@ -247,7 +247,6 @@
               {% if user.role == 'admin' or user.is_superuser %}
                 <a href="{% url 'portals:student' %}">Student Dashboard</a>
                 <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
-                <a href="{% url 'admin:index' %}">Django Admin</a>
               {% elif user.role == 'student' %}
                 <a href="{% url 'gamification:gamification-page' %}">My Progress</a>
                 <a href="{% url 'portals:student' %}">Student Dashboard</a>
