@@ -5,118 +5,128 @@
 {% block content %}
 <style>
   .lesson-shell {
-    max-width: 1120px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 100px 12px 56px;
+    padding: 94px 10px 40px;
     color: #0f172a;
   }
 
   .lesson-hero {
-    border-radius: 28px;
-    padding: 28px 24px;
+    border-radius: 24px;
+    padding: 22px 20px;
     background:
-      radial-gradient(circle at top left, rgba(255,255,255,0.28), transparent 24%),
-      radial-gradient(circle at top right, rgba(253, 224, 71, 0.2), transparent 24%),
+      radial-gradient(circle at top left, rgba(255,255,255,0.26), transparent 24%),
+      radial-gradient(circle at top right, rgba(253, 224, 71, 0.18), transparent 24%),
       linear-gradient(135deg, #6ec8ef 0%, #4d96c7 46%, #284f77 100%);
     color: #fff;
-    box-shadow: 0 20px 44px rgba(14, 116, 144, 0.16);
+    box-shadow: 0 16px 34px rgba(14, 116, 144, 0.14);
   }
 
   .lesson-hero .eyebrow {
     display: inline-flex;
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 999px;
     background: rgba(255,255,255,0.16);
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
   .lesson-hero h1 {
-    margin: 12px 0 8px;
-    font-size: clamp(1.7rem, 3vw, 2.9rem);
-    line-height: 1.02;
+    margin: 10px 0 6px;
+    font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+    line-height: 1.05;
     font-family: "Fredoka", sans-serif;
   }
 
   .lesson-hero p {
     margin: 0;
-    max-width: 720px;
-    line-height: 1.65;
-    color: rgba(255,255,255,0.95);
-    font-size: 1rem;
-  }
-
-  .meta-row,
-  .section-grid,
-  .practice-grid {
-    display: grid;
-    gap: 16px;
+    max-width: 760px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.94);
+    font-size: 0.95rem;
   }
 
   .meta-row {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
   }
 
   .meta-card,
   .section-card,
   .practice-card,
   .test-card {
-    border-radius: 22px;
-    background: rgba(255,255,255,0.96);
-    border: 1px solid rgba(186,230,253,0.98);
-    box-shadow: 0 14px 28px rgba(14,116,144,0.08);
+    border-radius: 18px;
+    background: rgba(255,255,255,0.97);
+    border: 1px solid rgba(186,230,253,0.95);
+    box-shadow: 0 10px 20px rgba(14,116,144,0.08);
   }
 
   .meta-card {
-    padding: 16px 18px;
+    padding: 13px 14px;
     color: #0f172a;
   }
 
   .meta-label {
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #64748b;
     font-weight: 800;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
   }
 
   .meta-value {
-    font-size: 1.05rem;
+    font-size: 0.98rem;
     font-weight: 800;
     color: #0f172a;
-    line-height: 1.35;
+    line-height: 1.3;
   }
 
-  .section-block {
-    margin-top: 24px;
+  .layout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
+    gap: 16px;
+    margin-top: 18px;
   }
 
-  .section-block h2 {
-    margin: 0 0 12px;
-    font-size: 1.35rem;
-    font-family: "Fredoka", sans-serif;
-    color: #0f172a;
-  }
-
-  .section-grid {
-    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.9fr);
+  .column-stack {
+    display: grid;
+    gap: 16px;
   }
 
   .section-card,
   .test-card {
-    padding: 20px;
+    padding: 16px;
   }
 
-  .section-card > h3,
-  .test-card > h3 {
-    margin: 0 0 12px;
-    color: #0f172a;
-    font-size: 1.12rem;
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.04rem;
     font-family: "Fredoka", sans-serif;
+    color: #0f172a;
+  }
+
+  .mini-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.74rem;
+    font-weight: 800;
   }
 
   .lesson-rich,
@@ -135,33 +145,34 @@
   .lesson-rich h2,
   .lesson-rich h3,
   .lesson-rich h4 {
-    margin-top: 1rem;
-    margin-bottom: 0.6rem;
-    line-height: 1.25;
+    margin-top: 0.85rem;
+    margin-bottom: 0.45rem;
+    line-height: 1.2;
+    font-size: 1rem;
   }
 
   .lesson-rich p,
   .lesson-rich li {
-    line-height: 1.7;
-    font-size: 0.98rem;
+    line-height: 1.6;
+    font-size: 0.92rem;
   }
 
   .lesson-rich ul,
   .lesson-rich ol {
-    padding-left: 1.2rem;
+    padding-left: 1.1rem;
   }
 
   .lesson-rich hr {
     border: 0;
     border-top: 1px solid #dbeafe;
-    margin: 1rem 0;
+    margin: 0.8rem 0;
   }
 
   .video-box {
-    border-radius: 18px;
+    border-radius: 14px;
     overflow: hidden;
     background: #0f172a;
-    min-height: 220px;
+    min-height: 180px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,17 +181,18 @@
   .video-box video,
   .video-box iframe {
     width: 100%;
-    min-height: 220px;
+    min-height: 180px;
     border: 0;
   }
 
   .empty-note {
-    border-radius: 16px;
-    padding: 14px;
+    border-radius: 14px;
+    padding: 12px;
     background: #f8fbff;
     border: 1px dashed #bae6fd;
     color: #64748b;
-    line-height: 1.6;
+    line-height: 1.55;
+    font-size: 0.9rem;
   }
 
   .topic-list,
@@ -189,17 +201,18 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
 
   .topic-item,
   .question-item {
-    border-radius: 14px;
+    border-radius: 12px;
     border: 1px solid #e2e8f0;
     background: #f8fbff;
-    padding: 12px 14px;
+    padding: 10px 12px;
     color: #334155;
-    line-height: 1.6;
+    line-height: 1.5;
+    font-size: 0.9rem;
   }
 
   .topic-item strong,
@@ -207,42 +220,38 @@
     color: #0f172a;
   }
 
-  .practice-grid {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  }
-
   .practice-card {
-    padding: 18px;
+    padding: 14px;
   }
 
   .practice-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 8px;
   }
 
   .practice-top h3 {
-    margin: 0 0 6px;
-    font-size: 1.02rem;
+    margin: 0 0 4px;
+    font-size: 0.98rem;
     color: #0f172a;
   }
 
   .practice-top p {
     margin: 0;
     color: #64748b;
-    font-size: 0.92rem;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 
   .pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 800;
     white-space: nowrap;
   }
@@ -258,10 +267,10 @@
   }
 
   .progress-copy {
-    margin: 8px 0 14px;
+    margin: 6px 0 10px;
     color: #475569;
-    font-size: 0.92rem;
-    line-height: 1.6;
+    font-size: 0.86rem;
+    line-height: 1.5;
   }
 
   .action-btn,
@@ -270,36 +279,49 @@
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    border-radius: 14px;
+    border-radius: 12px;
     font-weight: 800;
   }
 
   .action-btn {
-    padding: 11px 16px;
+    padding: 10px 14px;
     background: linear-gradient(135deg, #0ea5e9, #2563eb);
     color: #fff;
-    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 12px 22px rgba(37, 99, 235, 0.18);
+    font-size: 0.88rem;
   }
 
   .back-link {
-    margin-top: 24px;
-    padding: 12px 16px;
+    margin-top: 18px;
+    padding: 10px 14px;
     background: rgba(255,255,255,0.92);
     border: 1px solid rgba(186,230,253,0.95);
     color: #0f172a;
+    font-size: 0.88rem;
+  }
+
+  .lesson-scroll {
+    max-height: 580px;
+    overflow: auto;
+    padding-right: 4px;
+  }
+
+  .lesson-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .lesson-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 999px;
   }
 
   @media (max-width: 900px) {
     .lesson-shell {
-      padding: 94px 8px 48px;
+      padding: 88px 8px 34px;
     }
 
-    .section-grid {
+    .layout-grid {
       grid-template-columns: 1fr;
-    }
-
-    .lesson-hero {
-      padding: 24px 18px;
     }
   }
 </style>
@@ -320,29 +342,83 @@
         <div class="meta-value">{{ standard.domain.name }}</div>
       </article>
       <article class="meta-card">
-        <div class="meta-label">Practice Progress</div>
+        <div class="meta-label">Practice</div>
         <div class="meta-value">{{ answered_practice_questions }}/{{ total_practice_questions }}</div>
       </article>
     </div>
   </section>
 
-  <section class="section-block">
-    <h2>Lesson Page</h2>
-    <div class="section-grid">
-      <article class="section-card lesson-rich">
-        <h3>Lesson in Words</h3>
-        {% for block in lesson_blocks %}
-          <div style="margin-top: 18px;">
-            <h4>{{ block.lesson.title }}</h4>
-            <div>{{ block.lesson.content|safe }}</div>
-          </div>
-        {% empty %}
-          <div class="empty-note">No lesson content has been added for this standard yet.</div>
-        {% endfor %}
-      </article>
+  <div class="layout-grid">
+    <div class="column-stack">
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Lesson</h2>
+          <span class="mini-tag">Read + Learn</span>
+        </div>
+        <div class="lesson-rich lesson-scroll">
+          {% for block in lesson_blocks %}
+            <div style="margin-top: 14px;">
+              <h3>{{ block.lesson.title }}</h3>
+              <div>{{ block.lesson.content|safe }}</div>
+            </div>
+          {% empty %}
+            <div class="empty-note">No lesson content has been added for this standard yet.</div>
+          {% endfor %}
+        </div>
+      </section>
 
-      <article class="section-card">
-        <h3>Video</h3>
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Practice</h2>
+          <span class="mini-tag">Complete to unlock test</span>
+        </div>
+        <div class="column-stack">
+          {% for section in practice_sections %}
+            <article class="practice-card">
+              <div class="practice-top">
+                <div>
+                  <h3>{{ section.skillset.title }}</h3>
+                  <p>{{ section.total_questions }} question{{ section.total_questions|pluralize }}</p>
+                </div>
+                {% if section.completed %}
+                  <span class="pill good">Completed</span>
+                {% else %}
+                  <span class="pill warn">{{ section.answered_questions }}/{{ section.total_questions }}</span>
+                {% endif %}
+              </div>
+
+              <p class="progress-copy">Work through this set, then move to the test section.</p>
+
+              <ul class="question-list">
+                {% for question in section.questions|slice:":3" %}
+                  <li class="question-item"><strong>Q{{ forloop.counter }}.</strong> {{ question.question_text }}</li>
+                {% empty %}
+                  <li class="question-item">No practice questions have been added yet.</li>
+                {% endfor %}
+                {% if section.questions|length > 3 %}
+                  <li class="question-item">+ {{ section.questions|length|add:"-3" }} more question{{ section.questions|length|add:"-3"|pluralize }}</li>
+                {% endif %}
+              </ul>
+
+              <div style="margin-top: 12px;">
+                <a href="{% url 'practice:start' section.skillset.id %}" class="action-btn">
+                  {% if section.answered_questions > 0 %}Continue Practice{% else %}Start Practice{% endif %}
+                </a>
+              </div>
+            </article>
+          {% empty %}
+            <div class="empty-note">No practice question sets are linked to this standard yet.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="column-stack">
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Video</h2>
+          <span class="mini-tag">Watch</span>
+        </div>
         {% with first_video=lesson_blocks|first %}
           {% if first_video and first_video.media_url and first_video.is_video %}
             <div class="video-box">
@@ -353,7 +429,7 @@
           {% elif first_video and first_video.media_url %}
             <div class="empty-note">
               A lesson attachment is available for this standard.
-              <div style="margin-top: 12px;">
+              <div style="margin-top: 10px;">
                 <a href="{{ first_video.media_url }}" class="action-btn" target="_blank">Open Lesson File</a>
               </div>
             </div>
@@ -361,86 +437,45 @@
             <div class="empty-note">No video has been added for this lesson yet.</div>
           {% endif %}
         {% endwith %}
+      </section>
 
-        <div style="margin-top: 18px;">
-          <h3>Topics</h3>
-          {% if standard.topics.all %}
-            <ul class="topic-list">
-              {% for topic in standard.topics.all %}
-                <li class="topic-item">
-                  <strong>{{ topic.title }}</strong>
-                  <div style="margin-top: 6px; color: #475569; line-height: 1.6;">{{ topic.description }}</div>
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <div class="empty-note">No topics have been added for this standard yet.</div>
-          {% endif %}
+      <section class="section-card">
+        <div class="section-head">
+          <h2>Topics</h2>
+          <span class="mini-tag">Key points</span>
         </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section-block">
-    <h2>Practice Questions</h2>
-    <div class="practice-grid">
-      {% for section in practice_sections %}
-        <article class="practice-card">
-          <div class="practice-top">
-            <div>
-              <h3>{{ section.skillset.title }}</h3>
-              <p>{{ section.total_questions }} question{{ section.total_questions|pluralize }} ready on this page.</p>
-            </div>
-            {% if section.completed %}
-              <span class="pill good">Completed</span>
-            {% else %}
-              <span class="pill warn">{{ section.answered_questions }}/{{ section.total_questions }} done</span>
-            {% endif %}
-          </div>
-
-          <p class="progress-copy">
-            Complete all practice questions for this lesson to unlock the test section below.
-          </p>
-
-          <ul class="question-list">
-            {% for question in section.questions %}
-              <li class="question-item">
-                <strong>Q{{ forloop.counter }}.</strong> {{ question.question_text }}
+        {% if standard.topics.all %}
+          <ul class="topic-list">
+            {% for topic in standard.topics.all %}
+              <li class="topic-item">
+                <strong>{{ topic.title }}</strong><br>
+                <span style="color:#475569;">{{ topic.description }}</span>
               </li>
-            {% empty %}
-              <li class="question-item">No practice questions have been added yet.</li>
             {% endfor %}
           </ul>
-
-          <div style="margin-top: 16px;">
-            <a href="{% url 'practice:start' section.skillset.id %}" class="action-btn">
-              {% if section.answered_questions > 0 %}Continue Practice{% else %}Start Practice{% endif %}
-            </a>
-          </div>
-        </article>
-      {% empty %}
-        <div class="empty-note">No practice question sets are linked to this standard yet.</div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="section-block">
-    <h2>Lesson Test</h2>
-    <article class="test-card">
-      {% if test %}
-        <h3>{{ test.title }}</h3>
-        {% if test_unlocked %}
-          <p>The lesson page is complete. The test section for this standard is now open.</p>
-          <a href="{% url 'assessments:start' test.id %}" class="action-btn">Open Test</a>
         {% else %}
-          <p>Finish all practice questions on this lesson page first. Then the test section will open automatically.</p>
-          <span class="pill warn">Test Locked</span>
+          <div class="empty-note">No topics have been added for this standard yet.</div>
         {% endif %}
-      {% else %}
-        <p>No test has been linked to this standard yet.</p>
-      {% endif %}
-    </article>
-  </section>
+      </section>
+
+      <section class="test-card">
+        <div class="section-head">
+          <h2>Test</h2>
+          <span class="mini-tag">Final check</span>
+        </div>
+        {% if test %}
+          <p style="margin:0 0 10px;color:#475569;line-height:1.6;">{{ test.title }}</p>
+          {% if test_unlocked %}
+            <a href="{% url 'assessments:start' test.id %}" class="action-btn">Open Test</a>
+          {% else %}
+            <div class="empty-note">Finish the practice on this page first, then the test will unlock.</div>
+          {% endif %}
+        {% else %}
+          <div class="empty-note">No test has been linked to this standard yet.</div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
 
   <a href="{% url 'core:grade_detail' standard.domain.grade.level %}#{{ standard.domain.slug }}" class="back-link">
     ← Back to Standards

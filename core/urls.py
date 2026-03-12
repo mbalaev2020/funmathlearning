@@ -59,6 +59,7 @@ urlpatterns = [
     path("register/student/", views_auth.register_student, name="register_student"),
     path("register/teacher/", views_auth.register_teacher, name="register_teacher"),
     path("register/parent/",  views_auth.register_parent,  name="register_parent"),
+    path("teacher-approve/<str:token>/", views_auth.approve_teacher, name="approve_teacher"),
 
     path("link-child/", views_auth.link_child, name="link_child"),
 ]

@@ -5,6 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetDoneView, PasswordResetView
+from django.core.mail import send_mail
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.shortcuts import redirect, render
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -12,6 +14,13 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import StudentSignUpForm, TeacherSignUpForm, ParentSignUpForm, ForgotUsernameForm
 from .models import User, ParentLink
+
+
+APPROVAL_SALT = "teacher-approval"
+
+
+def build_teacher_approval_token(user):
+    return TimestampSigner(salt=APPROVAL_SALT).sign(str(user.pk))
 
 
 class LocalPasswordResetView(PasswordResetView):
@@ -64,9 +73,66 @@ def register_student(request):
 def register_teacher(request):
     form = TeacherSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect(f"{settings.LOGIN_URL if hasattr(settings, 'LOGIN_URL') else '/login/'}?teacher_pending=1")
+        user = form.save()
+        admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mahmudbalaev2004@icloud.com")
+        email_sent = True
+        try:
+            approval_token = build_teacher_approval_token(user)
+            approval_url = request.build_absolute_uri(f"/teacher-approve/{approval_token}/")
+            send_mail(
+                subject="Teacher account approval needed",
+                message=(
+                    f"A new teacher account is waiting for approval.\n\n"
+                    f"Username: {user.username}\n"
+                    f"Email: {user.email or 'No email provided'}\n"
+                    f"Role: {user.role}\n\n"
+                    f"Approve this teacher account:\n{approval_url}\n\n"
+                    f"If the button does not open, paste the link into your browser."
+                ),
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                recipient_list=[admin_email],
+                html_message=(
+                    "<p>A new teacher account is waiting for approval.</p>"
+                    f"<p><strong>Username:</strong> {user.username}<br>"
+                    f"<strong>Email:</strong> {user.email or 'No email provided'}<br>"
+                    f"<strong>Role:</strong> {user.role}</p>"
+                    f"<p><a href=\"{approval_url}\" "
+                    "style=\"display:inline-block;padding:12px 18px;border-radius:12px;"
+                    "background:#2563eb;color:#fff;text-decoration:none;font-weight:700;\">"
+                    "Approve Teacher</a></p>"
+                    f"<p>Direct link:<br><a href=\"{approval_url}\">{approval_url}</a></p>"
+                ),
+                fail_silently=False,
+            )
+        except Exception:
+            email_sent = False
+
+        next_url = "/login/?teacher_pending=1"
+        if not email_sent:
+            next_url += "&email_failed=1"
+        return redirect(next_url)
     return render(request, "portals/register_teacher.html", {"form": form})
+
+
+@require_http_methods(["GET"])
+def approve_teacher(request, token):
+    try:
+        user_id = TimestampSigner(salt=APPROVAL_SALT).unsign(token, max_age=60 * 60 * 24 * 7)
+        user = User.objects.get(pk=user_id, role="teacher")
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+        return render(
+            request,
+            "core/teacher_approval_result.html",
+            {"approved_user": user, "approval_success": True},
+        )
+    except (BadSignature, SignatureExpired, User.DoesNotExist):
+        return render(
+            request,
+            "core/teacher_approval_result.html",
+            {"approval_success": False},
+            status=400,
+        )
 
 
 @require_http_methods(["GET", "POST"])
