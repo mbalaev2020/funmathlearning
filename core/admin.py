@@ -5,11 +5,11 @@ from .models import User, Classroom, ParentLink
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     # grade exists on User per the model above
-    list_display = ("username", "email", "role", "grade", "is_active", "last_login")
-    list_filter  = ("role", "is_active", "is_staff")
+    list_display = ("username", "email", "role", "email_verified", "teacher_approved", "grade", "is_active", "last_login")
+    list_filter  = ("role", "email_verified", "teacher_approved", "is_active", "is_staff")
     search_fields = ("username", "email")
     fieldsets = UserAdmin.fieldsets + (
-        ("Role & Profile", {"fields": ("role", "grade")}),
+        ("Role & Profile", {"fields": ("role", "grade", "email_verified", "teacher_approved")}),
     )
 
 @admin.register(Classroom)

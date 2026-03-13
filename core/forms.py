@@ -12,11 +12,20 @@ class BaseSignUpForm(UserCreationForm):
     # Never trust role from POST; set in save()
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["email"].required = True
         for f in ("username", "email", "password1", "password2"):
             self.fields[f].widget.attrs.update({
                 "class": "form-control auth-input",
                 "placeholder": self.fields[f].label,
             })
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            raise forms.ValidationError("Email is required.")
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
 
 class StudentSignUpForm(BaseSignUpForm):
     grade = forms.ChoiceField(
@@ -41,6 +50,8 @@ class StudentSignUpForm(BaseSignUpForm):
     def save(self, commit = True):
         user = super().save(commit = False)
         user.role = "student"
+        user.is_active = False
+        user.email_verified = False
         grade = self.cleaned_data.get("grade")
         user.grade = int(grade) if grade not in (None, "") else None
         if commit:
@@ -73,6 +84,7 @@ class TeacherSignUpForm(BaseSignUpForm):
         user = super().save(commit = False)
         user.role = "teacher"
         user.is_active = False
+        user.email_verified = False
         user.is_staff = False
         user.is_superuser = False
         if commit:
@@ -85,6 +97,8 @@ class ParentSignUpForm(BaseSignUpForm):
     def save(self, commit = True):
         user = super().save(commit = False)
         user.role = "parent"
+        user.is_active = False
+        user.email_verified = False
         if commit:
             user.save()
         #relationship is used later if they link a child

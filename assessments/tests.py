@@ -45,11 +45,17 @@ class AssessmentFlowTests(TestCase):
         )
         self.assertRedirects(
             answer_response,
-            reverse("assessments:summary", args=[user_test.id]),
+            reverse("assessments:start", args=[test.id]),
+            fetch_redirect_response=False,
         )
 
+        summary_redirect = self.client.get(reverse("assessments:start", args=[test.id]))
         user_test.refresh_from_db()
         self.assertTrue(user_test.completed)
+        self.assertRedirects(
+            summary_redirect,
+            reverse("assessments:summary", args=[user_test.id]),
+        )
 
         summary_response = self.client.get(reverse("assessments:summary", args=[user_test.id]))
         self.assertEqual(summary_response.status_code, 200)

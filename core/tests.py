@@ -1,6 +1,10 @@
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from django.contrib.auth.tokens import default_token_generator
 
 
 User = get_user_model()
@@ -51,3 +55,51 @@ class LoginFlowTests(TestCase):
             target_url,
             fetch_redirect_response=False,
         )
+
+
+@override_settings(
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
+    SITE_BASE_URL="http://testserver",
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
+class EmailVerificationFlowTests(TestCase):
+    def test_student_signup_sends_verification_email_and_keeps_user_inactive(self):
+        response = self.client.post(
+            reverse("core:register_student"),
+            {
+                "username": "newstudent",
+                "email": "newstudent@example.com",
+                "grade": "4",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="newstudent")
+        self.assertRedirects(
+            response,
+            reverse("core:verify_email_sent") + "?email=newstudent@example.com",
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.email_verified)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_verification_link_activates_student_account(self):
+        user = User.objects.create_user(
+            username="student3",
+            email="student3@example.com",
+            password="testpass123",
+            role="student",
+            is_active=False,
+            email_verified=False,
+        )
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+
+        response = self.client.get(reverse("core:verify_email_confirm", args=[uid, token]))
+
+        user.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.email_verified)

@@ -164,7 +164,6 @@ def question_view(request, ut_id, q_id):
     ut = get_object_or_404(UserTest, pk=ut_id, user=request.user)
     if ut.completed:
         return redirect("assessments:summary", ut.id)
-
     question = get_object_or_404(Question, pk=q_id, test=ut.test)
     questions = list(ut.test.questions.order_by("id"))
     current_index = next((i for i, item in enumerate(questions) if item.id == question.id), -1)
@@ -208,13 +207,7 @@ def question_view(request, ut_id, q_id):
             request.session["feedback"] = "correct" if is_correct else "wrong"
             request.session["feedback_explanation"] = question.explanation if not is_correct else ""
             return redirect("assessments:question", ut.id, next_q.id)
-
-        total = ut.test.questions.count()
-        ut.score = int((ut.answers.filter(is_correct=True).count() / total) * 100) if total else 0
-        ut.completed = True
-        ut.finished_at = timezone.now()
-        ut.save(update_fields=["score", "completed", "finished_at"])
-        return redirect("assessments:summary", ut.id)
+        return redirect("assessments:start", ut.test.id)
 
     feedback = None
     feedback_type = None
@@ -229,18 +222,6 @@ def question_view(request, ut_id, q_id):
     answered_ids = list(
         UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True)
     )
-
-    if question.id in answered_ids:
-        next_q = ut.test.questions.exclude(id__in=answered_ids).order_by("id").first()
-        if next_q:
-            return redirect("assessments:question", ut.id, next_q.id)
-
-        total = ut.test.questions.count()
-        ut.score = int((ut.answers.filter(is_correct=True).count() / total) * 100) if total else 0
-        ut.completed = True
-        ut.finished_at = timezone.now()
-        ut.save(update_fields=["score", "completed", "finished_at"])
-        return redirect("assessments:summary", ut.id)
 
     return render(request, "assessments/question.html", {
         "question": question,

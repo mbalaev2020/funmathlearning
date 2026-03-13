@@ -1,7 +1,9 @@
+# core/urls.py
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from .views import register_view, home_view, grades_view, about
 from . import views_auth
+from .forms import StyledAuthenticationForm
 
 app_name = "core"
 
@@ -14,7 +16,11 @@ urlpatterns = [
     path("register/", register_view, name="register"),
 
     # Login
-    path("login/", views_auth.RoleAwareLoginView.as_view(), name="login"),
+    path(
+        "login/",
+        views_auth.RoleAwareLoginView.as_view(authentication_form=StyledAuthenticationForm),
+        name="login",
+    ),
 
     path(
         "password-reset/",
@@ -50,6 +56,8 @@ urlpatterns = [
     path("register/student/", views_auth.register_student, name="register_student"),
     path("register/teacher/", views_auth.register_teacher, name="register_teacher"),
     path("register/parent/",  views_auth.register_parent,  name="register_parent"),
+    path("verify-email/sent/", views_auth.verify_email_sent, name="verify_email_sent"),
+    path("verify-email/<uidb64>/<token>/", views_auth.verify_email_confirm, name="verify_email_confirm"),
     path("teacher-approve/<str:token>/", views_auth.approve_teacher, name="approve_teacher"),
 
     path("link-child/", views_auth.link_child, name="link_child"),

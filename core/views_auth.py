@@ -1,15 +1,18 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.views import LoginView, PasswordResetDoneView, PasswordResetView
+from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import PasswordResetDoneView, PasswordResetView
 from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
+from django.template.loader import render_to_string
 from django.shortcuts import redirect, render
 from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
@@ -18,7 +21,7 @@ from .models import User, ParentLink
 
 
 APPROVAL_SALT = "teacher-approval"
-
+UserModel = get_user_model()
 
 class RoleAwareLoginView(LoginView):
     template_name = "core/login.html"
@@ -37,6 +40,34 @@ class RoleAwareLoginView(LoginView):
         if role == "student":
             return reverse("portals:student")
         return reverse("core:home")
+
+
+def build_email_verification_url(user, request=None):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    path = reverse("core:verify_email_confirm", args=[uid, token])
+    if request is not None:
+        return request.build_absolute_uri(path)
+    return f"{settings.SITE_BASE_URL}{path}"
+
+
+def send_email_verification(user, request=None):
+    verification_url = build_email_verification_url(user, request=request)
+    context = {
+        "user": user,
+        "verification_url": verification_url,
+    }
+    subject = render_to_string("core/email_verification_subject.txt", context).strip()
+    text_body = render_to_string("core/email_verification_email.txt", context)
+    html_body = render_to_string("core/email_verification_email.html", context)
+    message = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+        to=[user.email],
+    )
+    message.attach_alternative(html_body, "text/html")
+    return message.send(fail_silently=False)
 
 
 def build_teacher_approval_token(user):
@@ -92,8 +123,15 @@ def register_student(request):
     form = StudentSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user)
-        return redirect("portals:student")
+        email_sent = False
+        try:
+            email_sent = send_email_verification(user, request=request) > 0
+        except Exception:
+            email_sent = False
+        sent_url = f"{reverse('core:verify_email_sent')}?email={user.email}"
+        if not email_sent:
+            sent_url += "&verification_email_failed=1"
+        return redirect(sent_url)
     return render(request, "portals/register_student.html", {"form": form})
 
 
@@ -102,6 +140,11 @@ def register_teacher(request):
     form = TeacherSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        verification_email_sent = False
+        try:
+            verification_email_sent = send_email_verification(user, request=request) > 0
+        except Exception:
+            verification_email_sent = False
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
         email_sent = False
         approval_token = build_teacher_approval_token(user)
@@ -136,9 +179,11 @@ def register_teacher(request):
         except Exception:
             email_sent = False
 
-        next_url = "/login/?teacher_pending=1"
+        next_url = f"{reverse('core:verify_email_sent')}?email={user.email}&teacher_pending=1"
         if not email_sent:
-            next_url += "&email_failed=1"
+            next_url += "&approval_email_failed=1"
+        if not verification_email_sent:
+            next_url += "&verification_email_failed=1"
         return redirect(next_url)
     return render(request, "portals/register_teacher.html", {"form": form})
 
@@ -148,8 +193,10 @@ def approve_teacher(request, token):
     try:
         user_id = TimestampSigner(salt=APPROVAL_SALT).unsign(token, max_age=60 * 60 * 24 * 7)
         user = User.objects.get(pk=user_id, role="teacher")
-        user.is_active = True
-        user.save(update_fields=["is_active"])
+        user.teacher_approved = True
+        if user.email_verified:
+            user.is_active = True
+        user.save(update_fields=["teacher_approved", "is_active"])
         return render(
             request,
             "core/teacher_approval_result.html",
@@ -169,9 +216,70 @@ def register_parent(request):
     form = ParentSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user)
-        return redirect("core:link_child")
+        email_sent = False
+        try:
+            email_sent = send_email_verification(user, request=request) > 0
+        except Exception:
+            email_sent = False
+        sent_url = f"{reverse('core:verify_email_sent')}?email={user.email}"
+        if not email_sent:
+            sent_url += "&verification_email_failed=1"
+        return redirect(sent_url)
     return render(request, "portals/register_parent.html", {"form": form})
+
+
+@require_http_methods(["GET"])
+def verify_email_sent(request):
+    return render(
+        request,
+        "core/email_verification_sent.html",
+        {
+            "submitted_email": (request.GET.get("email") or "").strip(),
+            "teacher_pending": request.GET.get("teacher_pending") == "1",
+            "approval_email_failed": request.GET.get("approval_email_failed") == "1",
+            "verification_email_failed": request.GET.get("verification_email_failed") == "1",
+            "show_local_email_hint": settings.DEBUG and "filebased" in settings.EMAIL_BACKEND,
+            "local_email_path": settings.EMAIL_FILE_PATH,
+        },
+    )
+
+
+@require_http_methods(["GET"])
+def verify_email_confirm(request, uidb64, token):
+    user = None
+    verification_success = False
+    try:
+        user_id = urlsafe_base64_decode(uidb64).decode()
+        user = UserModel.objects.get(pk=user_id)
+        if default_token_generator.check_token(user, token):
+            verification_success = True
+            if not user.email_verified:
+                user.email_verified = True
+                if user.role != "teacher" or user.teacher_approved:
+                    user.is_active = True
+                user.save(update_fields=["email_verified", "is_active"])
+    except (TypeError, ValueError, OverflowError, UserModel.DoesNotExist):
+        verification_success = False
+
+    next_url = reverse("core:login")
+    if verification_success:
+        if user and user.role == "student":
+            next_url = reverse("core:login") + "?email_verified=1"
+        elif user and user.role == "parent":
+            next_url = reverse("core:login") + "?email_verified=1"
+        elif user and user.role == "teacher":
+            next_url = reverse("core:login") + "?teacher_pending=1"
+
+    return render(
+        request,
+        "core/email_verification_result.html",
+        {
+            "verification_success": verification_success,
+            "verified_user": user,
+            "next_url": next_url,
+        },
+        status=200 if verification_success else 400,
+    )
 
 
 @login_required
