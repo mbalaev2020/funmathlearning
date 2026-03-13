@@ -36,13 +36,10 @@ def home_view(request):
     show_teacher_card = False
 
     if user.is_authenticated:
-        # If using Groups
-        in_teacher_group = user.groups.filter(name="teacher").exists()
-
-        # If using custom role field
-        has_teacher_role = getattr(user, "role", None) == "teacher"
-
-        show_teacher_card = in_teacher_group and not has_teacher_role
+        role = getattr(user, "role", None)
+        show_teacher_card = role == "teacher" or role == "admin" or (
+            user.is_superuser and role not in {"student", "teacher", "parent"}
+        )
 
     return render(request, "core/home.html", {
         "grades": grades,

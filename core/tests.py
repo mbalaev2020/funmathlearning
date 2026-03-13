@@ -56,6 +56,21 @@ class LoginFlowTests(TestCase):
             fetch_redirect_response=False,
         )
 
+    def test_student_home_does_not_show_teacher_dashboard_links(self):
+        user = User.objects.create_user(
+            username="student-nav",
+            password="testpass123",
+            role="student",
+            is_superuser=True,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, "Student Dashboard")
+        self.assertNotContains(response, "Teacher Dashboard")
+        self.assertNotContains(response, "Enter HQ")
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],

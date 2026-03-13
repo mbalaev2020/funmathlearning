@@ -244,16 +244,16 @@
               <a href="{% url 'core:about' %}">About</a>
               <a href="{% url 'practice:skillset_list' %}">Practice</a>
               <a href="{% url 'assessments:list' %}">Tests</a>
-              {% if user.role == 'admin' or user.is_superuser %}
-                <a href="{% url 'portals:student' %}">Student Dashboard</a>
-                <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
-              {% elif user.role == 'student' %}
+              {% if user.role == 'student' %}
                 <a href="{% url 'gamification:gamification-page' %}">My Progress</a>
                 <a href="{% url 'portals:student' %}">Student Dashboard</a>
               {% elif user.role == 'teacher' %}
                 <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
               {% elif user.role == 'parent' %}
                 <a href="{% url 'portals:parent' %}">Parent Dashboard</a>
+              {% elif user.role == 'admin' or user.is_superuser and user.role != 'student' and user.role != 'teacher' and user.role != 'parent' %}
+                <a href="{% url 'portals:student' %}">Student Dashboard</a>
+                <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
               {% endif %}
               <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
