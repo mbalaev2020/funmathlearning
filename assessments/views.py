@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from gamification.serializers import TestProgressSerializer
 from practice.models import SkillSet
-from practice.utils import has_mastered_standard, is_admin_user, is_skillset_completed
+from practice.utils import evaluate_test_readiness, has_mastered_standard, is_admin_user, is_skillset_completed
 
 from .models import Question, Test, UserAnswer, UserTest
 
@@ -67,14 +67,15 @@ def test_list(request):
         total_questions = test.questions.count()
         user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
         answered_questions = total_questions if admin_override else (
-            user_test.answers.values("question_id").distinct().count()
-            if user_test else 0
+            user_test.answers.values("question_id").distinct().count() if user_test else 0
         )
         correct_questions = total_questions if admin_override else (
-            user_test.answers.filter(is_correct=True).values("question_id").distinct().count()
-            if user_test else 0
+            user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
         )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
+        readiness = evaluate_test_readiness(request.user, test)
+        is_locked = readiness != "ready" and not admin_override
+
         if admin_override:
             progress["unlocked"] = True
 
@@ -82,20 +83,19 @@ def test_list(request):
         grouped_tests.setdefault(key, []).append({
             "test": test,
             "progress": progress,
+            "skillsets": skillsets,
+            "total_sections": test.standards.count(),
             "total_skillsets": total_questions,
             "completed_skillsets": answered_questions,
+            "answered_questions": answered_questions,
+            "total_questions": total_questions,
             "correct_questions": correct_questions,
             "completion_percent": completion_percent,
+            "is_locked": is_locked,
         })
 
-    grade_sections = [
-        {"title": title, "items": items}
-        for title, items in grouped_tests.items()
-    ]
-
-    return render(request, "assessments/test_list.html", {
-        "grade_sections": grade_sections,
-    })
+    grade_sections = [{"title": title, "items": items} for title, items in grouped_tests.items()]
+    return render(request, "assessments/test_list.html", {"grade_sections": grade_sections})
 
 
 @login_required
@@ -174,9 +174,7 @@ def question_view(request, ut_id, q_id):
     if request.method == "POST":
         sel = request.POST.get("choice")
         if sel not in {"A", "B", "C", "D"}:
-            answered_ids = list(
-                UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True)
-            )
+            answered_ids = list(UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True))
             return render(request, "assessments/question.html", {
                 "question": question,
                 "ut": ut,
@@ -219,9 +217,7 @@ def question_view(request, ut_id, q_id):
         feedback = "Incorrect Answer"
         feedback_type = "wrong"
 
-    answered_ids = list(
-        UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True)
-    )
+    answered_ids = list(UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True))
 
     return render(request, "assessments/question.html", {
         "question": question,

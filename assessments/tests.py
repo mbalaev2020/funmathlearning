@@ -1,6 +1,10 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+
+from curriculum.models import Domain, Grade, Standard
+from practice.models import SkillSet, UserSkillProgress
 
 from .models import Question, Test, UserTest
 
@@ -85,3 +89,54 @@ class AssessmentFlowTests(TestCase):
         response = self.client.get(reverse("assessments:question", args=[user_test.id, question.id]))
 
         self.assertRedirects(response, reverse("assessments:summary", args=[user_test.id]))
+
+
+class AssessmentAccessTests(TestCase):
+    def setUp(self):
+        self.grade = Grade.objects.create(level=3)
+        self.domain = Domain.objects.create(grade=self.grade, name="Numbers", sort_order=1)
+        self.standard = Standard.objects.create(
+            domain=self.domain,
+            code="3.01.01",
+            description="Add and subtract within 1000",
+        )
+        self.test = Test.objects.create(
+            title="3.01.01 Test",
+            test_type="sectional",
+            grade=self.grade,
+        )
+        self.test.standards.add(self.standard)
+        Question.objects.create(
+            test=self.test,
+            text="What is 2 + 2?",
+            choice_a="3",
+            choice_b="4",
+            choice_c="5",
+            choice_d="6",
+            correct_answer="B",
+        )
+        self.skillset = SkillSet.objects.create(title="Add within 10")
+        self.skillset.related_standards.add(self.standard)
+
+    def test_logged_in_student_can_open_test_start(self):
+        user = User.objects.create_user(
+            username="student-open",
+            password="testpass123",
+            role="student",
+        )
+        UserSkillProgress.objects.create(user=user, skill_set=self.skillset, is_mastered=True)
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:start", args=[self.test.id]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/assessments/ut/", response.url)
+
+    def test_anonymous_student_is_sent_to_login_with_next(self):
+        response = self.client.get(reverse("assessments:start", args=[self.test.id]))
+
+        self.assertRedirects(
+            response,
+            f"{settings.LOGIN_URL}?next={reverse('assessments:start', args=[self.test.id])}",
+            fetch_redirect_response=False,
+        )
