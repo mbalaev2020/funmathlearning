@@ -313,11 +313,15 @@ def summary_view(request, ut_id):
     ut = get_object_or_404(UserTest, pk=ut_id, user=request.user)
     total_questions = ut.test.questions.count()
     correct_questions = ut.answers.filter(is_correct=True).count()
+    incorrect_questions = max(total_questions - correct_questions, 0)
+    display_context = _get_test_display_context(ut.test)
     return render(request, "assessments/summary.html", {
         "ut": ut,
         "answers": ut.answers.select_related("question"),
         "total_questions": total_questions,
         "correct_questions": correct_questions,
+        "incorrect_questions": incorrect_questions,
+        **display_context,
     })
 
 

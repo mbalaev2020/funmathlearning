@@ -163,6 +163,7 @@ def practice_start(request, skillset_id):
         "total_questions": total,
         "correct_questions": correct,
         "score_percent": int((correct / total) * 100) if total else 0,
+        **_get_skillset_display_context(skillset),
     })
 
 
