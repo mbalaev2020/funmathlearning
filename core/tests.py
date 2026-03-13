@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -83,6 +84,30 @@ class LoginFlowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+    @override_settings(
+        DEBUG=False,
+        SESSION_COOKIE_SECURE=True,
+        CSRF_COOKIE_SECURE=True,
+        SITE_BASE_URL="https://funlearningmath.com",
+    )
+    def test_localhost_login_cookie_stays_local(self):
+        user = User.objects.create_user(
+            username="student-local",
+            password="testpass123",
+            role="student",
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": user.username, "password": "testpass123"},
+            HTTP_HOST="127.0.0.1:8000",
+        )
+
+        self.assertIn(settings.SESSION_COOKIE_NAME, response.cookies)
+        session_cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertEqual(session_cookie["domain"], "")
+        self.assertNotIn("Secure", session_cookie.output())
 
 
 @override_settings(

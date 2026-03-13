@@ -4,6 +4,13 @@ from django.http import HttpResponsePermanentRedirect
 from urllib.parse import urlsplit
 
 
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "testserver"}
+
+
+def _current_host(request):
+    return request.get_host().split(":", 1)[0].lower().strip()
+
+
 class NoStoreHTMLMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -30,9 +37,8 @@ class CanonicalHostMiddleware:
 
     def __call__(self, request):
         if self.canonical_host:
-            current_host = request.get_host().split(":", 1)[0].lower().strip()
-            local_hosts = {"127.0.0.1", "localhost", "testserver"}
-            if current_host in local_hosts:
+            current_host = _current_host(request)
+            if current_host in LOCAL_HOSTS:
                 return self.get_response(request)
             if current_host and current_host != self.canonical_host and request.method in {"GET", "HEAD"}:
                 target = "{}://{}{}".format(
@@ -42,3 +48,19 @@ class CanonicalHostMiddleware:
                 )
                 return HttpResponsePermanentRedirect(target)
         return self.get_response(request)
+
+
+class LocalhostCookieMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if _current_host(request) not in LOCAL_HOSTS:
+            return response
+
+        for morsel in response.cookies.values():
+            morsel["domain"] = ""
+            morsel["secure"] = ""
+
+        return response
