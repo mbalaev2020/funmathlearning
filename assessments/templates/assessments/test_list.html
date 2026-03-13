@@ -112,13 +112,6 @@
     background: #0284c7;
   }
 
-  .start-btn.disabled {
-    background: #cbd5e1;
-    color: #475569;
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-
   .progress-row {
     margin-top: 10px;
     display: flex;
@@ -148,17 +141,23 @@
   }
 
   .sections details {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border: 1px solid #d8e1ec;
+    border-radius: 12px;
     background: #f8fafc;
+    overflow: hidden;
   }
 
   .sections summary {
     cursor: pointer;
-    padding: 8px 10px;
+    padding: 10px 12px;
     font-size: 0.84rem;
     font-weight: 700;
     color: #0f172a;
+    list-style: none;
+  }
+
+  .sections summary::-webkit-details-marker {
+    display: none;
   }
 
   .section-list {
@@ -244,7 +243,7 @@
             <div class="test-bottom">
               {% if item.is_locked %}
                 <span class="chip locked">Locked</span>
-                <span class="start-btn disabled">Locked</span>
+                <a class="start-btn" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
               {% else %}
                 <span class="chip unlocked">Unlocked</span>
                 <a class="start-btn" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
@@ -263,14 +262,9 @@
               <div class="progress-fill" style="width: {{ item.completion_percent }}%;"></div>
             </div>
 
-            <div class="progress-row">
-              <span>{{ item.completed_sections }}/{{ item.total_sections }} sections unlocked</span>
-              <span></span>
-            </div>
-
             <div class="sections">
               <details>
-                <summary>View Sections</summary>
+                <summary>&#9654; View Sections</summary>
                 <ul class="section-list">
                   {% for section_row in item.section_rows %}
                     <li class="section-item">

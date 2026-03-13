@@ -118,7 +118,7 @@ def test_list(request):
             completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
             completed_sections = sum(1 for row in section_rows if row["unlocked"])
             total_sections = len(section_rows)
-            is_locked = completed_sections < total_sections
+            is_locked = readiness != "ready"
 
             if admin_override:
                 progress["unlocked"] = True
