@@ -1,11 +1,11 @@
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from urllib.parse import urlencode
 
 from gamification.serializers import TestProgressSerializer
 from practice.models import SkillSet
-from practice.utils import evaluate_test_readiness, has_mastered_standard, is_admin_user, is_skillset_completed
+from practice.utils import evaluate_test_readiness, is_admin_user, is_skillset_completed
 
 from .models import Question, Test, UserAnswer, UserTest
 
@@ -42,6 +42,7 @@ def test_list(request):
 
     for test in tests:
         progress = TestProgressSerializer(test, context={"request": request}).data
+        readiness = "ready" if admin_override else evaluate_test_readiness(request.user, test)
         raw_skillsets = progress.get("skillsets", [])
 
         unique_skillsets = {}
@@ -63,6 +64,9 @@ def test_list(request):
 
         skillsets = list(unique_skillsets.values())
         progress["skillsets"] = skillsets
+        has_linked_sections = bool(skillsets)
+        if not has_linked_sections:
+            continue
 
         total_questions = test.questions.count()
         user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
@@ -73,10 +77,14 @@ def test_list(request):
             user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
         )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
-        is_locked = not test.is_unlocked_for(request.user) and not admin_override
+        is_locked = readiness != "ready"
 
         if admin_override:
             progress["unlocked"] = True
+            progress["readiness"] = "ready"
+        else:
+            progress["unlocked"] = not is_locked
+            progress["readiness"] = readiness
 
         key = str(test.grade) if test.grade else ungraded_key
         grouped_tests.setdefault(key, []).append({
@@ -91,6 +99,8 @@ def test_list(request):
             "correct_questions": correct_questions,
             "completion_percent": completion_percent,
             "is_locked": is_locked,
+            "readiness": readiness,
+            "has_linked_sections": has_linked_sections,
         })
 
     grade_sections = [{"title": title, "items": items} for title, items in grouped_tests.items()]
@@ -101,8 +111,9 @@ def test_list(request):
 def test_start(request, test_id):
     test = get_object_or_404(Test, pk=test_id)
     restart = request.GET.get("restart") == "1"
+    readiness = evaluate_test_readiness(request.user, test)
 
-    if not test.is_unlocked_for(request.user):
+    if readiness != "ready":
         progress = TestProgressSerializer(test, context={"request": request}).data
         standards = list(test.standards.all())
         blocked_standard = standards[0] if standards else None
@@ -110,6 +121,11 @@ def test_start(request, test_id):
         message = "This test is locked. Complete all lessons and master all related practice skill sets first."
         if not standards:
             message = "This test is locked because it has no linked standards yet."
+        elif readiness == "needs_review":
+            message = "This test is locked. Finish and master the linked practice sections first."
+
+        progress["unlocked"] = False
+        progress["readiness"] = readiness
 
         return render(request, "assessments/locked.html", {
             "test": test,
@@ -117,17 +133,6 @@ def test_start(request, test_id):
             "message": message,
             "progress": progress,
         })
-
-    if not getattr(settings, "UNLOCK_ALL_TESTS", False):
-        for standard in test.standards.all():
-            if not has_mastered_standard(request.user, standard):
-                progress = TestProgressSerializer(test, context={"request": request}).data
-                return render(request, "assessments/locked.html", {
-                    "test": test,
-                    "standard": standard,
-                    "message": "This test is locked. Complete all lessons and master all related practice skill sets first.",
-                    "progress": progress,
-                })
 
     if request.GET.get("reset") == "1" or restart:
         UserTest.objects.filter(user=request.user, test=test).delete()
@@ -160,10 +165,14 @@ def test_start(request, test_id):
 
 @login_required
 def question_view(request, ut_id, q_id):
-    ut = get_object_or_404(UserTest, pk=ut_id, user=request.user)
+    question = get_object_or_404(Question.objects.select_related("test"), pk=q_id)
+    ut = UserTest.objects.filter(pk=ut_id, user=request.user, test=question.test).first()
+    if not ut:
+        return redirect("assessments:start", question.test.id)
     if ut.completed:
         return redirect("assessments:summary", ut.id)
-    question = get_object_or_404(Question, pk=q_id, test=ut.test)
+    if question.test_id != ut.test_id:
+        return redirect("assessments:start", ut.test.id)
     questions = list(ut.test.questions.order_by("id"))
     current_index = next((i for i, item in enumerate(questions) if item.id == question.id), -1)
     question_number = current_index + 1 if current_index >= 0 else 1
@@ -201,20 +210,31 @@ def question_view(request, ut_id, q_id):
         answered = ut.answers.values_list("question_id", flat=True)
         next_q = ut.test.questions.exclude(id__in=answered).order_by("id").first()
         if next_q:
-            request.session["feedback"] = "correct" if is_correct else "wrong"
-            request.session["feedback_explanation"] = question.explanation if not is_correct else ""
-            return redirect("assessments:question", ut.id, next_q.id)
+            params = {"feedback": "correct" if is_correct else "wrong"}
+            if not is_correct:
+                params["from_q"] = question.id
+            next_url = "{}?{}".format(
+                redirect("assessments:question", ut.id, next_q.id).url,
+                urlencode(params),
+            )
+            return redirect(next_url)
         return redirect("assessments:start", ut.test.id)
 
     feedback = None
     feedback_type = None
-    feedback_from_session = request.session.pop("feedback", None)
-    if feedback_from_session == "correct":
+    explanation = ""
+    feedback_param = request.GET.get("feedback")
+    if feedback_param == "correct":
         feedback = "Great job!"
         feedback_type = "correct"
-    elif feedback_from_session == "wrong":
+    elif feedback_param == "wrong":
         feedback = "Incorrect Answer"
         feedback_type = "wrong"
+        from_q = request.GET.get("from_q")
+        if from_q and from_q.isdigit():
+            previous_question = ut.test.questions.filter(pk=int(from_q)).only("explanation").first()
+            if previous_question:
+                explanation = previous_question.explanation
 
     answered_ids = list(UserAnswer.objects.filter(user_test=ut).values_list("question_id", flat=True))
 
@@ -231,7 +251,7 @@ def question_view(request, ut_id, q_id):
         "answered_ids": answered_ids,
         "feedback": feedback,
         "feedback_type": feedback_type,
-        "explanation": request.session.pop("feedback_explanation", ""),
+        "explanation": explanation,
         "question_number": question_number,
         "is_last_question": is_last_question,
         **display_context,

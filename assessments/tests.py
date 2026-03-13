@@ -3,8 +3,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from curriculum.models import Domain, Grade, Standard
-from practice.models import SkillSet, UserSkillProgress
+from curriculum.models import Domain, Grade, Lesson, Standard, UserLessonProgress
+from practice.models import Attempt, PracticeQuestion, SkillSet, UserSkillProgress
 
 from .models import Question, Test, UserTest
 
@@ -90,6 +90,92 @@ class AssessmentFlowTests(TestCase):
 
         self.assertRedirects(response, reverse("assessments:summary", args=[user_test.id]))
 
+    def test_stale_user_test_question_url_redirects_back_to_test_start(self):
+        user = User.objects.create_user(
+            username="admin-stale-ut",
+            password="testpass123",
+            role="admin",
+        )
+        test = Test.objects.create(title="Fractions Review", test_type="review")
+        question = Question.objects.create(
+            test=test,
+            text="What is 3/4 of 8?",
+            choice_a="4",
+            choice_b="5",
+            choice_c="6",
+            choice_d="7",
+            correct_answer="C",
+        )
+
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:question", args=[999999, question.id]))
+
+        self.assertRedirects(
+            response,
+            reverse("assessments:start", args=[test.id]),
+            fetch_redirect_response=False,
+        )
+
+    @override_settings(
+        DEBUG=False,
+        SITE_BASE_URL="https://funlearningmath.com",
+        SESSION_COOKIE_SECURE=True,
+        CSRF_COOKIE_SECURE=True,
+        ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "funlearningmath.com"],
+    )
+    def test_answer_submission_keeps_localhost_session_with_long_feedback(self):
+        user = User.objects.create_user(
+            username="admin-local-answer",
+            password="testpass123",
+            role="admin",
+        )
+        test = Test.objects.create(title="Mixed Operations", test_type="review")
+        first_question = Question.objects.create(
+            test=test,
+            text="What is 7 + 5?",
+            choice_a="10",
+            choice_b="11",
+            choice_c="12",
+            choice_d="13",
+            correct_answer="C",
+            explanation="Use place value. " * 400,
+        )
+        second_question = Question.objects.create(
+            test=test,
+            text="What is 9 - 3?",
+            choice_a="6",
+            choice_b="5",
+            choice_c="4",
+            choice_d="3",
+            correct_answer="A",
+        )
+
+        self.client.force_login(user)
+
+        start_response = self.client.get(
+            reverse("assessments:start", args=[test.id]),
+            HTTP_HOST="127.0.0.1:8000",
+        )
+        user_test = UserTest.objects.get(user=user, test=test)
+        self.assertRedirects(
+            start_response,
+            reverse("assessments:question", args=[user_test.id, first_question.id]),
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.post(
+            reverse("assessments:question", args=[user_test.id, first_question.id]),
+            {"choice": "A"},
+            HTTP_HOST="127.0.0.1:8000",
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, second_question.text)
+        self.assertNotContains(response, "Log In")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.id)
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
@@ -143,3 +229,125 @@ class AssessmentAccessTests(TestCase):
         self.assertIn(response.status_code, {301, 302})
         self.assertIn(settings.LOGIN_URL, response.url)
         self.assertIn(reverse("assessments:start", args=[self.test.id]), response.url)
+
+    def test_test_list_marks_test_locked_when_lessons_and_practice_are_incomplete(self):
+        user = User.objects.create_user(
+            username="student-locked",
+            password="testpass123",
+            role="student",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:list"))
+
+        item = response.context["grade_sections"][0]["items"][0]
+        self.assertTrue(item["is_locked"])
+        self.assertEqual(item["readiness"], "locked")
+
+    def test_test_list_hides_no_linked_sections_test(self):
+        user = User.objects.create_user(
+            username="student-no-sections",
+            password="testpass123",
+            role="student",
+        )
+        standalone_test = Test.objects.create(
+            title="Fractions Check",
+            test_type="review",
+        )
+        Question.objects.create(
+            test=standalone_test,
+            text="What is 1/2 + 1/2?",
+            choice_a="1",
+            choice_b="2",
+            choice_c="1/2",
+            choice_d="0",
+            correct_answer="A",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:list"))
+
+        self.assertNotContains(response, "Fractions Check")
+
+    def test_test_list_marks_test_locked_when_practice_needs_review(self):
+        user = User.objects.create_user(
+            username="student-needs-review",
+            password="testpass123",
+            role="student",
+        )
+        lesson = Lesson.objects.create(
+            title="Lesson 1",
+            standard=self.standard,
+            content="Practice before test",
+        )
+        UserLessonProgress.objects.create(user=user, lesson=lesson)
+        practice_question = PracticeQuestion.objects.create(
+            skill_set=self.skillset,
+            question_text="1 + 1",
+            choice_a="2",
+            choice_b="3",
+            choice_c="4",
+            choice_d="5",
+            correct_answer="A",
+            order=1,
+        )
+        Attempt.objects.create(
+            user=user,
+            question=practice_question,
+            selected="B",
+            is_correct=False,
+        )
+        Attempt.objects.create(
+            user=user,
+            question=practice_question,
+            selected="A",
+            is_correct=True,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:list"))
+
+        item = response.context["grade_sections"][0]["items"][0]
+        self.assertTrue(item["is_locked"])
+        self.assertEqual(item["readiness"], "needs_review")
+
+    def test_test_start_shows_locked_page_when_practice_needs_review(self):
+        user = User.objects.create_user(
+            username="student-needs-review-start",
+            password="testpass123",
+            role="student",
+        )
+        lesson = Lesson.objects.create(
+            title="Lesson 2",
+            standard=self.standard,
+            content="Finish practice first",
+        )
+        UserLessonProgress.objects.create(user=user, lesson=lesson)
+        practice_question = PracticeQuestion.objects.create(
+            skill_set=self.skillset,
+            question_text="2 + 2",
+            choice_a="3",
+            choice_b="4",
+            choice_c="5",
+            choice_d="6",
+            correct_answer="B",
+            order=1,
+        )
+        Attempt.objects.create(
+            user=user,
+            question=practice_question,
+            selected="A",
+            is_correct=False,
+        )
+        Attempt.objects.create(
+            user=user,
+            question=practice_question,
+            selected="B",
+            is_correct=True,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:start", args=[self.test.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This test is locked")

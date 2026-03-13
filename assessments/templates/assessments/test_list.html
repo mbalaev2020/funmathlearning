@@ -157,6 +157,10 @@
     list-style: none;
   }
 
+  .test-card__sections summary::before {
+    content: "View Sections";
+  }
+
   .test-card__sections summary::-webkit-details-marker {
     display: none;
   }
@@ -204,6 +208,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-top: 12px;
+    flex-wrap: wrap;
   }
 
   .test-action {
@@ -218,6 +223,21 @@
     font-size: 0.85rem;
     background: #0ea5e9;
     color: #fff;
+  }
+
+  .test-action--secondary {
+    background: #eef6ff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+
+  .test-action--summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .test-action--summary::-webkit-details-marker {
+    display: none;
   }
 
   .test-action--disabled {
@@ -296,7 +316,7 @@
 
             <div class="test-card__sections">
               <details>
-                <summary>View Sections</summary>
+                <summary class="test-action test-action--secondary test-action--summary"></summary>
                 <ul class="test-card__section-list">
                   {% for skill in item.skillsets %}
                     <li class="test-card__section-item">
@@ -315,15 +335,15 @@
             </div>
 
             <div class="test-card__actions">
-              {% if item.is_locked %}
-                <span class="test-action test-action--disabled">Locked</span>
-              {% else %}
-                <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">
-                  Start / Restart
-                </a>
-              {% endif %}
-
-              <span class="test-score">{{ item.completion_percent }}%</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                {% if item.is_locked %}
+                  <span class="test-action test-action--disabled">Locked</span>
+                {% else %}
+                  <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">
+                    Start / Restart
+                  </a>
+                {% endif %}
+              </div>
             </div>
           </article>
         {% endfor %}
