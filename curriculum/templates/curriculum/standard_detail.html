@@ -12,6 +12,7 @@
   }
 
   .lesson-hero {
+    position: relative;
     border-radius: 24px;
     padding: 22px 20px;
     background:
@@ -20,6 +21,14 @@
       linear-gradient(135deg, #6ec8ef 0%, #4d96c7 46%, #284f77 100%);
     color: #fff;
     box-shadow: 0 16px 34px rgba(14, 116, 144, 0.14);
+  }
+
+  .hero-topline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
   }
 
   .lesson-hero .eyebrow {
@@ -31,6 +40,33 @@
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+  }
+
+  .activity-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.16);
+    border: 1px solid rgba(255,255,255,0.16);
+    text-align: right;
+  }
+
+  .activity-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.78);
+  }
+
+  .activity-value {
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
   }
 
   .lesson-hero h1 {
@@ -113,7 +149,8 @@
 
   .section-head h2 {
     margin: 0;
-    font-size: 1.04rem;
+    font-size: clamp(2.2rem, 3.4vw, 2.75rem);
+    line-height: 1;
     font-family: "Fredoka", sans-serif;
     color: #0f172a;
   }
@@ -315,9 +352,97 @@
     border-radius: 999px;
   }
 
+  html.theme-dark .lesson-shell {
+    color: #e2e8f0;
+  }
+
+  html.theme-dark .lesson-hero {
+    background:
+      radial-gradient(circle at top left, rgba(34, 197, 94, 0.18), transparent 24%),
+      radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 24%),
+      linear-gradient(145deg, rgba(2, 6, 23, 0.98) 0%, rgba(15, 23, 42, 0.98) 45%, rgba(3, 7, 18, 0.98) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    box-shadow: 0 24px 52px rgba(2, 6, 23, 0.64);
+  }
+
+  html.theme-dark .meta-card,
+  html.theme-dark .section-card,
+  html.theme-dark .practice-card,
+  html.theme-dark .test-card {
+    background: rgba(15, 23, 42, 0.82);
+    border-color: rgba(56, 189, 248, 0.18);
+    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.24);
+  }
+
+  html.theme-dark .meta-label,
+  html.theme-dark .lesson-rich,
+  html.theme-dark .lesson-rich *,
+  html.theme-dark .progress-copy,
+  html.theme-dark .empty-note,
+  html.theme-dark .topic-item,
+  html.theme-dark .question-item,
+  html.theme-dark .back-link {
+    color: #cbd5e1;
+  }
+
+  html.theme-dark .meta-value,
+  html.theme-dark .section-head h2,
+  html.theme-dark .lesson-rich h2,
+  html.theme-dark .lesson-rich h3,
+  html.theme-dark .lesson-rich h4,
+  html.theme-dark .lesson-rich strong,
+  html.theme-dark .lesson-rich b,
+  html.theme-dark .practice-top h3,
+  html.theme-dark .topic-item strong,
+  html.theme-dark .question-item strong {
+    color: #f8fafc;
+  }
+
+  html.theme-dark .mini-tag {
+    background: rgba(14, 165, 233, 0.14);
+    color: #bfdbfe;
+  }
+
+  html.theme-dark .empty-note,
+  html.theme-dark .topic-item,
+  html.theme-dark .question-item,
+  html.theme-dark .back-link {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: rgba(148, 163, 184, 0.18);
+  }
+
+  html.theme-dark .pill.good {
+    background: rgba(22, 163, 74, 0.2);
+    color: #bbf7d0;
+  }
+
+  html.theme-dark .pill.warn {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+  }
+
+  html.theme-dark .action-btn {
+    background: linear-gradient(135deg, #22c55e, #0ea5e9);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.24);
+  }
+
+  html.theme-dark .video-box {
+    background: #020617;
+  }
+
   @media (max-width: 900px) {
     .lesson-shell {
       padding: 88px 8px 34px;
+    }
+
+    .hero-topline {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .activity-badge {
+      align-items: flex-start;
+      text-align: left;
     }
 
     .layout-grid {
@@ -328,7 +453,19 @@
 
 <div class="lesson-shell">
   <section class="lesson-hero">
-    <span class="eyebrow">Common Core Lesson</span>
+    <div class="hero-topline">
+      <span class="eyebrow">Common Core Lesson</span>
+      <div class="activity-badge">
+        <span class="activity-label">Last activity</span>
+        {% if last_activity_at %}
+          <span class="activity-value js-last-activity" data-activity-ts="{{ last_activity_at|date:'c' }}">
+            {{ last_activity_at|date:"M j, Y g:i A T" }}
+          </span>
+        {% else %}
+          <span class="activity-value">No activity yet</span>
+        {% endif %}
+      </div>
+    </div>
     <h1>{{ standard.code }}</h1>
     <p>{{ standard.description }}</p>
 
@@ -481,4 +618,24 @@
     ← Back to Standards
   </a>
 </div>
+<script>
+  document.querySelectorAll(".js-last-activity").forEach(function (node) {
+    var timestamp = node.dataset.activityTs;
+    if (!timestamp) return;
+
+    var date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return;
+
+    var formatter = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short"
+    });
+
+    node.textContent = formatter.format(date);
+  });
+</script>
 {% endblock %}

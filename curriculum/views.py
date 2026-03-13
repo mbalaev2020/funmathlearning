@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from django.db.models import Max
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, DetailView
 
@@ -68,6 +69,7 @@ class StandardDetailView(DetailView):
         ctx = super().get_context_data(**kwargs)
         user = self.request.user
         admin_override = is_admin_user(user)
+        last_activity_at = None
 
         lessons = list(self.object.lessons.all().order_by("id"))
 
@@ -128,6 +130,39 @@ class StandardDetailView(DetailView):
         if user.is_authenticated and test and not admin_override:
             test_unlocked = has_mastered_standard(user, self.object)
 
+        if user.is_authenticated:
+            candidate_timestamps = []
+
+            lesson_progress_time = (
+                UserLessonProgress.objects.filter(user=user, lesson__standard=self.object)
+                .aggregate(latest=Max("completed_at"))
+                .get("latest")
+            )
+            if lesson_progress_time:
+                candidate_timestamps.append(lesson_progress_time)
+
+            if skillsets:
+                practice_attempt_time = (
+                    Attempt.objects.filter(user=user, question__skill_set__in=skillsets)
+                    .aggregate(latest=Max("created_at"))
+                    .get("latest")
+                )
+                if practice_attempt_time:
+                    candidate_timestamps.append(practice_attempt_time)
+
+            if test:
+                user_test_time = (
+                    test.usertest_set.filter(user=user)
+                    .aggregate(latest_finished=Max("finished_at"), latest_started=Max("started_at"))
+                )
+                if user_test_time.get("latest_finished"):
+                    candidate_timestamps.append(user_test_time["latest_finished"])
+                if user_test_time.get("latest_started"):
+                    candidate_timestamps.append(user_test_time["latest_started"])
+
+            if candidate_timestamps:
+                last_activity_at = max(candidate_timestamps)
+
         ctx.update({
             "lessons": lessons,
             "lesson_blocks": lesson_blocks,
@@ -137,6 +172,7 @@ class StandardDetailView(DetailView):
             "answered_practice_questions": answered_practice_questions,
             "test": test,
             "test_unlocked": test_unlocked,
+            "last_activity_at": last_activity_at,
         })
         return ctx
 
