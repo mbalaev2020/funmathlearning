@@ -321,6 +321,7 @@ class AssessmentAccessTests(TestCase):
         self.assertEqual(item["readiness"], "needs_review")
         self.assertEqual(item["completed_sections"], 0)
         self.assertFalse(item["section_rows"][0]["practice_complete"])
+        self.assertFalse(self.test.is_unlocked_for(user))
 
     def test_test_list_unlocks_test_only_after_lessons_and_practice_are_complete(self):
         user = User.objects.create_user(

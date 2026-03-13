@@ -26,31 +26,9 @@ class Test(models.Model):
         if getattr(user, "role", "") in {"admin", "teacher"}:
             return True
 
-        standards = self.standards.all()
-        if not standards.exists():
-            return False
+        from practice.utils import evaluate_test_readiness
 
-        for standard in standards:
-            lessons = standard.lessons.all()
-            if not lessons.exists():
-                return False
-
-            completed_lessons = lessons.filter(
-                user_progress__user=user
-            ).values("id").distinct().count()
-            if completed_lessons < lessons.count():
-                return False
-
-            skillsets = standard.skillset_set.all().distinct()
-            if not skillsets.exists():
-                return False
-
-            from practice.utils import is_skillset_completed
-            for skillset in skillsets:
-                if not is_skillset_completed(user, skillset):
-                    return False
-
-        return True
+        return evaluate_test_readiness(user, self) == "ready"
 
 class Question(models.Model):
     test = models.ForeignKey(Test, on_delete=models.CASCADE, related_name="questions")
