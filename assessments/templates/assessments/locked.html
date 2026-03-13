@@ -20,10 +20,11 @@
 
 <p>
   Test Status:
-  {% if progress.unlocked %}
-    ✅ Test Unlocked
+  🔒 Test Locked
+  {% if progress.readiness == "needs_review" %}
+    – finish and master the required practice sections first
   {% else %}
-    🔒 Test Locked – complete lessons and required SkillSets
+    – complete lessons and required SkillSets
   {% endif %}
 </p>
 
