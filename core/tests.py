@@ -71,6 +71,19 @@ class LoginFlowTests(TestCase):
         self.assertNotContains(response, "Teacher Dashboard")
         self.assertNotContains(response, "Enter HQ")
 
+    @override_settings(
+        ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "funlearningmath.com"],
+        SITE_BASE_URL="https://funlearningmath.com",
+        DEBUG=False,
+    )
+    def test_localhost_is_not_redirected_to_canonical_host(self):
+        response = self.client.get(
+            reverse("practice:skillset_list"),
+            HTTP_HOST="127.0.0.1:8000",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
