@@ -3,9 +3,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from urllib.parse import urlencode
 
+from curriculum.models import UserLessonProgress
 from gamification.serializers import TestProgressSerializer
 from practice.models import SkillSet
-from practice.utils import evaluate_test_readiness, is_admin_user, is_skillset_completed
+from practice.utils import evaluate_skillset_readiness, evaluate_test_readiness, is_admin_user, is_skillset_completed
 
 from .models import Question, Test, UserAnswer, UserTest
 
@@ -33,6 +34,52 @@ def _get_test_display_context(test):
     }
 
 
+def _build_section_rows(user, test, admin_override=False):
+    section_rows = []
+    standards = list(test.standards.select_related("domain__grade"))
+
+    for standard in standards:
+        lessons = list(standard.lessons.all())
+        skillsets = list(
+            SkillSet.objects.filter(related_standards=standard).order_by("title").distinct()
+        )
+        if not skillsets:
+            continue
+
+        completed_lesson_ids = set()
+        if lessons and not admin_override:
+            completed_lesson_ids = set(
+                UserLessonProgress.objects.filter(user=user, lesson__in=lessons)
+                .values_list("lesson_id", flat=True)
+                .distinct()
+            )
+
+        lessons_complete = bool(lessons) and (
+            admin_override or len(completed_lesson_ids) == len(lessons)
+        )
+        practice_complete = bool(skillsets) and (
+            admin_override or all(
+                is_skillset_completed(user, skillset)
+                and evaluate_skillset_readiness(user, skillset) == "ready"
+                for skillset in skillsets
+            )
+        )
+        unlocked = lessons_complete and practice_complete
+
+        section_rows.append({
+            "standard_id": standard.id,
+            "code": standard.code,
+            "title": standard.description.strip() or standard.code,
+            "skillset_id": skillsets[0].id,
+            "skillset_count": len(skillsets),
+            "lessons_complete": lessons_complete,
+            "practice_complete": practice_complete,
+            "unlocked": unlocked,
+        })
+
+    return section_rows
+
+
 @login_required
 def test_list(request):
     tests = Test.objects.select_related("grade").order_by("grade__level", "title")
@@ -42,31 +89,10 @@ def test_list(request):
 
     for test in tests:
         progress = TestProgressSerializer(test, context={"request": request}).data
-        readiness = "ready" if admin_override else evaluate_test_readiness(request.user, test)
-        raw_skillsets = progress.get("skillsets", [])
-
-        unique_skillsets = {}
-        for skillset_data in raw_skillsets:
-            sid = skillset_data.get("id")
-            if sid and sid not in unique_skillsets:
-                unique_skillsets[sid] = {
-                    "id": sid,
-                    "title": skillset_data.get("title", ""),
-                    "completed": False,
-                }
-
-        skillset_map = SkillSet.objects.in_bulk(unique_skillsets.keys())
-        for sid in unique_skillsets:
-            skillset = skillset_map.get(sid)
-            unique_skillsets[sid]["completed"] = bool(
-                admin_override or (skillset and is_skillset_completed(request.user, skillset))
-            )
-
-        skillsets = list(unique_skillsets.values())
-        progress["skillsets"] = skillsets
-        has_linked_sections = bool(skillsets)
-        if not has_linked_sections:
+        section_rows = _build_section_rows(request.user, test, admin_override=admin_override)
+        if not section_rows:
             continue
+        readiness = "ready" if admin_override else evaluate_test_readiness(request.user, test)
 
         total_questions = test.questions.count()
         user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
@@ -77,7 +103,9 @@ def test_list(request):
             user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
         )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
-        is_locked = readiness != "ready"
+        completed_sections = sum(1 for row in section_rows if row["unlocked"])
+        total_sections = len(section_rows)
+        is_locked = completed_sections < total_sections
 
         if admin_override:
             progress["unlocked"] = True
@@ -90,17 +118,16 @@ def test_list(request):
         grouped_tests.setdefault(key, []).append({
             "test": test,
             "progress": progress,
-            "skillsets": skillsets,
-            "total_sections": test.standards.count(),
+            "section_rows": section_rows,
+            "total_sections": total_sections,
             "total_skillsets": total_questions,
-            "completed_skillsets": answered_questions,
+            "completed_sections": completed_sections,
             "answered_questions": answered_questions,
             "total_questions": total_questions,
             "correct_questions": correct_questions,
             "completion_percent": completion_percent,
             "is_locked": is_locked,
             "readiness": readiness,
-            "has_linked_sections": has_linked_sections,
         })
 
     grade_sections = [{"title": title, "items": items} for title, items in grouped_tests.items()]

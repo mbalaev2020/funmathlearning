@@ -150,38 +150,53 @@
 
   .test-card__sections summary {
     cursor: pointer;
-    padding: 8px 10px;
+    padding: 9px 12px;
     font-size: 0.84rem;
     font-weight: 700;
     color: #0f172a;
     list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .test-card__sections summary::before {
-    content: "View Sections";
+  .test-card__sections summary::after {
+    content: ">";
+    font-size: 0.9rem;
+    color: #64748b;
+    transform: rotate(90deg);
+    transition: transform 0.18s ease;
   }
 
   .test-card__sections summary::-webkit-details-marker {
     display: none;
   }
 
+  .test-card__sections details[open] summary::after {
+    transform: rotate(270deg);
+  }
+
   .test-card__section-list {
     list-style: none;
     margin: 0;
-    padding: 0 0 4px;
+    padding: 8px;
     max-height: 170px;
     overflow: auto;
+    display: grid;
+    gap: 8px;
   }
 
   .test-card__section-item {
-    border-top: 1px solid #dbe4ef;
+    border: 1px solid #dbe4ef;
+    border-radius: 10px;
+    background: white;
   }
 
   .test-card__section-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding: 10px 12px;
     text-decoration: none;
     color: #334155;
     font-size: 0.82rem;
@@ -192,8 +207,56 @@
     color: #0f172a;
   }
 
-  .test-card__section-state {
+  .test-card__section-main {
+    min-width: 0;
+  }
+
+  .test-card__section-code {
+    display: block;
     font-weight: 700;
+    color: #0f172a;
+  }
+
+  .test-card__section-title {
+    display: block;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 0.76rem;
+    line-height: 1.3;
+  }
+
+  .test-card__section-checks {
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+  }
+
+  .test-card__section-check {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .test-card__section-check--done {
+    color: #15803d;
+  }
+
+  .test-card__section-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.73rem;
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .test-card__section-state--open {
+    background: #dcfce7;
+    color: #166534;
   }
 
   .test-card__section-empty {
@@ -307,24 +370,31 @@
             </div>
 
             <div class="test-card__skills">
-              {% if item.skillsets %}
-                {{ item.completed_skillsets }}/{{ item.skillsets|length }} required skill{{ item.skillsets|length|pluralize }} completed
-              {% else %}
-                No linked sections yet
-              {% endif %}
+              {{ item.completed_sections }}/{{ item.total_sections }} section{{ item.total_sections|pluralize }} unlocked
             </div>
 
             <div class="test-card__sections">
               <details>
-                <summary class="test-action test-action--secondary test-action--summary"></summary>
+                <summary class="test-action test-action--secondary test-action--summary">View Sections</summary>
                 <ul class="test-card__section-list">
-                  {% for skill in item.skillsets %}
+                  {% for section_row in item.section_rows %}
                     <li class="test-card__section-item">
-                      <a class="test-card__section-link" href="{% url 'practice:start' skill.id %}">
-                        <span class="test-card__section-state">
-                          {% if skill.completed %}Done{% else %}Open{% endif %}
+                      <a class="test-card__section-link" href="{% url 'practice:start' section_row.skillset_id %}">
+                        <span class="test-card__section-main">
+                          <span class="test-card__section-code">{{ section_row.code }}</span>
+                          <span class="test-card__section-title">{{ section_row.title }}</span>
                         </span>
-                        <span>{{ skill.title }}</span>
+                        <span class="test-card__section-checks">
+                          <span class="test-card__section-state {% if section_row.unlocked %}test-card__section-state--open{% endif %}">
+                            {% if section_row.unlocked %}Open{% else %}Locked{% endif %}
+                          </span>
+                          <span class="test-card__section-check {% if section_row.lessons_complete %}test-card__section-check--done{% endif %}">
+                            Lessons: {% if section_row.lessons_complete %}Done{% else %}Needed{% endif %}
+                          </span>
+                          <span class="test-card__section-check {% if section_row.practice_complete %}test-card__section-check--done{% endif %}">
+                            Practice: {% if section_row.practice_complete %}Done{% else %}Needed{% endif %}
+                          </span>
+                        </span>
                       </a>
                     </li>
                   {% empty %}
@@ -335,15 +405,13 @@
             </div>
 
             <div class="test-card__actions">
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                {% if item.is_locked %}
-                  <span class="test-action test-action--disabled">Locked</span>
-                {% else %}
-                  <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">
-                    Start / Restart
-                  </a>
-                {% endif %}
-              </div>
+              {% if item.is_locked %}
+                <span class="test-action test-action--disabled">Locked</span>
+              {% else %}
+                <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">
+                  Start / Restart
+                </a>
+              {% endif %}
             </div>
           </article>
         {% endfor %}

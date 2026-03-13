@@ -243,6 +243,8 @@ class AssessmentAccessTests(TestCase):
         item = response.context["grade_sections"][0]["items"][0]
         self.assertTrue(item["is_locked"])
         self.assertEqual(item["readiness"], "locked")
+        self.assertEqual(item["completed_sections"], 0)
+        self.assertEqual(item["total_sections"], 1)
 
     def test_test_list_hides_no_linked_sections_test(self):
         user = User.objects.create_user(
@@ -310,6 +312,47 @@ class AssessmentAccessTests(TestCase):
         item = response.context["grade_sections"][0]["items"][0]
         self.assertTrue(item["is_locked"])
         self.assertEqual(item["readiness"], "needs_review")
+        self.assertEqual(item["completed_sections"], 0)
+        self.assertFalse(item["section_rows"][0]["practice_complete"])
+
+    def test_test_list_unlocks_test_only_after_lessons_and_practice_are_complete(self):
+        user = User.objects.create_user(
+            username="student-unlocked",
+            password="testpass123",
+            role="student",
+        )
+        lesson = Lesson.objects.create(
+            title="Lesson Unlock",
+            standard=self.standard,
+            content="Finish lesson and practice",
+        )
+        UserLessonProgress.objects.create(user=user, lesson=lesson)
+        practice_question = PracticeQuestion.objects.create(
+            skill_set=self.skillset,
+            question_text="3 + 3",
+            choice_a="5",
+            choice_b="6",
+            choice_c="7",
+            choice_d="8",
+            correct_answer="B",
+            order=1,
+        )
+        Attempt.objects.create(
+            user=user,
+            question=practice_question,
+            selected="B",
+            is_correct=True,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:list"))
+
+        item = response.context["grade_sections"][0]["items"][0]
+        self.assertFalse(item["is_locked"])
+        self.assertEqual(item["completed_sections"], 1)
+        self.assertTrue(item["section_rows"][0]["lessons_complete"])
+        self.assertTrue(item["section_rows"][0]["practice_complete"])
+        self.assertTrue(item["section_rows"][0]["unlocked"])
 
     def test_test_start_shows_locked_page_when_practice_needs_review(self):
         user = User.objects.create_user(
