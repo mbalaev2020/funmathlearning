@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from urllib.parse import urlencode
 
@@ -66,6 +67,15 @@ def _build_section_rows(user, test, admin_override=False):
             )
         )
         unlocked = lessons_complete and practice_complete
+        if lessons_complete:
+            action_url = reverse("practice:start", args=[skillsets[0].id])
+            action_label = "Open Practice"
+        else:
+            action_url = reverse(
+                "curriculum:standard_detail",
+                args=[standard.domain.grade.level, standard.domain.slug, standard.id],
+            )
+            action_label = "Open Lessons"
 
         section_rows.append({
             "standard_id": standard.id,
@@ -76,6 +86,8 @@ def _build_section_rows(user, test, admin_override=False):
             "lessons_complete": lessons_complete,
             "practice_complete": practice_complete,
             "unlocked": unlocked,
+            "action_url": action_url,
+            "action_label": action_label,
         })
 
     return section_rows

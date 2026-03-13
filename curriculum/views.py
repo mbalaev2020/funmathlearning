@@ -70,9 +70,6 @@ class StandardDetailView(DetailView):
         admin_override = is_admin_user(user)
 
         lessons = list(self.object.lessons.all().order_by("id"))
-        if user.is_authenticated and not admin_override:
-            for lesson in lessons:
-                UserLessonProgress.objects.update_or_create(user=user, lesson=lesson)
 
         lesson_blocks = []
         for lesson in lessons:

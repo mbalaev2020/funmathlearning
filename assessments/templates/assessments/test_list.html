@@ -388,10 +388,11 @@
                 <ul class="test-card__section-list">
                   {% for section_row in item.section_rows %}
                     <li class="test-card__section-item">
-                      <a class="test-card__section-link" href="{% url 'practice:start' section_row.skillset_id %}">
+                      <a class="test-card__section-link" href="{{ section_row.action_url }}">
                         <span class="test-card__section-main">
                           <span class="test-card__section-code">{{ section_row.code }}</span>
                           <span class="test-card__section-title">{{ section_row.title }}</span>
+                          <span class="test-card__section-title">{{ section_row.action_label }}</span>
                         </span>
                         <span class="test-card__section-checks">
                           <span class="test-card__section-state {% if section_row.unlocked %}test-card__section-state--open{% endif %}">

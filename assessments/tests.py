@@ -247,6 +247,11 @@ class AssessmentAccessTests(TestCase):
         self.assertEqual(item["readiness"], "locked")
         self.assertEqual(item["completed_sections"], 0)
         self.assertEqual(item["total_sections"], 1)
+        self.assertEqual(
+            item["section_rows"][0]["action_url"],
+            reverse("curriculum:standard_detail", args=[self.grade.level, self.domain.slug, self.standard.id]),
+        )
+        self.assertEqual(item["section_rows"][0]["action_label"], "Open Lessons")
 
     def test_test_list_hides_no_linked_sections_test(self):
         user = User.objects.create_user(
@@ -355,6 +360,33 @@ class AssessmentAccessTests(TestCase):
         self.assertTrue(item["section_rows"][0]["lessons_complete"])
         self.assertTrue(item["section_rows"][0]["practice_complete"])
         self.assertTrue(item["section_rows"][0]["unlocked"])
+        self.assertEqual(
+            item["section_rows"][0]["action_url"],
+            reverse("practice:start", args=[self.skillset.id]),
+        )
+        self.assertEqual(item["section_rows"][0]["action_label"], "Open Practice")
+
+    def test_opening_standard_page_does_not_auto_complete_lessons(self):
+        user = User.objects.create_user(
+            username="student-no-auto-unlock",
+            password="testpass123",
+            role="student",
+        )
+        Lesson.objects.create(
+            title="Lesson Manual",
+            standard=self.standard,
+            content="This should require actual completion",
+        )
+        self.client.force_login(user)
+
+        self.client.get(
+            reverse("curriculum:standard_detail", args=[self.grade.level, self.domain.slug, self.standard.id])
+        )
+        response = self.client.get(reverse("assessments:list"))
+
+        item = response.context["grade_sections"][0]["items"][0]
+        self.assertTrue(item["is_locked"])
+        self.assertFalse(item["section_rows"][0]["lessons_complete"])
 
     @patch("assessments.views._build_section_rows", side_effect=OperationalError("disk I/O error"))
     def test_test_list_db_error_path_is_graceful(self, _mocked):
