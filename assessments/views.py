@@ -73,8 +73,7 @@ def test_list(request):
             user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
         )
         completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
-        readiness = evaluate_test_readiness(request.user, test)
-        is_locked = readiness != "ready" and not admin_override
+        is_locked = not test.is_unlocked_for(request.user) and not admin_override
 
         if admin_override:
             progress["unlocked"] = True

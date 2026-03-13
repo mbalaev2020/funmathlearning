@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
-from urllib.parse import urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -84,27 +83,8 @@ SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
 SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://funlearningmath.com").rstrip("/")
 
 
-def _default_cookie_domain():
-    explicit = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip()
-    if explicit:
-        return explicit
-    if DEBUG:
-        return None
-    parsed = urlparse(SITE_BASE_URL if "://" in SITE_BASE_URL else "https://" + SITE_BASE_URL)
-    host = (parsed.hostname or "").strip().lower()
-    if not host or host in {"127.0.0.1", "localhost"}:
-        return None
-    if host.startswith("www."):
-        host = host[4:]
-    if host.count(".") < 1:
-        return None
-    return "." + host
-
-
-COOKIE_DOMAIN = _default_cookie_domain()
-if COOKIE_DOMAIN:
-    SESSION_COOKIE_DOMAIN = COOKIE_DOMAIN
-    CSRF_COOKIE_DOMAIN = os.environ.get("CSRF_COOKIE_DOMAIN", COOKIE_DOMAIN).strip() or COOKIE_DOMAIN
+SESSION_COOKIE_DOMAIN = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip() or None
+CSRF_COOKIE_DOMAIN = os.environ.get("CSRF_COOKIE_DOMAIN", "").strip() or None
 
 
 # Application definition
