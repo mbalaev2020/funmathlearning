@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from urllib.parse import urlencode
@@ -86,49 +87,59 @@ def test_list(request):
     grouped_tests = {}
     ungraded_key = "Other Tests"
     admin_override = is_admin_user(request.user)
+    try:
+        for test in tests:
+            progress = TestProgressSerializer(test, context={"request": request}).data
+            section_rows = _build_section_rows(request.user, test, admin_override=admin_override)
+            if not section_rows:
+                continue
+            readiness = "ready" if admin_override else evaluate_test_readiness(request.user, test)
 
-    for test in tests:
-        progress = TestProgressSerializer(test, context={"request": request}).data
-        section_rows = _build_section_rows(request.user, test, admin_override=admin_override)
-        if not section_rows:
-            continue
-        readiness = "ready" if admin_override else evaluate_test_readiness(request.user, test)
+            total_questions = test.questions.count()
+            user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
+            answered_questions = total_questions if admin_override else (
+                user_test.answers.values("question_id").distinct().count() if user_test else 0
+            )
+            correct_questions = total_questions if admin_override else (
+                user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
+            )
+            completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
+            completed_sections = sum(1 for row in section_rows if row["unlocked"])
+            total_sections = len(section_rows)
+            is_locked = completed_sections < total_sections
 
-        total_questions = test.questions.count()
-        user_test = None if admin_override else UserTest.objects.filter(user=request.user, test=test).first()
-        answered_questions = total_questions if admin_override else (
-            user_test.answers.values("question_id").distinct().count() if user_test else 0
+            if admin_override:
+                progress["unlocked"] = True
+                progress["readiness"] = "ready"
+            else:
+                progress["unlocked"] = not is_locked
+                progress["readiness"] = readiness
+
+            key = str(test.grade) if test.grade else ungraded_key
+            grouped_tests.setdefault(key, []).append({
+                "test": test,
+                "progress": progress,
+                "section_rows": section_rows,
+                "total_sections": total_sections,
+                "total_skillsets": total_questions,
+                "completed_sections": completed_sections,
+                "answered_questions": answered_questions,
+                "total_questions": total_questions,
+                "correct_questions": correct_questions,
+                "completion_percent": completion_percent,
+                "is_locked": is_locked,
+                "readiness": readiness,
+            })
+    except OperationalError:
+        return render(
+            request,
+            "assessments/test_list.html",
+            {
+                "grade_sections": [],
+                "db_error": True,
+            },
+            status=503,
         )
-        correct_questions = total_questions if admin_override else (
-            user_test.answers.filter(is_correct=True).values("question_id").distinct().count() if user_test else 0
-        )
-        completion_percent = int((answered_questions / total_questions) * 100) if total_questions else 0
-        completed_sections = sum(1 for row in section_rows if row["unlocked"])
-        total_sections = len(section_rows)
-        is_locked = completed_sections < total_sections
-
-        if admin_override:
-            progress["unlocked"] = True
-            progress["readiness"] = "ready"
-        else:
-            progress["unlocked"] = not is_locked
-            progress["readiness"] = readiness
-
-        key = str(test.grade) if test.grade else ungraded_key
-        grouped_tests.setdefault(key, []).append({
-            "test": test,
-            "progress": progress,
-            "section_rows": section_rows,
-            "total_sections": total_sections,
-            "total_skillsets": total_questions,
-            "completed_sections": completed_sections,
-            "answered_questions": answered_questions,
-            "total_questions": total_questions,
-            "correct_questions": correct_questions,
-            "completion_percent": completion_percent,
-            "is_locked": is_locked,
-            "readiness": readiness,
-        })
 
     grade_sections = [{"title": title, "items": items} for title, items in grouped_tests.items()]
     return render(request, "assessments/test_list.html", {"grade_sections": grade_sections})

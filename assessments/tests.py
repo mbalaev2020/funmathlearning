@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import OperationalError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from unittest.mock import patch
 
 from curriculum.models import Domain, Grade, Lesson, Standard, UserLessonProgress
 from practice.models import Attempt, PracticeQuestion, SkillSet, UserSkillProgress
@@ -353,6 +355,20 @@ class AssessmentAccessTests(TestCase):
         self.assertTrue(item["section_rows"][0]["lessons_complete"])
         self.assertTrue(item["section_rows"][0]["practice_complete"])
         self.assertTrue(item["section_rows"][0]["unlocked"])
+
+    @patch("assessments.views._build_section_rows", side_effect=OperationalError("disk I/O error"))
+    def test_test_list_db_error_path_is_graceful(self, _mocked):
+        user = User.objects.create_user(
+            username="student-db-error",
+            password="testpass123",
+            role="student",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("assessments:list"))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertContains(response, "Tests Temporarily Unavailable", status_code=503)
 
     def test_test_start_shows_locked_page_when_practice_needs_review(self):
         user = User.objects.create_user(

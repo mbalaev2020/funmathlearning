@@ -338,6 +338,15 @@
     <p>Select your test by grade and continue where you left off.</p>
   </div>
 
+  {% if db_error %}
+    <section class="test-section">
+      <h2>Tests Temporarily Unavailable</h2>
+      <p style="margin:0;color:#475569;">
+        The test list is temporarily unavailable because the database is not responding. Please try again shortly.
+      </p>
+    </section>
+  {% endif %}
+
   {% for section in grade_sections %}
     <section class="test-section">
       <h2>{{ section.title }}</h2>
