@@ -31,6 +31,9 @@ class CanonicalHostMiddleware:
     def __call__(self, request):
         if self.canonical_host:
             current_host = request.get_host().split(":", 1)[0].lower().strip()
+            local_hosts = {"127.0.0.1", "localhost", "testserver"}
+            if settings.DEBUG and current_host in local_hosts:
+                return self.get_response(request)
             if current_host and current_host != self.canonical_host and request.method in {"GET", "HEAD"}:
                 target = "{}://{}{}".format(
                     request.scheme,
