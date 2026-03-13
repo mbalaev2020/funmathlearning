@@ -400,7 +400,7 @@ class AssessmentAccessTests(TestCase):
         response = self.client.get(reverse("assessments:list"))
 
         self.assertEqual(response.status_code, 503)
-        self.assertContains(response, "Tests Temporarily Unavailable", status_code=503)
+        self.assertContains(response, "Tests are temporarily unavailable", status_code=503)
 
     def test_test_start_shows_locked_page_when_practice_needs_review(self):
         user = User.objects.create_user(

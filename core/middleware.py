@@ -56,7 +56,8 @@ class LocalhostCookieMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if _current_host(request) not in LOCAL_HOSTS:
+        current_host = _current_host(request)
+        if current_host not in LOCAL_HOSTS and request.is_secure():
             return response
 
         for morsel in response.cookies.values():

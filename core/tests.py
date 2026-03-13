@@ -109,6 +109,30 @@ class LoginFlowTests(TestCase):
         self.assertEqual(session_cookie["domain"], "")
         self.assertNotIn("Secure", session_cookie.output())
 
+    @override_settings(
+        DEBUG=False,
+        SESSION_COOKIE_SECURE=True,
+        CSRF_COOKIE_SECURE=True,
+        ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "devbox.local"],
+    )
+    def test_http_host_login_cookie_is_not_marked_secure(self):
+        user = User.objects.create_user(
+            username="student-http",
+            password="testpass123",
+            role="student",
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": user.username, "password": "testpass123"},
+            HTTP_HOST="devbox.local:8000",
+        )
+
+        self.assertIn(settings.SESSION_COOKIE_NAME, response.cookies)
+        session_cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertEqual(session_cookie["domain"], "")
+        self.assertNotIn("Secure", session_cookie.output())
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],

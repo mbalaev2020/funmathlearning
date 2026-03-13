@@ -30,7 +30,7 @@
     font-size: 1rem;
   }
 
-  .test-section {
+  .grade-section {
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 18px;
@@ -40,18 +40,17 @@
     backdrop-filter: blur(8px);
   }
 
-  .test-section h2 {
+  .grade-title {
     margin: 0 0 14px;
     font-family: "Fredoka", sans-serif;
     font-size: 1.2rem;
     color: #0f172a;
   }
 
-  .test-grid {
+  .tests-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 260px));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 12px;
-    justify-content: start;
   }
 
   .test-card {
@@ -61,31 +60,27 @@
     padding: 14px;
   }
 
-  .test-card__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  .test-card__title {
-    margin: 0;
+  .test-title {
+    margin: 0 0 6px;
     color: #0f172a;
     font-size: 1rem;
-    line-height: 1.3;
   }
 
-  .test-card__meta {
-    margin-top: 4px;
+  .test-meta {
+    margin: 0;
     color: #64748b;
     font-size: 0.86rem;
   }
 
-  .status-pill {
-    display: inline-flex;
+  .test-bottom {
+    margin-top: 12px;
+    display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .chip {
     padding: 5px 9px;
     border-radius: 999px;
     font-size: 0.78rem;
@@ -93,242 +88,136 @@
     white-space: nowrap;
   }
 
-  .status-pill--locked {
-    background: #fee2e2;
-    color: #b91c1c;
-  }
-
-  .status-pill--unlocked {
+  .chip.unlocked {
     background: #dcfce7;
     color: #166534;
   }
 
-  .test-card__stats {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px 8px;
-    margin-top: 10px;
+  .chip.locked {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .start-btn {
+    text-decoration: none;
+    background: #0ea5e9;
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+  }
+
+  .start-btn:hover {
+    background: #0284c7;
+  }
+
+  .start-btn.disabled {
+    background: #cbd5e1;
     color: #475569;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+
+  .progress-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     font-size: 0.8rem;
+    color: #475569;
   }
 
-  .test-card__stats span:nth-child(even) {
-    text-align: right;
-  }
-
-  .progress-rail {
+  .progress-track {
+    margin-top: 6px;
     width: 100%;
     height: 8px;
-    border-radius: 999px;
     background: #e2e8f0;
+    border-radius: 999px;
     overflow: hidden;
-    margin-top: 6px;
   }
 
-  .progress-rail__fill {
+  .progress-fill {
     height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #22c55e 0%, #0ea5e9 100%);
+    background: linear-gradient(90deg, #22c55e, #0ea5e9);
   }
 
-  .test-card__skills {
-    margin-top: 8px;
-    color: #64748b;
-    font-size: 0.8rem;
-  }
-
-  .test-card__sections {
+  .sections {
     margin-top: 10px;
   }
 
-  .test-card__sections details {
+  .sections details {
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     background: #f8fafc;
-    overflow: hidden;
   }
 
-  .test-card__sections summary {
+  .sections summary {
     cursor: pointer;
-    padding: 9px 12px;
+    padding: 8px 10px;
     font-size: 0.84rem;
     font-weight: 700;
     color: #0f172a;
+  }
+
+  .section-list {
     list-style: none;
+    margin: 0;
+    padding: 0 0 6px;
+    max-height: 170px;
+    overflow: auto;
+  }
+
+  .section-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    color: #334155;
+  }
+
+  .section-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
-  }
-
-  .test-card__sections summary::after {
-    content: ">";
-    font-size: 0.9rem;
-    color: #64748b;
-    transform: rotate(90deg);
-    transition: transform 0.18s ease;
-  }
-
-  .test-card__sections summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .test-card__sections details[open] summary::after {
-    transform: rotate(270deg);
-  }
-
-  .test-card__section-list {
-    list-style: none;
-    margin: 0;
-    padding: 8px;
-    max-height: 170px;
-    overflow: auto;
-    display: grid;
-    gap: 8px;
-  }
-
-  .test-card__section-item {
-    border: 1px solid #dbe4ef;
-    border-radius: 10px;
-    background: white;
-  }
-
-  .test-card__section-link {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px 12px;
-    padding: 10px 12px;
-    text-decoration: none;
+    gap: 7px;
+    width: 100%;
+    padding: 8px 10px;
     color: #334155;
-    font-size: 0.82rem;
+    text-decoration: none;
   }
 
-  .test-card__section-link:hover {
+  .section-link:hover {
     background: #eef6ff;
     color: #0f172a;
   }
 
-  .test-card__section-main {
+  .section-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     min-width: 0;
   }
 
-  .test-card__section-code {
-    display: block;
+  .section-code {
     font-weight: 700;
     color: #0f172a;
   }
 
-  .test-card__section-title {
-    display: block;
-    margin-top: 2px;
+  .section-action {
     color: #64748b;
     font-size: 0.76rem;
-    line-height: 1.3;
   }
 
-  .test-card__section-checks {
-    display: grid;
-    gap: 4px;
-    justify-items: end;
-  }
-
-  .test-card__section-check {
-    font-size: 0.74rem;
-    font-weight: 700;
+  .empty {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 18px;
     color: #475569;
-  }
-
-  .test-card__section-check--done {
-    color: #15803d;
-  }
-
-  .test-card__section-state {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 72px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.73rem;
-    background: #fee2e2;
-    color: #b91c1c;
-  }
-
-  .test-card__section-state--open {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .test-card__section-empty {
-    padding: 8px 10px;
-    color: #64748b;
-    font-size: 0.82rem;
-  }
-
-  .test-card__actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-  }
-
-  .test-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 120px;
-    padding: 8px 12px;
-    border-radius: 9px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 0.85rem;
-    background: #0ea5e9;
-    color: #fff;
-  }
-
-  .test-action--secondary {
-    background: #eef6ff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-  }
-
-  .test-action--summary {
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .test-action--summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .test-action--disabled {
-    cursor: not-allowed;
-    pointer-events: none;
-    background: #cbd5e1;
-    color: #475569;
-  }
-
-  .test-score {
-    font-size: 0.8rem;
-    color: #475569;
-  }
-
-  @media (max-width: 760px) {
-    .test-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .test-card__header,
-    .test-card__actions {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .test-action {
-      width: 100%;
-    }
   }
 </style>
 
@@ -339,98 +228,78 @@
   </div>
 
   {% if db_error %}
-    <section class="test-section">
-      <h2>Tests Temporarily Unavailable</h2>
-      <p style="margin:0;color:#475569;">
-        The test list is temporarily unavailable because the database is not responding. Please try again shortly.
-      </p>
-    </section>
+    <div class="empty">Tests are temporarily unavailable because the database is not responding. Please try again shortly.</div>
   {% endif %}
 
   {% for section in grade_sections %}
-    <section class="test-section">
-      <h2>{{ section.title }}</h2>
+    <section class="grade-section">
+      <h2 class="grade-title">{{ section.title }}</h2>
 
-      <div class="test-grid">
+      <div class="tests-grid">
         {% for item in section.items %}
           <article class="test-card">
-            <div class="test-card__header">
-              <div>
-                <h3 class="test-card__title">{{ item.test.title }}</h3>
-                <div class="test-card__meta">
-                  {{ item.test.get_test_type_display }} · {{ item.total_sections }} section{{ item.total_sections|pluralize }}
-                </div>
-              </div>
+            <h3 class="test-title">{{ item.test.title }}</h3>
+            <p class="test-meta">{{ item.test.get_test_type_display }} · {{ item.total_sections }} section{{ item.total_sections|pluralize }}</p>
 
-              <span class="status-pill {% if item.is_locked %}status-pill--locked{% else %}status-pill--unlocked{% endif %}">
-                {% if item.is_locked %}Locked{% else %}Unlocked{% endif %}
-              </span>
+            <div class="test-bottom">
+              {% if item.is_locked %}
+                <span class="chip locked">Locked</span>
+                <span class="start-btn disabled">Locked</span>
+              {% else %}
+                <span class="chip unlocked">Unlocked</span>
+                <a class="start-btn" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
+              {% endif %}
             </div>
 
-            <div class="test-card__stats">
+            <div class="progress-row">
               <span>Progress: {{ item.answered_questions }}/{{ item.total_questions }} questions</span>
               <span>{{ item.completion_percent }}%</span>
+            </div>
+            <div class="progress-row">
               <span>Correct: {{ item.correct_questions }}/{{ item.total_questions }}</span>
               <span></span>
             </div>
-
-            <div class="progress-rail" aria-hidden="true">
-              <div class="progress-rail__fill" style="width: {{ item.completion_percent }}%;"></div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: {{ item.completion_percent }}%;"></div>
             </div>
 
-            <div class="test-card__skills">
-              {{ item.completed_sections }}/{{ item.total_sections }} section{{ item.total_sections|pluralize }} unlocked
+            <div class="progress-row">
+              <span>{{ item.completed_sections }}/{{ item.total_sections }} sections unlocked</span>
+              <span></span>
             </div>
 
-            <div class="test-card__sections">
+            <div class="sections">
               <details>
-                <summary class="test-action test-action--secondary test-action--summary">View Sections</summary>
-                <ul class="test-card__section-list">
+                <summary>View Sections</summary>
+                <ul class="section-list">
                   {% for section_row in item.section_rows %}
-                    <li class="test-card__section-item">
-                      <a class="test-card__section-link" href="{{ section_row.action_url }}">
-                        <span class="test-card__section-main">
-                          <span class="test-card__section-code">{{ section_row.code }}</span>
-                          <span class="test-card__section-title">{{ section_row.title }}</span>
-                          <span class="test-card__section-title">{{ section_row.action_label }}</span>
+                    <li class="section-item">
+                      <a class="section-link" href="{{ section_row.action_url }}">
+                        <span class="section-left">
+                          <span class="section-code">{{ section_row.code }}</span>
+                          <span class="section-action">{{ section_row.action_label }}</span>
                         </span>
-                        <span class="test-card__section-checks">
-                          <span class="test-card__section-state {% if section_row.unlocked %}test-card__section-state--open{% endif %}">
-                            {% if section_row.unlocked %}Open{% else %}Locked{% endif %}
-                          </span>
-                          <span class="test-card__section-check {% if section_row.lessons_complete %}test-card__section-check--done{% endif %}">
-                            Lessons: {% if section_row.lessons_complete %}Done{% else %}Needed{% endif %}
-                          </span>
-                          <span class="test-card__section-check {% if section_row.practice_complete %}test-card__section-check--done{% endif %}">
-                            Practice: {% if section_row.practice_complete %}Done{% else %}Needed{% endif %}
-                          </span>
-                        </span>
+                        {% if section_row.unlocked %}
+                          <span class="chip unlocked">Open</span>
+                        {% else %}
+                          <span class="chip locked">Locked</span>
+                        {% endif %}
                       </a>
                     </li>
                   {% empty %}
-                    <li class="test-card__section-empty">No linked sections yet.</li>
+                    <li class="section-item" style="padding:8px 10px;">No sections linked yet.</li>
                   {% endfor %}
                 </ul>
               </details>
-            </div>
-
-            <div class="test-card__actions">
-              {% if item.is_locked %}
-                <span class="test-action test-action--disabled">Locked</span>
-              {% else %}
-                <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">
-                  Start / Restart
-                </a>
-              {% endif %}
             </div>
           </article>
         {% endfor %}
       </div>
     </section>
   {% empty %}
-    <section class="test-section">
-      <h2>No Tests Available</h2>
-    </section>
+    {% if not db_error %}
+      <div class="empty">No tests available.</div>
+    {% endif %}
   {% endfor %}
 </div>
 {% endblock %}
