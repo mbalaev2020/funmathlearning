@@ -141,7 +141,7 @@ class LoginFlowTests(TestCase):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
 )
 class EmailVerificationFlowTests(TestCase):
-    def test_student_signup_redirects_to_student_dashboard_and_logs_user_in(self):
+    def test_student_signup_sends_verification_email_and_keeps_user_inactive(self):
         response = self.client.post(
             reverse("core:register_student"),
             {
@@ -156,11 +156,12 @@ class EmailVerificationFlowTests(TestCase):
         user = User.objects.get(username="newstudent")
         self.assertRedirects(
             response,
-            reverse("portals:student"),
+            reverse("core:verify_email_sent") + "?email=newstudent@example.com",
             fetch_redirect_response=False,
         )
         self.assertFalse(user.is_active)
-        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
+        self.assertFalse(user.email_verified)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_verification_link_activates_student_account(self):
         user = User.objects.create_user(
