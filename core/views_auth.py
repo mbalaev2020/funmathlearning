@@ -193,7 +193,7 @@ def register_teacher(request):
             login(request, user)
             return redirect("portals:teacher_dashboard")
 
-        next_url = f"{reverse('core:verify_email_sent')}?email={user.email}&teacher_pending=1"
+        next_url = reverse("core:login") + "?teacher_pending=1"
         if not email_sent:
             next_url += "&approval_email_failed=1"
         if not verification_email_sent:

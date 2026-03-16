@@ -235,6 +235,29 @@ class EmailVerificationFlowTests(TestCase):
     SITE_BASE_URL="http://testserver",
 )
 class TeacherSignupFallbackTests(TestCase):
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_teacher_signup_redirects_to_login_pending_when_emails_send(self):
+        response = self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "teacher-pending",
+                "email": "teacher-pending@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="teacher-pending")
+        self.assertRedirects(
+            response,
+            reverse("core:login") + "?teacher_pending=1",
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.email_verified)
+        self.assertFalse(user.teacher_approved)
+
     @patch("core.views_auth.send_mail", side_effect=Exception("mail down"))
     def test_teacher_signup_falls_back_to_active_login_when_email_fails(self, _mock_send_mail):
         response = self.client.post(
