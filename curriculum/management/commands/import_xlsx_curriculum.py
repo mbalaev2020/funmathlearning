@@ -623,6 +623,8 @@ class Command(BaseCommand):
         lesson_titles_by_standard = {}
         imported_standard_ids = set()
         standard_code_by_id = {}
+        warned_missing_lesson_order = set()
+        next_lesson_order_by_standard = {}
 
         for row in lessons_rows:
             standard_code = norm(row.get("standard"))
@@ -653,11 +655,16 @@ class Command(BaseCommand):
 
             requires_lesson_order = standard_code in REQUIRED_LESSON_ORDER_STANDARDS
             if requires_lesson_order and lesson_order is None:
-                skipped_lessons += 1
-                self.stdout.write(self.style.WARNING(
-                    f"Skipping lesson row missing lesson_order for required standard {standard_code}."
-                ))
-                continue
+                lesson_order = next_lesson_order_by_standard.get(standard_code, 1)
+                if standard_code not in warned_missing_lesson_order:
+                    self.stdout.write(self.style.WARNING(
+                        f"Missing lesson_order for required standard {standard_code}; assigning sequential lesson order."
+                    ))
+                    warned_missing_lesson_order.add(standard_code)
+            next_lesson_order_by_standard[standard_code] = max(
+                next_lesson_order_by_standard.get(standard_code, 1),
+                lesson_order + 1 if lesson_order is not None else 1,
+            )
 
             if not domain_name or not (lesson_title or skill_title):
                 skipped_lessons += 1
