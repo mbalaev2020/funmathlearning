@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.contrib.auth.tokens import default_token_generator
+from unittest.mock import patch
 
 
 User = get_user_model()
@@ -140,7 +141,7 @@ class LoginFlowTests(TestCase):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
 )
 class EmailVerificationFlowTests(TestCase):
-    def test_student_signup_sends_verification_email_and_keeps_user_inactive(self):
+    def test_student_signup_redirects_to_student_dashboard_and_logs_user_in(self):
         response = self.client.post(
             reverse("core:register_student"),
             {
@@ -155,12 +156,11 @@ class EmailVerificationFlowTests(TestCase):
         user = User.objects.get(username="newstudent")
         self.assertRedirects(
             response,
-            reverse("core:verify_email_sent") + "?email=newstudent@example.com",
+            reverse("portals:student"),
             fetch_redirect_response=False,
         )
         self.assertFalse(user.is_active)
-        self.assertFalse(user.email_verified)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
 
     def test_verification_link_activates_student_account(self):
         user = User.objects.create_user(
@@ -180,3 +180,33 @@ class EmailVerificationFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(user.is_active)
         self.assertTrue(user.email_verified)
+
+
+@override_settings(
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
+    SITE_BASE_URL="http://testserver",
+)
+class TeacherSignupFallbackTests(TestCase):
+    @patch("core.views_auth.send_mail", side_effect=Exception("mail down"))
+    def test_teacher_signup_falls_back_to_active_login_when_email_fails(self, _mock_send_mail):
+        response = self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "newteacher",
+                "email": "teacher@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="newteacher")
+        self.assertRedirects(
+            response,
+            reverse("portals:teacher_dashboard"),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.email_verified)
+        self.assertTrue(user.teacher_approved)
+        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
