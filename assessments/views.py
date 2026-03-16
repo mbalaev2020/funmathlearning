@@ -95,7 +95,7 @@ def _build_section_rows(user, test, admin_override=False):
 
 @login_required
 def test_list(request):
-    tests = Test.objects.select_related("grade").order_by("grade__level", "id")
+    tests = Test.objects.select_related("grade").order_by("grade__level", "title")
     grouped_tests = {}
     ungraded_key = "Other Tests"
     admin_override = is_admin_user(request.user)
