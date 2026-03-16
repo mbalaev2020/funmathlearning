@@ -942,9 +942,14 @@ class Command(BaseCommand):
                 deleted_standards += stale_standards.count()
                 stale_standards.delete()
 
-                stale_domains = Domain.objects.filter(grade__level=grade_level, standards__isnull=True).distinct()
-                deleted_domains += stale_domains.count()
-                stale_domains.delete()
+                stale_domain_ids = list(
+                    Domain.objects.filter(grade__level=grade_level, standards__isnull=True)
+                    .values_list("id", flat=True)
+                    .distinct()
+                )
+                deleted_domains += len(stale_domain_ids)
+                if stale_domain_ids:
+                    Domain.objects.filter(id__in=stale_domain_ids).delete()
 
             self.stdout.write(self.style.WARNING(
                 f"Prune-standards removed {deleted_standards} standard(s) and {deleted_domains} empty domain(s)."
