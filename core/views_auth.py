@@ -185,14 +185,6 @@ def register_teacher(request):
         except Exception:
             email_sent = False
 
-        if not verification_email_sent or not email_sent:
-            user.teacher_approved = True
-            user.email_verified = True
-            user.is_active = True
-            user.save(update_fields=["teacher_approved", "email_verified", "is_active"])
-            login(request, user)
-            return redirect("portals:teacher_dashboard")
-
         next_url = reverse("core:login") + "?teacher_pending=1"
         if not email_sent:
             next_url += "&approval_email_failed=1"

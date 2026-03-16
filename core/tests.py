@@ -259,7 +259,7 @@ class TeacherSignupFallbackTests(TestCase):
         self.assertFalse(user.teacher_approved)
 
     @patch("core.views_auth.send_mail", side_effect=Exception("mail down"))
-    def test_teacher_signup_falls_back_to_active_login_when_email_fails(self, _mock_send_mail):
+    def test_teacher_signup_stays_pending_when_approval_email_fails(self, _mock_send_mail):
         response = self.client.post(
             reverse("core:register_teacher"),
             {
@@ -274,13 +274,36 @@ class TeacherSignupFallbackTests(TestCase):
         user = User.objects.get(username="newteacher")
         self.assertRedirects(
             response,
-            reverse("portals:teacher_dashboard"),
+            reverse("core:login") + "?teacher_pending=1&approval_email_failed=1",
             fetch_redirect_response=False,
         )
-        self.assertTrue(user.is_active)
-        self.assertTrue(user.email_verified)
-        self.assertTrue(user.teacher_approved)
-        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.email_verified)
+        self.assertFalse(user.teacher_approved)
+
+    @patch("core.views_auth.send_email_verification", side_effect=Exception("mail down"))
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_teacher_signup_stays_pending_when_verification_email_fails(self, _mock_verify):
+        response = self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "teacher-verify-pending",
+                "email": "teacher-verify-pending@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="teacher-verify-pending")
+        self.assertRedirects(
+            response,
+            reverse("core:login") + "?teacher_pending=1&verification_email_failed=1",
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.email_verified)
+        self.assertFalse(user.teacher_approved)
 
 
 @override_settings(
