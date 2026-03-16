@@ -128,6 +128,12 @@ def register_student(request):
             email_sent = send_email_verification(user, request=request) > 0
         except Exception:
             email_sent = False
+        if not email_sent:
+            user.email_verified = True
+            user.is_active = True
+            user.save(update_fields=["email_verified", "is_active"])
+            login(request, user)
+            return redirect("portals:student")
         sent_url = f"{reverse('core:verify_email_sent')}?email={user.email}"
         if not email_sent:
             sent_url += "&verification_email_failed=1"
@@ -229,6 +235,12 @@ def register_parent(request):
             email_sent = send_email_verification(user, request=request) > 0
         except Exception:
             email_sent = False
+        if not email_sent:
+            user.email_verified = True
+            user.is_active = True
+            user.save(update_fields=["email_verified", "is_active"])
+            login(request, user)
+            return redirect("core:link_child")
         sent_url = f"{reverse('core:verify_email_sent')}?email={user.email}"
         if not email_sent:
             sent_url += "&verification_email_failed=1"

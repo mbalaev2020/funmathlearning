@@ -182,6 +182,52 @@ class EmailVerificationFlowTests(TestCase):
         self.assertTrue(user.is_active)
         self.assertTrue(user.email_verified)
 
+    @patch("core.views_auth.send_email_verification", side_effect=Exception("mail down"))
+    def test_student_signup_falls_back_to_active_login_when_verification_email_fails(self, _mock_verify):
+        response = self.client.post(
+            reverse("core:register_student"),
+            {
+                "username": "student-fallback",
+                "email": "student-fallback@example.com",
+                "grade": "4",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="student-fallback")
+        self.assertRedirects(
+            response,
+            reverse("portals:student"),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.email_verified)
+        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
+
+    @patch("core.views_auth.send_email_verification", side_effect=Exception("mail down"))
+    def test_parent_signup_falls_back_to_active_login_when_verification_email_fails(self, _mock_verify):
+        response = self.client.post(
+            reverse("core:register_parent"),
+            {
+                "username": "parent-fallback",
+                "email": "parent-fallback@example.com",
+                "relationship": "Guardian",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        user = User.objects.get(username="parent-fallback")
+        self.assertRedirects(
+            response,
+            reverse("core:link_child"),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.email_verified)
+        self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
