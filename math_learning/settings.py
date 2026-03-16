@@ -52,6 +52,10 @@ def _env_list(name, default):
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def _env_list_merged(name, default):
+    return _unique_ordered(list(default) + list(_env_list(name, [])))
+
+
 def _unique_ordered(items):
     seen = set()
     ordered = []
@@ -110,7 +114,7 @@ def _default_csrf_trusted_origins():
     return _unique_ordered(defaults)
 
 
-CSRF_TRUSTED_ORIGINS = _env_list(
+CSRF_TRUSTED_ORIGINS = _env_list_merged(
     "CSRF_TRUSTED_ORIGINS",
     _default_csrf_trusted_origins(),
 )
