@@ -256,6 +256,7 @@ def verify_email_sent(request):
         {
             "submitted_email": (request.GET.get("email") or "").strip(),
             "teacher_pending": request.GET.get("teacher_pending") == "1",
+            "teacher_approval_email": getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com"),
             "approval_email_failed": request.GET.get("approval_email_failed") == "1",
             "verification_email_failed": request.GET.get("verification_email_failed") == "1",
             "show_local_email_hint": settings.DEBUG and "filebased" in settings.EMAIL_BACKEND,
