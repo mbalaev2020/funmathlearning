@@ -152,6 +152,12 @@ def register_teacher(request):
         except Exception:
             verification_email_sent = False
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
+        fallback_admin_email = getattr(settings, "DEFAULT_FROM_EMAIL", "mathlearningsite@gmail.com")
+        approval_recipients = []
+        for candidate in (admin_email, fallback_admin_email, "mathlearningsite@gmail.com"):
+            candidate = (candidate or "").strip()
+            if candidate and candidate not in approval_recipients:
+                approval_recipients.append(candidate)
         email_sent = False
         approval_token = build_teacher_approval_token(user)
         approval_url = build_teacher_approval_url(approval_token, request=request)
@@ -167,7 +173,7 @@ def register_teacher(request):
                     f"If the button does not open, paste the link into your browser."
                 ),
                 from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                recipient_list=[admin_email],
+                recipient_list=approval_recipients,
                 html_message=(
                     "<p>A new teacher account is waiting for approval.</p>"
                     f"<p><strong>Username:</strong> {user.username}<br>"

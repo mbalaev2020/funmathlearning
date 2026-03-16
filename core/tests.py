@@ -235,7 +235,11 @@ class EmailVerificationFlowTests(TestCase):
     SITE_BASE_URL="http://testserver",
 )
 class TeacherSignupFallbackTests(TestCase):
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="mathlearningsite@gmail.com",
+        TEACHER_APPROVAL_EMAIL="mathlearningsite@gmail.com",
+    )
     def test_teacher_signup_redirects_to_login_pending_when_emails_send(self):
         response = self.client.post(
             reverse("core:register_teacher"),
@@ -257,6 +261,28 @@ class TeacherSignupFallbackTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertFalse(user.email_verified)
         self.assertFalse(user.teacher_approved)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="mathlearningsite@gmail.com",
+        TEACHER_APPROVAL_EMAIL="mathlearningsite@gmail.com",
+    )
+    @patch("core.views_auth.send_mail", return_value=1)
+    @patch("core.views_auth.send_email_verification", return_value=1)
+    def test_teacher_signup_sends_approval_notice_to_mathlearningsite_email(self, _mock_verify, mock_send_mail):
+        self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "teacher-notify",
+                "email": "teacher-notify@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        self.assertTrue(mock_send_mail.called)
+        self.assertIn("mathlearningsite@gmail.com", mock_send_mail.call_args.kwargs["recipient_list"])
 
     @patch("core.views_auth.send_mail", side_effect=Exception("mail down"))
     def test_teacher_signup_stays_pending_when_approval_email_fails(self, _mock_send_mail):
