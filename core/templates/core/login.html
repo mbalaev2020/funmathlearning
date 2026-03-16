@@ -191,11 +191,7 @@
       {% if request.GET.teacher_pending %}
         <div class="form-errors" style="background:#ecfeff; color:#155e75; border:1px solid #a5f3fc; padding:12px 14px; border-radius:14px; margin-bottom:18px;">
           Your teacher account is still waiting for the remaining approval steps.
-          {% if request.GET.approval_email_failed %}
-            The approval email could not be sent yet. Please check the mail setup.
-          {% else %}
-            Check your inbox for the verification link, and once that is done the site admin approval will finish the setup.
-          {% endif %}
+          Check your inbox for the verification link, and once that is done the site admin approval will finish the setup.
         </div>
       {% endif %}
       {% if request.GET.email_verified %}
