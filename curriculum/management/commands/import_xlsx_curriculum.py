@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 
 
 LESSON_HEADERS = {
@@ -584,6 +585,8 @@ class Command(BaseCommand):
             question_rows.extend(mapped)
 
         question_codes_by_grade = {}
+        assessment_row_counts_by_standard = {}
+        assessment_sections_by_standard = {}
         for row in question_rows:
             standard_code = norm(row.get("standard"))
             if not standard_code:
@@ -593,6 +596,12 @@ class Command(BaseCommand):
             if grade_level is None:
                 continue
             question_codes_by_grade.setdefault(grade_level, set()).add(standard_code)
+            if is_assessment_qset(row.get("question_set")):
+                assessment_row_counts_by_standard[standard_code] = (
+                    assessment_row_counts_by_standard.get(standard_code, 0) + 1
+                )
+                section = norm(row.get("section"))
+                assessment_sections_by_standard.setdefault(standard_code, set()).add(section)
 
         self.stdout.write(
             f"Detected {len(lessons_rows)} lesson rows from '{lesson_sheet['name']}' "
@@ -802,10 +811,17 @@ class Command(BaseCommand):
                     assessment_question_skipped += 1
                     continue
 
-                test_key = standard_obj.id
+                split_assessment_tests = (
+                    assessment_row_counts_by_standard.get(standard_code, 0) > 10
+                    and len(assessment_sections_by_standard.get(standard_code, set())) > 1
+                )
+                test_key = (standard_obj.id, section if split_assessment_tests else "")
                 test_obj = assessment_test_cache.get(test_key)
                 if not test_obj:
-                    test_title = f"{standard_code} Test"
+                    if split_assessment_tests and section:
+                        test_title = f"{standard_code} {skillset_title_for('', section, qset)}"
+                    else:
+                        test_title = f"{standard_code} Test"
                     test_obj = AssessmentTest.objects.filter(
                         title=test_title,
                         standards=standard_obj,
@@ -929,8 +945,9 @@ class Command(BaseCommand):
                     continue
                 stale_tests = AssessmentTest.objects.filter(
                     standards__id=standard_id,
-                    title=f"{standard_code} Test",
                     test_type="sectional",
+                ).filter(
+                    Q(title=f"{standard_code} Test") | Q(title__startswith=f"{standard_code} ")
                 ).distinct()
                 if keep_test_ids:
                     stale_tests = stale_tests.exclude(id__in=keep_test_ids)

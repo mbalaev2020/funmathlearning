@@ -7,7 +7,7 @@ from django.views.generic import ListView, DetailView
 from .models import Grade, Domain, Standard, Lesson, UserLessonProgress
 from practice.models import SkillSet, Attempt
 from assessments.models import Test
-from practice.utils import has_mastered_standard, is_admin_user
+from practice.utils import evaluate_test_readiness, has_mastered_standard, is_admin_user
 
 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov", ".m4v"}
@@ -125,10 +125,16 @@ class StandardDetailView(DetailView):
                 "completed": completed,
             })
 
-        test = Test.objects.filter(standards=self.object).first()
-        test_unlocked = bool(admin_override and test)
-        if user.is_authenticated and test and not admin_override:
-            test_unlocked = has_mastered_standard(user, self.object)
+        tests = list(Test.objects.filter(standards=self.object).order_by("title").distinct())
+        test_rows = []
+        for test in tests:
+            test_unlocked = bool(admin_override and test)
+            if user.is_authenticated and test and not admin_override:
+                test_unlocked = evaluate_test_readiness(user, test) == "ready"
+            test_rows.append({
+                "test": test,
+                "unlocked": test_unlocked,
+            })
 
         if user.is_authenticated:
             candidate_timestamps = []
@@ -150,15 +156,16 @@ class StandardDetailView(DetailView):
                 if practice_attempt_time:
                     candidate_timestamps.append(practice_attempt_time)
 
-            if test:
-                user_test_time = (
-                    test.usertest_set.filter(user=user)
-                    .aggregate(latest_finished=Max("finished_at"), latest_started=Max("started_at"))
-                )
-                if user_test_time.get("latest_finished"):
-                    candidate_timestamps.append(user_test_time["latest_finished"])
-                if user_test_time.get("latest_started"):
-                    candidate_timestamps.append(user_test_time["latest_started"])
+            if tests:
+                for test in tests:
+                    user_test_time = (
+                        test.usertest_set.filter(user=user)
+                        .aggregate(latest_finished=Max("finished_at"), latest_started=Max("started_at"))
+                    )
+                    if user_test_time.get("latest_finished"):
+                        candidate_timestamps.append(user_test_time["latest_finished"])
+                    if user_test_time.get("latest_started"):
+                        candidate_timestamps.append(user_test_time["latest_started"])
 
             if candidate_timestamps:
                 last_activity_at = max(candidate_timestamps)
@@ -170,8 +177,8 @@ class StandardDetailView(DetailView):
             "practice_sections": practice_sections,
             "total_practice_questions": total_practice_questions,
             "answered_practice_questions": answered_practice_questions,
-            "test": test,
-            "test_unlocked": test_unlocked,
+            "tests": tests,
+            "test_rows": test_rows,
             "last_activity_at": last_activity_at,
         })
         return ctx

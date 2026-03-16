@@ -600,13 +600,30 @@
           <h2>Test</h2>
           <span class="mini-tag">Final check</span>
         </div>
-        {% if test %}
-          <p style="margin:0 0 10px;color:#475569;line-height:1.6;">{{ test.title }}</p>
-          {% if test_unlocked %}
-            <a href="{% url 'assessments:start' test.id %}" class="action-btn">Open Test</a>
-          {% else %}
-            <div class="empty-note">Finish the practice on this page first, then the test will unlock.</div>
-          {% endif %}
+        {% if test_rows %}
+          <div class="column-stack">
+            {% for row in test_rows %}
+              <article class="practice-card">
+                <div class="practice-top">
+                  <div>
+                    <h3>{{ row.test.title }}</h3>
+                    <p>{{ row.test.questions.count }} question{{ row.test.questions.count|pluralize }}</p>
+                  </div>
+                  {% if row.unlocked %}
+                    <span class="pill good">Unlocked</span>
+                  {% else %}
+                    <span class="pill warn">Locked</span>
+                  {% endif %}
+                </div>
+
+                {% if row.unlocked %}
+                  <a href="{% url 'assessments:start' row.test.id %}" class="action-btn">Open Test</a>
+                {% else %}
+                  <div class="empty-note">Finish the practice on this page first, then this test will unlock.</div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
         {% else %}
           <div class="empty-note">No test has been linked to this standard yet.</div>
         {% endif %}
