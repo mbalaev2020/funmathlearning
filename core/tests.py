@@ -7,6 +7,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.contrib.auth.tokens import default_token_generator
 from unittest.mock import patch
+from core.views_auth import build_email_verification_url, send_email_verification
 
 
 User = get_user_model()
@@ -257,3 +258,38 @@ class TeacherSignupFallbackTests(TestCase):
         self.assertTrue(user.email_verified)
         self.assertTrue(user.teacher_approved)
         self.assertEqual(str(self.client.session.get("_auth_user_id")), str(user.pk))
+
+
+@override_settings(
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
+    SITE_BASE_URL="https://funlearningmath.com",
+    DEFAULT_FROM_EMAIL="mathlearningsite@gmail.com",
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
+class VerificationEmailRegressionTests(TestCase):
+    def test_build_email_verification_url_uses_site_url_not_mailto(self):
+        user = User.objects.create_user(
+            username="verify-link-user",
+            email="verify-link@example.com",
+            password="testpass123",
+            role="student",
+        )
+
+        url = build_email_verification_url(user)
+
+        self.assertTrue(url.startswith("https://funlearningmath.com/verify-email/"))
+        self.assertNotIn("mailto:", url)
+
+    def test_send_email_verification_uses_configured_from_email(self):
+        user = User.objects.create_user(
+            username="verify-mail-user",
+            email="verify-mail@example.com",
+            password="testpass123",
+            role="student",
+        )
+
+        send_email_verification(user)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].from_email, "mathlearningsite@gmail.com")
+        self.assertIn("/verify-email/", mail.outbox[0].body)
