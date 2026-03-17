@@ -227,5 +227,10 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "mathlea
 PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", "86400"))
 EMAIL_FILE_PATH = BASE_DIR / "tmp_password_emails"
 
-if DEBUG and (not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD):
+
+def _is_local_email_development():
+    return _site_host in {"", "localhost", "127.0.0.1", "testserver"}
+
+
+if DEBUG and _is_local_email_development() and (not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD):
     EMAIL_BACKEND = os.getenv("LOCAL_EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend")
