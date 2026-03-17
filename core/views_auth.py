@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -22,6 +24,7 @@ from .models import User, ParentLink
 
 APPROVAL_SALT = "teacher-approval"
 UserModel = get_user_model()
+logger = logging.getLogger(__name__)
 
 class RoleAwareLoginView(LoginView):
     template_name = "core/login.html"
@@ -67,7 +70,14 @@ def send_email_verification(user, request=None):
         to=[user.email],
     )
     message.attach_alternative(html_body, "text/html")
-    return message.send(fail_silently=False)
+    sent_count = message.send(fail_silently=False)
+    logger.info(
+        "Verification email send returned %s for user=%s recipient=%s",
+        sent_count,
+        getattr(user, "username", ""),
+        user.email,
+    )
+    return sent_count
 
 
 def build_teacher_approval_token(user):
@@ -127,6 +137,11 @@ def register_student(request):
         try:
             email_sent = send_email_verification(user, request=request) > 0
         except Exception:
+            logger.exception(
+                "Verification email failed during student signup for user=%s recipient=%s",
+                getattr(user, "username", ""),
+                user.email,
+            )
             email_sent = False
         if not email_sent:
             user.email_verified = True
@@ -150,6 +165,11 @@ def register_teacher(request):
         try:
             verification_email_sent = send_email_verification(user, request=request) > 0
         except Exception:
+            logger.exception(
+                "Verification email failed during teacher signup for user=%s recipient=%s",
+                getattr(user, "username", ""),
+                user.email,
+            )
             verification_email_sent = False
         admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
         fallback_admin_email = getattr(settings, "DEFAULT_FROM_EMAIL", "mathlearningsite@gmail.com")
@@ -188,7 +208,18 @@ def register_teacher(request):
                 fail_silently=False,
             )
             email_sent = delivered > 0
+            logger.info(
+                "Teacher approval email send returned %s for user=%s recipients=%s",
+                delivered,
+                getattr(user, "username", ""),
+                ",".join(approval_recipients),
+            )
         except Exception:
+            logger.exception(
+                "Teacher approval email failed for user=%s recipients=%s",
+                getattr(user, "username", ""),
+                ",".join(approval_recipients),
+            )
             email_sent = False
 
         next_url = reverse("core:login") + "?teacher_pending=1"
@@ -232,6 +263,11 @@ def register_parent(request):
         try:
             email_sent = send_email_verification(user, request=request) > 0
         except Exception:
+            logger.exception(
+                "Verification email failed during parent signup for user=%s recipient=%s",
+                getattr(user, "username", ""),
+                user.email,
+            )
             email_sent = False
         if not email_sent:
             user.email_verified = True
