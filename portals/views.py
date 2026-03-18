@@ -16,7 +16,10 @@ def teacher_onboarding_required(user):
         return False
     return (
         not getattr(user, "teacher_onboarding_seen", False)
-        and not hasattr(user, "teacher_information")
+        and not (
+            hasattr(user, "teacher_information")
+            and hasattr(user, "student_information")
+        )
     )
 
 
@@ -41,13 +44,20 @@ def teacher_onboarding(request):
         request.user.save(update_fields=["teacher_onboarding_seen"])
 
     teacher_instance = getattr(request.user, "teacher_information", None)
+    student_instance = getattr(request.user, "student_information", None)
     teacher_form = TeacherInformationForm(request.POST or None, instance=teacher_instance, prefix="teacher")
+    student_form = StudentInformationForm(request.POST or None, instance=student_instance, prefix="student")
 
-    if request.method == "POST" and teacher_form.is_valid():
+    if request.method == "POST" and teacher_form.is_valid() and student_form.is_valid():
         teacher_info = teacher_form.save(commit=False)
         teacher_info.user = request.user
         teacher_info.save()
-        messages.success(request, "Thanks. Your teacher information has been saved.")
+
+        student_info = student_form.save(commit=False)
+        student_info.user = request.user
+        student_info.save()
+
+        messages.success(request, "Thanks. Your teacher and student information has been saved.")
         return redirect("portals:teacher_dashboard")
 
     return render(
@@ -55,6 +65,7 @@ def teacher_onboarding(request):
         "portals/teacher_onboarding.html",
         {
             "teacher_form": teacher_form,
+            "student_form": student_form,
         },
     )
 

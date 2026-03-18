@@ -39,7 +39,10 @@ class RoleAwareLoginView(LoginView):
         if role == "teacher":
             if (
                 not getattr(self.request.user, "teacher_onboarding_seen", False)
-                and not hasattr(self.request.user, "teacher_information")
+                and not (
+                hasattr(self.request.user, "teacher_information")
+                and hasattr(self.request.user, "student_information")
+                )
             ):
                 return reverse("portals:teacher_onboarding")
             return reverse("portals:teacher_dashboard")

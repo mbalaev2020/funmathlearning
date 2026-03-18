@@ -156,6 +156,11 @@ class LoginFlowTests(TestCase):
             school_name="Fun Learning Academy",
             school_email="returning@example.com",
         )
+        StudentInformation.objects.create(
+            user=teacher,
+            student_name="Jordan Lee",
+            student_grade=5,
+        )
 
         response = self.client.post(
             reverse("login"),
