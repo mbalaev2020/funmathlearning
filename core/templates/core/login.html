@@ -10,7 +10,7 @@
 
   .auth-layout {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 1fr 1fr;
     gap: 26px;
     align-items: stretch;
   }
@@ -71,7 +71,7 @@
   .auth-form-card {
     background: rgba(255, 255, 255, 0.93);
     border: 1px solid rgba(186, 230, 253, 0.9);
-    padding: 34px 30px;
+    padding: 34px 38px;
   }
 
   .auth-form-card h2 {
@@ -92,6 +92,11 @@
     gap: 16px;
   }
 
+  .auth-form {
+    display: grid;
+    gap: 18px;
+  }
+
   .form-field label {
     display: block;
     margin-bottom: 8px;
@@ -101,9 +106,10 @@
 
   .auth-input {
     width: 100%;
+    box-sizing: border-box;
     border: 1px solid #cbd5e1;
     border-radius: 16px;
-    padding: 14px 16px;
+    padding: 13px 16px;
     font-size: 1rem;
     color: #0f172a;
     background: #fff;
@@ -113,7 +119,7 @@
   .auth-input:focus {
     outline: none;
     border-color: #38bdf8;
-    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
   }
 
   .field-errors,
@@ -124,16 +130,22 @@
   }
 
   .auth-submit {
+    display: block;
     width: 100%;
     border: 0;
     border-radius: 16px;
     padding: 15px 18px;
+    margin-top: 24px;
     background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
     color: #fff;
     font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 20px 36px rgba(37, 99, 235, 0.22);
+  }
+
+  .auth-submit-wrap {
+    padding-top: 22px;
   }
 
   .auth-links {
@@ -200,7 +212,7 @@
         </div>
       {% endif %}
 
-      <form method="post" novalidate>
+      <form method="post" novalidate class="auth-form">
         {% csrf_token %}
         {% if next %}
           <input type="hidden" name="next" value="{{ next }}">
@@ -227,7 +239,9 @@
           </div>
         </div>
 
-        <button type="submit" class="auth-submit">Open My Dashboard</button>
+        <div class="auth-submit-wrap">
+          <button type="submit" class="auth-submit">Open My Dashboard</button>
+        </div>
       </form>
 
       <div class="auth-links">
