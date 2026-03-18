@@ -1,19 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Contact Us | Fun Learning Math{% endblock %}
 {% block content %}
-<section style="max-width:820px;margin:0 auto;padding:120px 20px 80px;">
-  <div style="background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%);border:1px solid rgba(125,211,252,0.5);border-radius:30px;padding:36px;box-shadow:0 24px 50px rgba(10,37,64,0.12);">
+<section style="max-width:1040px;margin:0 auto;padding:110px 20px 80px;">
+  <div style="position:relative;overflow:hidden;background:radial-gradient(circle at top left,rgba(14,165,233,0.18),transparent 36%),linear-gradient(145deg,#eff6ff 0%,#ffffff 58%,#f8fafc 100%);border:1px solid rgba(125,211,252,0.55);border-radius:34px;padding:38px;box-shadow:0 30px 60px rgba(10,37,64,0.12);">
+    <div style="position:absolute;top:-30px;right:-10px;width:180px;height:180px;background:radial-gradient(circle,rgba(56,189,248,0.18),transparent 70%);pointer-events:none;"></div>
     <p style="margin:0 0 8px;color:#0284c7;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Contact Us</p>
-    <h1 style="margin:0 0 14px;font-family:'Fredoka',sans-serif;color:#0f172a;">We'd love to hear from you.</h1>
-    <p style="margin:0 0 22px;color:#64748b;line-height:1.7;">
-      For support, questions, or partnership inquiries, reach out any time and we will get back to you as soon as we can.
+    <h1 style="max-width:620px;margin:0 0 14px;font-family:'Fredoka',sans-serif;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;color:#0f172a;">Let’s make learning smoother for every student.</h1>
+    <p style="max-width:640px;margin:0 0 24px;color:#475569;line-height:1.8;font-size:1.02rem;">
+      Reach out for account help, teacher setup, family questions, product feedback, or school partnership requests. We read every message sent to our support inbox.
     </p>
 
-    <div style="padding:22px 24px;border-radius:24px;background:#fff;border:1px solid rgba(191,219,254,0.8);">
-      <h2 style="margin:0 0 8px;font-family:'Fredoka',sans-serif;color:#0f172a;">Email</h2>
-      <p style="margin:0;color:#334155;line-height:1.7;">
-        <a href="mailto:{{ contact_email }}" style="color:#2563eb;font-weight:800;text-decoration:none;">{{ contact_email }}</a>
-      </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;">
+      <span style="padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(125,211,252,0.65);font-weight:700;color:#0f172a;">Account Support</span>
+      <span style="padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(125,211,252,0.65);font-weight:700;color:#0f172a;">Teacher Onboarding</span>
+      <span style="padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(125,211,252,0.65);font-weight:700;color:#0f172a;">Family Questions</span>
+      <span style="padding:10px 14px;border-radius:999px;background:#ffffff;border:1px solid rgba(125,211,252,0.65);font-weight:700;color:#0f172a;">School Partnerships</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:22px;">
+      <div style="padding:24px;border-radius:26px;background:#ffffff;border:1px solid rgba(191,219,254,0.85);">
+        <h2 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;color:#0f172a;">Email Support</h2>
+        <p style="margin:0 0 16px;color:#64748b;line-height:1.7;">
+          The fastest way to contact us is by email. Include a short description of what you need help with so we can respond more quickly.
+        </p>
+        <a href="mailto:{{ contact_email }}" style="display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#0ea5e9 0%,#2563eb 100%);color:#fff;font-weight:800;text-decoration:none;">{{ contact_email }}</a>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(191,219,254,0.85);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+          <div>
+            <p style="margin:0 0 6px;font-weight:800;color:#0f172a;">Good for</p>
+            <p style="margin:0;color:#64748b;line-height:1.6;">Login issues, email verification help, dashboard questions, and classroom setup.</p>
+          </div>
+          <div>
+            <p style="margin:0 0 6px;font-weight:800;color:#0f172a;">Helpful details</p>
+            <p style="margin:0;color:#64748b;line-height:1.6;">Username, account type, what page you were on, and a screenshot if something broke.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:18px;">
+        <div style="padding:22px;border-radius:24px;background:rgba(255,255,255,0.85);border:1px solid rgba(191,219,254,0.8);">
+          <h3 style="margin:0 0 8px;font-family:'Fredoka',sans-serif;color:#0f172a;">Who should contact us?</h3>
+          <p style="margin:0;color:#64748b;line-height:1.7;">Teachers, students, parents, tutors, and school teams can all use this page.</p>
+        </div>
+        <div style="padding:22px;border-radius:24px;background:rgba(255,255,255,0.85);border:1px solid rgba(191,219,254,0.8);">
+          <h3 style="margin:0 0 8px;font-family:'Fredoka',sans-serif;color:#0f172a;">Need approval help?</h3>
+          <p style="margin:0;color:#64748b;line-height:1.7;">If a teacher account is waiting for approval or verification, email us and mention the account email used at signup.</p>
+        </div>
+        <div style="padding:22px;border-radius:24px;background:rgba(255,255,255,0.85);border:1px solid rgba(191,219,254,0.8);">
+          <h3 style="margin:0 0 8px;font-family:'Fredoka',sans-serif;color:#0f172a;">Partnerships</h3>
+          <p style="margin:0;color:#64748b;line-height:1.7;">Schools and programs interested in using Fun Learning Math can contact the same email for collaboration.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
