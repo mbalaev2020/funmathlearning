@@ -52,17 +52,6 @@ def _env_list(name, default):
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def _unique_ordered(items):
-    seen = set()
-    ordered = []
-    for item in items:
-        if not item or item in seen:
-            continue
-        seen.add(item)
-        ordered.append(item)
-    return ordered
-
-
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
@@ -77,6 +66,11 @@ ALLOWED_HOSTS = _env_list(
     ["127.0.0.1", "localhost", "funlearningmath.com", "www.funlearningmath.com"],
 )
 
+CSRF_TRUSTED_ORIGINS = _env_list(
+    "CSRF_TRUSTED_ORIGINS",
+    ["https://funlearningmath.com", "https://www.funlearningmath.com"],
+)
+
 USE_X_FORWARDED_HOST = _env_bool("USE_X_FORWARDED_HOST", True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", not DEBUG)
@@ -89,32 +83,6 @@ CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "Lax")
 SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
 SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://funlearningmath.com").rstrip("/")
 _site_host = (urlsplit(SITE_BASE_URL).hostname or "").strip().lower()
-
-
-def _default_csrf_trusted_origins():
-    defaults = [
-        "https://funlearningmath.com",
-        "https://www.funlearningmath.com",
-        "http://127.0.0.1",
-        "http://localhost",
-        "https://127.0.0.1",
-        "https://localhost",
-    ]
-    if _site_host and _site_host not in {"funlearningmath.com", "www.funlearningmath.com"}:
-        defaults.append(f"https://{_site_host}")
-        defaults.append(f"http://{_site_host}")
-    shared_host = _site_host[4:] if _site_host.startswith("www.") else _site_host
-    if shared_host and shared_host not in {"", "localhost", "127.0.0.1", "funlearningmath.com"}:
-        defaults.append(f"https://{shared_host}")
-        defaults.append(f"https://www.{shared_host}")
-        defaults.append(f"http://{shared_host}")
-        defaults.append(f"http://www.{shared_host}")
-    return _unique_ordered(defaults)
-
-
-CSRF_TRUSTED_ORIGINS = _unique_ordered(
-    _default_csrf_trusted_origins() + _env_list("CSRF_TRUSTED_ORIGINS", [])
-)
 
 
 def _default_cookie_domain():
