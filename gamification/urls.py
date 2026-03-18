@@ -1,12 +1,13 @@
 from django.urls import path
+
 from . import views
 
 app_name = "gamification"
 
 urlpatterns = [
-    # Page view (renders the dashboard.html template)
     path("page/", views.dashboard_page, name="gamification-page"),
-    # Example API endpoints (keep if you implement them)
+    path("tree/<int:grade_level>/", views.tree_detail_page, name="tree-detail"),
+    path("tree/<int:grade_level>/repair/", views.repair_tree_growth_view, name="repair-tree-growth"),
     path("dashboard/", views.DashboardAPIView.as_view(), name="dashboard-data"),
     path("streak/", views.StreakUpdateView.as_view(), name="update-streak"),
     path("progress/", views.ProgressUpdateView.as_view(), name="update-progress"),

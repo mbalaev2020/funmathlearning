@@ -54,3 +54,17 @@ class GardenState(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     health_score = models.PositiveIntegerField(default=0)  # 0–100
     visual_theme = models.CharField(max_length=50, default="spring")
+
+
+class UserGradeTreeAssignment(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="grade_tree_assignments")
+    grade_level = models.PositiveSmallIntegerField()
+    tree_type = models.CharField(max_length=32)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = (("user", "grade_level"), ("user", "tree_type"))
+        ordering = ["user_id", "grade_level"]
+
+    def __str__(self):
+        return f"{self.user.username} - Grade {self.grade_level}: {self.tree_type}"

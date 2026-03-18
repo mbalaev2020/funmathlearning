@@ -1,0 +1,1147 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ tree_payload.headline }}{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'gamification-tree.css' %}">
+<script src="{% static 'gamification-tree.js' %}"></script>
+
+<style>
+  .tree-detail-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 116px 20px 72px;
+    color: #142235;
+  }
+
+  .tree-back-link {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 18px;
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 800;
+  }
+
+  .detail-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    gap: 24px;
+    padding: 28px;
+    border-radius: 32px;
+    background:
+      radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.82), transparent 18%),
+      radial-gradient(circle at 86% 16%, rgba(254, 215, 170, 0.44), transparent 16%),
+      linear-gradient(180deg, #dff4ff 0%, #eef8ff 48%, #f8fbff 100%);
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    box-shadow: 0 24px 56px rgba(14, 116, 144, 0.12);
+  }
+
+  .detail-hero h1,
+  .section-title {
+    margin: 0 0 10px;
+    font-family: "Fredoka", sans-serif;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: #5b7288;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .detail-hero h1 {
+    font-size: clamp(2.1rem, 3.5vw, 3.4rem);
+    line-height: 0.98;
+  }
+
+  .lead-copy,
+  .soft-copy {
+    color: #5b7288;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .tree-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 18px;
+  }
+
+  .admin-preview-card {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 24px;
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    background:
+      radial-gradient(circle at 14% 20%, rgba(255, 255, 255, 0.88), transparent 18%),
+      linear-gradient(180deg, rgba(239, 246, 255, 0.96), rgba(248, 250, 252, 0.98));
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.08);
+  }
+
+  .admin-preview-card h3 {
+    margin: 0 0 8px;
+    font-family: "Fredoka", sans-serif;
+  }
+
+  .admin-preview-grid {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .admin-preview-slider-row,
+  .admin-preview-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    align-items: center;
+  }
+
+  .admin-preview-stepper {
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    border-radius: 999px;
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #1d4ed8;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .admin-preview-slider {
+    flex: 1 1 280px;
+    accent-color: #2563eb;
+  }
+
+  .admin-preview-number-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .admin-preview-number {
+    width: 82px;
+    border: 0;
+    background: transparent;
+    color: #142235;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .admin-preview-number:focus {
+    outline: none;
+  }
+
+  .admin-preview-readout {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .admin-preview-note {
+    margin-top: 8px;
+    color: #5b7288;
+    line-height: 1.6;
+  }
+
+  .repair-tree-form {
+    margin: 0;
+  }
+
+  .repair-tree-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
+  }
+
+  .repair-tree-message {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .grid-panels,
+  .milestone-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .pill.info { background: #eff6ff; color: #1d4ed8; }
+  .pill.good { background: #dcfce7; color: #166534; }
+  .pill.warn { background: #fef3c7; color: #92400e; }
+  .pill.neutral { background: #e2e8f0; color: #475569; }
+
+  .hero-tree-card,
+  .panel,
+  .milestone-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    border-radius: 28px;
+    box-shadow: 0 18px 42px rgba(14, 116, 144, 0.1);
+    padding: 22px;
+  }
+
+  #tree-detail-art {
+    min-height: 500px;
+  }
+
+  #tree-detail-art .living-tree-art {
+    min-height: 500px;
+  }
+
+  .tree-art-launch {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: zoom-in;
+  }
+
+  .tree-art-launch:focus-visible,
+  .tree-art-modal-close:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.72);
+    outline-offset: 4px;
+  }
+
+  .tree-art-expand-hint {
+    display: inline-flex;
+    margin-top: 14px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .grid-panels,
+  .milestone-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-top: 28px;
+  }
+
+  .panel h3,
+  .milestone-card h3 {
+    margin: 0 0 8px;
+  }
+
+  .action-list {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .action-list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: #f8fbff;
+    border: 1px solid #dbeafe;
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .milestone-card p {
+    margin: 0;
+  }
+
+  .empty-state {
+    margin: 16px 0 0;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #f8fbff;
+    border: 1px dashed #bae6fd;
+    color: #5b7288;
+  }
+
+  .tree-art-modal[hidden] {
+    display: none;
+  }
+
+  .tree-art-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(8px);
+  }
+
+  .tree-art-modal-dialog {
+    width: min(1280px, 100%);
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    padding: 24px;
+    border-radius: 30px;
+    background:
+      radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.82), transparent 18%),
+      radial-gradient(circle at 86% 16%, rgba(254, 215, 170, 0.44), transparent 16%),
+      linear-gradient(180deg, #dff4ff 0%, #eef8ff 48%, #f8fbff 100%);
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    box-shadow: 0 28px 64px rgba(15, 23, 42, 0.28);
+  }
+
+  .tree-art-modal-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .tree-art-modal-header h2 {
+    margin: 0;
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+  }
+
+  .tree-art-modal-close {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 14px;
+    background: #e2e8f0;
+    color: #142235;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tree-art-scene-viewport {
+    position: relative;
+    overflow: hidden;
+    height: min(84vh, 960px);
+    border-radius: 30px;
+    background:
+      radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.56), transparent 18%),
+      linear-gradient(180deg, rgba(220, 243, 255, 0.86) 0%, rgba(238, 248, 255, 0.9) 46%, rgba(247, 252, 255, 0.94) 100%);
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .tree-art-scene-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .tree-art-scene-stage {
+    position: relative;
+    width: 1440px;
+    aspect-ratio: 530 / 400;
+    height: auto;
+    min-height: 0;
+    max-width: none;
+    will-change: transform;
+    transform-origin: top left;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .tree-art-modal-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    margin: 14px 0 0;
+    flex-wrap: wrap;
+  }
+
+  .tree-art-zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tree-art-zoom-button,
+  .tree-art-zoom-readout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.86rem;
+  }
+
+  .tree-art-zoom-button {
+    border: 1px solid rgba(186, 230, 253, 0.92);
+    padding: 0 14px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #1d4ed8;
+    cursor: pointer;
+  }
+
+  .tree-art-zoom-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tree-art-zoom-readout {
+    min-width: 72px;
+    padding: 0 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .tree-art-scene-hint {
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  #tree-detail-expanded-art .living-tree-art {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    border-radius: 30px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -34px 72px rgba(110, 156, 88, 0.16);
+  }
+
+  #tree-detail-expanded-art .living-tree-svg {
+    transform: none;
+  }
+
+  body.tree-art-modal-open {
+    overflow: hidden;
+  }
+
+  @media (max-width: 920px) {
+    .detail-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .tree-detail-shell {
+      padding: 102px 16px 56px;
+    }
+
+    .detail-hero,
+    .hero-tree-card,
+    .panel,
+    .milestone-card,
+    .tree-art-modal-dialog {
+      border-radius: 24px;
+    }
+
+    .action-list a {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .tree-art-modal {
+      padding: 16px;
+    }
+
+    .tree-art-modal-header {
+      flex-direction: column;
+    }
+
+    .tree-art-scene-stage {
+      width: 1120px;
+    }
+  }
+</style>
+
+<div class="tree-detail-shell">
+  <a href="{% url 'gamification:gamification-page' %}" class="tree-back-link">&larr; Back to Learning Forest</a>
+
+  <section class="detail-hero">
+    <div>
+      <p class="eyebrow">{{ tree_payload.grade_tree.grade_label }}</p>
+      <h1>{{ tree_payload.headline }}</h1>
+      <p class="lead-copy">{{ tree_payload.progress_summary }}</p>
+
+      <div class="pill-row">
+        <span class="pill info" id="tree-preview-percent-pill">{{ tree_payload.grade_tree.percent_complete }}% complete</span>
+        <span class="pill good">{{ tree_payload.grade_tree.tree_display_name }}</span>
+        <span class="pill {% if tree_payload.grade_tree.status_label == 'completed' %}good{% elif tree_payload.grade_tree.status_label == 'in_progress' %}warn{% else %}neutral{% endif %}" id="tree-preview-stage-pill">{{ tree_payload.grade_tree.stage_label }}</span>
+        <span class="pill neutral" id="tree-preview-bloom-pill">{{ tree_payload.grade_tree.bloom_label }}</span>
+      </div>
+
+      {% if tree_payload.empty_state %}
+        <p class="empty-state">{{ tree_payload.empty_state }}</p>
+      {% endif %}
+      <p class="soft-copy" id="tree-preview-stage-description">{{ tree_payload.grade_tree.stage_description }}</p>
+      <div class="tree-tools">
+        <form method="post" action="{% url 'gamification:repair-tree-growth' tree_payload.grade_tree.grade_level %}" class="repair-tree-form">
+          {% csrf_token %}
+          <button type="submit" class="repair-tree-button">Fix Tree Growth</button>
+        </form>
+        {% if tree_repaired %}
+          <span class="repair-tree-message">Tree growth refreshed from lesson progress.</span>
+        {% endif %}
+      </div>
+      {% if tree_preview_enabled %}
+        <section class="admin-preview-card" aria-labelledby="admin-preview-title">
+          <h3 id="admin-preview-title">Admin Growth Preview</h3>
+          <p class="soft-copy">Preview the tree at any growth percentage without changing saved lesson progress.</p>
+          <div class="admin-preview-grid">
+            <div class="admin-preview-slider-row">
+              <button type="button" class="admin-preview-stepper" id="tree-growth-preview-decrease">-1%</button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="{{ tree_payload.grade_tree.percent_complete|floatformat:0 }}"
+                class="admin-preview-slider"
+                id="tree-growth-preview-slider"
+                aria-label="Tree growth preview percentage"
+              >
+              <button type="button" class="admin-preview-stepper" id="tree-growth-preview-increase">+1%</button>
+            </div>
+            <div class="admin-preview-meta-row">
+              <label class="admin-preview-number-wrap" for="tree-growth-preview-number">
+                Preview %
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="{{ tree_payload.grade_tree.percent_complete|floatformat:0 }}"
+                  class="admin-preview-number"
+                  id="tree-growth-preview-number"
+                >
+              </label>
+              <button type="button" class="admin-preview-stepper" id="tree-growth-preview-actual">Actual</button>
+              <div class="admin-preview-readout">
+                <span class="pill info" id="tree-growth-preview-readout">{{ tree_payload.grade_tree.percent_complete }}%</span>
+                <span class="pill warn" id="tree-growth-preview-stage-readout">{{ tree_payload.grade_tree.stage_label }}</span>
+                <span class="pill neutral" id="tree-growth-preview-bloom-readout">{{ tree_payload.grade_tree.bloom_label }}</span>
+              </div>
+            </div>
+          </div>
+          <p class="admin-preview-note">Use this to scrub from 1% to 100% and check every growth size. Reset returns the page to the account’s real progress.</p>
+        </section>
+      {% endif %}
+    </div>
+
+    <article class="hero-tree-card">
+      <button type="button" class="tree-art-launch" id="tree-detail-art-launch" aria-haspopup="dialog" aria-controls="tree-art-modal">
+        <div id="tree-detail-art"></div>
+        <span class="tree-art-expand-hint">Click tree to expand</span>
+      </button>
+      <p class="soft-copy">{{ tree_payload.grade_tree.completed_lessons }} of {{ tree_payload.grade_tree.total_lessons }} lessons completed in {{ tree_payload.grade_tree.grade_label }}.</p>
+    </article>
+  </section>
+
+  <section class="grid-panels">
+    <article class="panel">
+      <h3>Milestones shaping this tree</h3>
+      <p class="soft-copy">{{ tree_payload.progress_section.summary_line }}</p>
+      {% if tree_payload.milestones %}
+        <div class="milestone-grid">
+          {% for milestone in tree_payload.milestones %}
+            <article class="milestone-card">
+              <h3>{{ milestone.title }}</h3>
+              <div class="pill-row">
+                <span class="pill {% if milestone.status_label == 'completed' %}good{% elif milestone.status_label == 'in_progress' %}warn{% else %}neutral{% endif %}">{{ milestone.status_label|cut:"_"|title }}</span>
+                <span class="pill info">{{ milestone.percent_complete }}% complete</span>
+              </div>
+              <p class="soft-copy">{{ milestone.summary }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No milestone groups are linked to this grade yet.</p>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <h3>Next ways to help this tree grow</h3>
+      <p class="soft-copy">{{ tree_payload.progress_section.priority_hint }}</p>
+      <ul class="action-list">
+        {% for action in tree_payload.next_actions %}
+          <li>
+            <a href="{{ action.url }}">
+              <span>{{ action.title }}</span>
+              <span>{{ action.domain_name }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </article>
+  </section>
+</div>
+
+<div class="tree-art-modal" id="tree-art-modal" hidden>
+  <div class="tree-art-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tree-art-modal-title">
+    <div class="tree-art-modal-header">
+      <div>
+        <p class="eyebrow">{{ tree_payload.grade_tree.grade_label }}</p>
+        <h2 id="tree-art-modal-title">{{ tree_payload.headline }}</h2>
+        <p class="soft-copy">{{ tree_payload.progress_summary }}</p>
+      </div>
+      <button type="button" class="tree-art-modal-close" id="tree-art-modal-close">Close</button>
+    </div>
+    <div class="tree-art-scene-viewport" id="tree-art-scene-viewport">
+      <div id="tree-detail-expanded-art" class="tree-art-scene-stage" tabindex="0" aria-label="Expanded tree scene. Drag to look around."></div>
+    </div>
+    <div class="tree-art-modal-toolbar">
+      <div class="tree-art-zoom-controls" role="group" aria-label="Tree scene zoom controls">
+        <button type="button" class="tree-art-zoom-button" id="tree-art-zoom-out" aria-label="Zoom out">-</button>
+        <button type="button" class="tree-art-zoom-button" id="tree-art-zoom-fit">Fit</button>
+        <button type="button" class="tree-art-zoom-button" id="tree-art-zoom-reset">Reset</button>
+        <button type="button" class="tree-art-zoom-button" id="tree-art-zoom-in" aria-label="Zoom in">+</button>
+        <span class="tree-art-zoom-readout" id="tree-art-zoom-readout">100%</span>
+      </div>
+      <p class="soft-copy tree-art-scene-hint">Drag to move. Use mouse wheel or the buttons to zoom.</p>
+    </div>
+  </div>
+</div>
+
+{{ tree_payload.grade_tree|json_script:"tree-detail-art-data" }}
+{% if tree_preview_enabled %}
+  {{ tree_stage_preview_config|json_script:"tree-stage-preview-config" }}
+  {{ tree_preview_storage_key|json_script:"tree-preview-storage-key" }}
+{% endif %}
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var artHost = document.getElementById("tree-detail-art");
+    var artNode = document.getElementById("tree-detail-art-data");
+    var previewConfigNode = document.getElementById("tree-stage-preview-config");
+    var previewStorageKeyNode = document.getElementById("tree-preview-storage-key");
+    var artData = null;
+    var treeStagePreviewConfig = [];
+    var treePreviewStorageKey = null;
+    if (artNode) {
+      artData = JSON.parse(artNode.textContent);
+    }
+    if (previewConfigNode) {
+      treeStagePreviewConfig = JSON.parse(previewConfigNode.textContent);
+    }
+    if (previewStorageKeyNode) {
+      treePreviewStorageKey = JSON.parse(previewStorageKeyNode.textContent);
+    }
+    var originalArtData = artData ? JSON.parse(JSON.stringify(artData)) : null;
+    var currentArtData = artData ? JSON.parse(JSON.stringify(artData)) : null;
+
+    function setPillVariant(element, variant) {
+      if (!element) {
+        return;
+      }
+      element.classList.remove("info", "good", "warn", "neutral");
+      element.classList.add(variant);
+    }
+
+    function previewStageVariant(stageKey) {
+      if (stageKey === "full_tree") {
+        return "good";
+      }
+      if (stageKey === "young_tree" || stageKey === "sapling") {
+        return "warn";
+      }
+      return "neutral";
+    }
+
+    function previewBloomVariant(bloomState) {
+      if (bloomState === "full_bloom") {
+        return "good";
+      }
+      if (bloomState === "budding") {
+        return "warn";
+      }
+      return "neutral";
+    }
+
+    function renderTreeInto(host, payload, mode) {
+      if (!host || !payload || !window.renderGamificationTreeArtwork) {
+        return;
+      }
+      host.innerHTML = window.renderGamificationTreeArtwork(payload, mode);
+    }
+
+    if (artHost && currentArtData && window.renderGamificationTreeArtwork) {
+      renderTreeInto(artHost, currentArtData, "detail");
+    }
+
+    var artLaunch = document.getElementById("tree-detail-art-launch");
+    var modal = document.getElementById("tree-art-modal");
+    var modalClose = document.getElementById("tree-art-modal-close");
+    var expandedHost = document.getElementById("tree-detail-expanded-art");
+    var sceneViewport = document.getElementById("tree-art-scene-viewport");
+    var zoomOutButton = document.getElementById("tree-art-zoom-out");
+    var zoomFitButton = document.getElementById("tree-art-zoom-fit");
+    var zoomResetButton = document.getElementById("tree-art-zoom-reset");
+    var zoomInButton = document.getElementById("tree-art-zoom-in");
+    var zoomReadout = document.getElementById("tree-art-zoom-readout");
+    var previewSlider = document.getElementById("tree-growth-preview-slider");
+    var previewNumber = document.getElementById("tree-growth-preview-number");
+    var previewDecrease = document.getElementById("tree-growth-preview-decrease");
+    var previewIncrease = document.getElementById("tree-growth-preview-increase");
+    var previewActual = document.getElementById("tree-growth-preview-actual");
+    var previewReadout = document.getElementById("tree-growth-preview-readout");
+    var previewStageReadout = document.getElementById("tree-growth-preview-stage-readout");
+    var previewBloomReadout = document.getElementById("tree-growth-preview-bloom-readout");
+    var previewPercentPill = document.getElementById("tree-preview-percent-pill");
+    var previewStagePill = document.getElementById("tree-preview-stage-pill");
+    var previewBloomPill = document.getElementById("tree-preview-bloom-pill");
+    var previewStageDescription = document.getElementById("tree-preview-stage-description");
+    var sceneState = {
+      x: 0,
+      y: 0,
+      scale: 1,
+      fitScale: 1,
+      defaultScale: 1,
+      minScale: 0.5,
+      maxScale: 2.4,
+      dragging: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      originX: 0,
+      originY: 0
+    };
+
+    function resolvePreviewStage(progressRatio) {
+      if (!treeStagePreviewConfig.length || progressRatio <= 0) {
+        return treeStagePreviewConfig[0] || null;
+      }
+      var resolvedStage = treeStagePreviewConfig[0];
+      treeStagePreviewConfig.forEach(function (stage) {
+        if (progressRatio >= stage.min_progress) {
+          resolvedStage = stage;
+        }
+      });
+      return resolvedStage;
+    }
+
+    function resolvePreviewStageProgress(progressRatio, stage) {
+      if (!stage) {
+        return 0;
+      }
+      if (stage.key === "seed") {
+        return 0;
+      }
+      if (stage.key === "full_tree") {
+        return 1;
+      }
+      var nextStage = treeStagePreviewConfig[Math.min(stage.index + 1, treeStagePreviewConfig.length - 1)];
+      var stageStart = stage.min_progress;
+      var stageEnd = nextStage && nextStage.index !== stage.index ? nextStage.min_progress : 1;
+      var span = Math.max(stageEnd - stageStart, 0.001);
+      return Math.min(Math.max((progressRatio - stageStart) / span, 0), 1);
+    }
+
+    function clampPreviewPercent(value) {
+      var numeric = Number(value);
+      if (Number.isNaN(numeric)) {
+        return 0;
+      }
+      return Math.min(100, Math.max(0, Math.round(numeric)));
+    }
+
+    function syncPreviewControls(percentValue) {
+      if (previewSlider) {
+        previewSlider.value = percentValue;
+      }
+      if (previewNumber) {
+        previewNumber.value = percentValue;
+      }
+    }
+
+    function updatePreviewLabels(payload, percentValue) {
+      if (previewReadout) {
+        previewReadout.textContent = percentValue + "%";
+      }
+      if (previewStageReadout) {
+        previewStageReadout.textContent = payload.stage_label;
+        setPillVariant(previewStageReadout, previewStageVariant(payload.tree_stage));
+      }
+      if (previewBloomReadout) {
+        previewBloomReadout.textContent = payload.bloom_label;
+        setPillVariant(previewBloomReadout, previewBloomVariant(payload.bloom_state));
+      }
+      if (previewPercentPill) {
+        previewPercentPill.textContent = payload.percent_complete + "% complete";
+      }
+      if (previewStagePill) {
+        previewStagePill.textContent = payload.stage_label;
+        setPillVariant(previewStagePill, previewStageVariant(payload.tree_stage));
+      }
+      if (previewBloomPill) {
+        previewBloomPill.textContent = payload.bloom_label;
+        setPillVariant(previewBloomPill, previewBloomVariant(payload.bloom_state));
+      }
+      if (previewStageDescription) {
+        previewStageDescription.textContent = payload.stage_description;
+      }
+    }
+
+    function buildPreviewPayload(percentValue) {
+      if (!originalArtData) {
+        return null;
+      }
+      var previewPayload = JSON.parse(JSON.stringify(originalArtData));
+      var progressRatio = percentValue / 100;
+      var resolvedStage = resolvePreviewStage(progressRatio);
+      previewPayload.percent_complete = percentValue;
+      previewPayload.progress_ratio = Number(progressRatio.toFixed(3));
+      if (resolvedStage) {
+        previewPayload.tree_stage = resolvedStage.key;
+        previewPayload.stage_index = resolvedStage.index;
+        previewPayload.stage_label = resolvedStage.label;
+        previewPayload.stage_description = resolvedStage.description;
+        previewPayload.bloom_state = resolvedStage.bloom_state;
+        previewPayload.bloom_label = resolvedStage.bloom_label;
+        previewPayload.stage_progress = Number(resolvePreviewStageProgress(progressRatio, resolvedStage).toFixed(3));
+      }
+      return previewPayload;
+    }
+
+    function applyPreviewPercent(percentValue) {
+      var clampedPercent = clampPreviewPercent(percentValue);
+      syncPreviewControls(clampedPercent);
+      currentArtData = buildPreviewPayload(clampedPercent);
+      if (!currentArtData) {
+        return;
+      }
+      if (treePreviewStorageKey && window.localStorage) {
+        window.localStorage.setItem(treePreviewStorageKey, String(clampedPercent));
+      }
+      updatePreviewLabels(currentArtData, clampedPercent);
+      renderTreeInto(artHost, currentArtData, "detail");
+      if (expandedHost && expandedHost.childElementCount) {
+        renderTreeInto(expandedHost, currentArtData, "detail");
+        requestAnimationFrame(function () {
+      fitSceneView();
+        });
+      }
+    }
+
+    function renderExpandedArtwork() {
+      if (!expandedHost || !currentArtData || !window.renderGamificationTreeArtwork || expandedHost.childElementCount) {
+        return;
+      }
+      renderTreeInto(expandedHost, currentArtData, "detail");
+    }
+
+    function sceneBounds() {
+      if (!sceneViewport || !expandedHost) {
+        return { minX: 0, maxX: 0, minY: 0, maxY: 0, scaledWidth: 0, scaledHeight: 0 };
+      }
+      var scaledWidth = expandedHost.offsetWidth * sceneState.scale;
+      var scaledHeight = expandedHost.offsetHeight * sceneState.scale;
+      var viewportWidth = sceneViewport.clientWidth;
+      var viewportHeight = sceneViewport.clientHeight;
+      var centeredX = (viewportWidth - scaledWidth) / 2;
+      var centeredY = (viewportHeight - scaledHeight) / 2;
+      return {
+        minX: scaledWidth > viewportWidth ? viewportWidth - scaledWidth : centeredX,
+        maxX: scaledWidth > viewportWidth ? 0 : centeredX,
+        minY: scaledHeight > viewportHeight ? viewportHeight - scaledHeight : centeredY,
+        maxY: scaledHeight > viewportHeight ? 0 : centeredY,
+        scaledWidth: scaledWidth,
+        scaledHeight: scaledHeight
+      };
+    }
+
+    function refreshSceneMetrics() {
+      if (!sceneViewport || !expandedHost) {
+        return;
+      }
+      if (!expandedHost.offsetWidth || !expandedHost.offsetHeight) {
+        return;
+      }
+      sceneState.fitScale = Math.min(
+        sceneViewport.clientWidth / expandedHost.offsetWidth,
+        sceneViewport.clientHeight / expandedHost.offsetHeight
+      ) * 0.995;
+      sceneState.minScale = sceneState.fitScale;
+      sceneState.defaultScale = sceneState.fitScale;
+      sceneState.maxScale = Math.max(3.6, sceneState.fitScale * 5.2);
+    }
+
+    function clampSceneScale(nextScale) {
+      return Math.min(sceneState.maxScale, Math.max(sceneState.minScale, nextScale));
+    }
+
+    function clampScenePosition() {
+      var bounds = sceneBounds();
+      sceneState.x = Math.min(bounds.maxX, Math.max(bounds.minX, sceneState.x));
+      sceneState.y = Math.min(bounds.maxY, Math.max(bounds.minY, sceneState.y));
+    }
+
+    function applySceneTransform() {
+      if (!expandedHost) {
+        return;
+      }
+      clampScenePosition();
+      expandedHost.style.transform = "translate3d(" + sceneState.x + "px, " + sceneState.y + "px, 0) scale(" + sceneState.scale + ")";
+      if (zoomReadout) {
+        zoomReadout.textContent = Math.round(sceneState.scale * 100) + "%";
+      }
+      if (zoomOutButton) {
+        zoomOutButton.disabled = sceneState.scale <= (sceneState.minScale + 0.0001);
+      }
+      if (zoomInButton) {
+        zoomInButton.disabled = sceneState.scale >= (sceneState.maxScale - 0.0001);
+      }
+    }
+
+    function centerSceneView(targetScale) {
+      if (!expandedHost || !sceneViewport) {
+        return;
+      }
+      refreshSceneMetrics();
+      if (typeof targetScale === "number") {
+        sceneState.scale = clampSceneScale(targetScale);
+      }
+      var bounds = sceneBounds();
+      sceneState.x = (bounds.minX + bounds.maxX) / 2;
+      sceneState.y = (bounds.minY + bounds.maxY) / 2;
+      applySceneTransform();
+    }
+
+    function zoomScene(nextScale, anchorX, anchorY) {
+      if (!expandedHost || !sceneViewport) {
+        return;
+      }
+      refreshSceneMetrics();
+      var clampedScale = clampSceneScale(nextScale);
+      var viewportAnchorX = typeof anchorX === "number" ? anchorX : sceneViewport.clientWidth / 2;
+      var viewportAnchorY = typeof anchorY === "number" ? anchorY : sceneViewport.clientHeight / 2;
+      var localX = (viewportAnchorX - sceneState.x) / sceneState.scale;
+      var localY = (viewportAnchorY - sceneState.y) / sceneState.scale;
+      sceneState.scale = clampedScale;
+      sceneState.x = viewportAnchorX - (localX * sceneState.scale);
+      sceneState.y = viewportAnchorY - (localY * sceneState.scale);
+      applySceneTransform();
+    }
+
+    function fitSceneView() {
+      centerSceneView(sceneState.fitScale);
+    }
+
+    function resetSceneView() {
+      centerSceneView(sceneState.defaultScale);
+    }
+
+    function stopDraggingScene() {
+      sceneState.dragging = false;
+      sceneState.pointerId = null;
+      if (sceneViewport) {
+        sceneViewport.classList.remove("is-dragging");
+      }
+    }
+
+    function handleScenePointerDown(event) {
+      if (!sceneViewport || !expandedHost) {
+        return;
+      }
+      sceneState.dragging = true;
+      sceneState.pointerId = event.pointerId;
+      sceneState.startX = event.clientX;
+      sceneState.startY = event.clientY;
+      sceneState.originX = sceneState.x;
+      sceneState.originY = sceneState.y;
+      sceneViewport.classList.add("is-dragging");
+      sceneViewport.setPointerCapture(event.pointerId);
+    }
+
+    function handleScenePointerMove(event) {
+      if (!sceneState.dragging || event.pointerId !== sceneState.pointerId) {
+        return;
+      }
+      sceneState.x = sceneState.originX + (event.clientX - sceneState.startX);
+      sceneState.y = sceneState.originY + (event.clientY - sceneState.startY);
+      applySceneTransform();
+    }
+
+    function handleScenePointerUp(event) {
+      if (!sceneViewport || event.pointerId !== sceneState.pointerId) {
+        return;
+      }
+      if (sceneViewport.hasPointerCapture(event.pointerId)) {
+        sceneViewport.releasePointerCapture(event.pointerId);
+      }
+      stopDraggingScene();
+    }
+
+    function openTreeModal() {
+      if (!modal) {
+        return;
+      }
+      renderExpandedArtwork();
+      modal.hidden = false;
+      document.body.classList.add("tree-art-modal-open");
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          fitSceneView();
+        });
+      });
+      if (modalClose) {
+        modalClose.focus();
+      }
+    }
+
+    function closeTreeModal() {
+      if (!modal) {
+        return;
+      }
+      modal.hidden = true;
+      document.body.classList.remove("tree-art-modal-open");
+      if (artLaunch) {
+        artLaunch.focus();
+      }
+    }
+
+    if (artLaunch) {
+      artLaunch.addEventListener("click", openTreeModal);
+    }
+
+    if (modalClose) {
+      modalClose.addEventListener("click", closeTreeModal);
+    }
+
+    if (modal) {
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeTreeModal();
+        }
+      });
+    }
+
+    if (sceneViewport) {
+      sceneViewport.addEventListener("pointerdown", handleScenePointerDown);
+      sceneViewport.addEventListener("pointermove", handleScenePointerMove);
+      sceneViewport.addEventListener("pointerup", handleScenePointerUp);
+      sceneViewport.addEventListener("pointercancel", handleScenePointerUp);
+      sceneViewport.addEventListener("wheel", function (event) {
+        if (modal && !modal.hidden) {
+          event.preventDefault();
+          var rect = sceneViewport.getBoundingClientRect();
+          var zoomFactor = event.deltaY < 0 ? 1.12 : 0.9;
+          zoomScene(
+            sceneState.scale * zoomFactor,
+            event.clientX - rect.left,
+            event.clientY - rect.top
+          );
+        }
+      }, { passive: false });
+    }
+
+    if (zoomInButton) {
+      zoomInButton.addEventListener("click", function () {
+        zoomScene(sceneState.scale * 1.18);
+      });
+    }
+
+    if (zoomOutButton) {
+      zoomOutButton.addEventListener("click", function () {
+        zoomScene(sceneState.scale * 0.85);
+      });
+    }
+
+    if (zoomFitButton) {
+      zoomFitButton.addEventListener("click", fitSceneView);
+    }
+
+    if (zoomResetButton) {
+      zoomResetButton.addEventListener("click", resetSceneView);
+    }
+
+    if (previewSlider) {
+      previewSlider.addEventListener("input", function (event) {
+        applyPreviewPercent(event.target.value);
+      });
+    }
+
+    if (previewNumber) {
+      previewNumber.addEventListener("input", function (event) {
+        applyPreviewPercent(event.target.value);
+      });
+    }
+
+    if (previewDecrease) {
+      previewDecrease.addEventListener("click", function () {
+        applyPreviewPercent((currentArtData && currentArtData.percent_complete) ? currentArtData.percent_complete - 1 : 0);
+      });
+    }
+
+    if (previewIncrease) {
+      previewIncrease.addEventListener("click", function () {
+        applyPreviewPercent((currentArtData && currentArtData.percent_complete) ? currentArtData.percent_complete + 1 : 1);
+      });
+    }
+
+    if (previewActual && originalArtData) {
+      previewActual.addEventListener("click", function () {
+        applyPreviewPercent(originalArtData.percent_complete || 0);
+      });
+    }
+
+    if (previewSlider && originalArtData) {
+      var savedPreviewPercent = null;
+      if (treePreviewStorageKey && window.localStorage) {
+        savedPreviewPercent = window.localStorage.getItem(treePreviewStorageKey);
+      }
+      applyPreviewPercent(
+        savedPreviewPercent !== null
+          ? savedPreviewPercent
+          : (originalArtData.percent_complete || 0)
+      );
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal && !modal.hidden) {
+        closeTreeModal();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (modal && !modal.hidden) {
+        fitSceneView();
+      }
+    });
+  });
+</script>
+
+{% endblock %}

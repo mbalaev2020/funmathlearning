@@ -1,102 +1,193 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}My Progress{% endblock %}
 {% block content %}
 
+<link rel="stylesheet" href="{% static 'gamification-tree.css' %}">
+<script src="{% static 'gamification-tree.js' %}"></script>
+
 <style>
-  .progress-shell {
-    max-width: 1240px;
+  :root {
+    --sky-top: #dff5ff;
+    --sky-bottom: #eef8ff;
+    --ink-strong: #132238;
+    --ink-soft: #5d7189;
+    --panel: rgba(255, 255, 255, 0.9);
+    --border-soft: rgba(186, 230, 253, 0.92);
+  }
+
+  .forest-shell {
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 120px 20px 72px;
-    color: #0f172a;
+    padding: 116px 20px 72px;
+    color: var(--ink-strong);
   }
 
-  .progress-hero {
+  .forest-hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    border-radius: 32px;
-    padding: 34px 32px;
+    padding: 34px 34px 30px;
+    border-radius: 34px;
     background:
-      radial-gradient(circle at top right, rgba(253, 224, 71, 0.36), transparent 28%),
-      radial-gradient(circle at left center, rgba(56, 189, 248, 0.28), transparent 34%),
-      linear-gradient(135deg, #e0f2fe 0%, #c7e7ff 42%, #eaf6ff 100%);
-    box-shadow: 0 20px 46px rgba(14, 116, 144, 0.16);
-    border: 1px solid rgba(125, 211, 252, 0.45);
+      radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.9), transparent 20%),
+      radial-gradient(circle at 82% 18%, rgba(253, 230, 138, 0.54), transparent 18%),
+      linear-gradient(180deg, #d8f2ff 0%, #dff7ff 40%, #f4fbff 100%);
+    border: 1px solid rgba(191, 219, 254, 0.85);
+    box-shadow: 0 28px 70px rgba(14, 116, 144, 0.12);
   }
 
-  .progress-hero h1 {
+  .forest-hero::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: auto -8% -18% -8%;
+    height: 180px;
+    background:
+      radial-gradient(circle at 10% 40%, rgba(34, 197, 94, 0.22), transparent 18%),
+      radial-gradient(circle at 40% 18%, rgba(16, 185, 129, 0.24), transparent 20%),
+      radial-gradient(circle at 78% 28%, rgba(34, 197, 94, 0.2), transparent 18%),
+      linear-gradient(180deg, rgba(163, 230, 53, 0) 0%, rgba(132, 204, 22, 0.26) 100%);
+    pointer-events: none;
+  }
+
+  .forest-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .forest-hero h1 {
     margin: 0 0 10px;
-    font-size: clamp(2rem, 3.6vw, 3.3rem);
-    line-height: 1;
+    font-size: clamp(2.3rem, 4vw, 4rem);
+    line-height: 0.95;
     font-family: "Fredoka", sans-serif;
-    color: #0f172a;
   }
 
-  .progress-hero p {
+  .forest-hero p {
+    max-width: 760px;
     margin: 0;
-    max-width: 720px;
     font-size: 1.02rem;
-    line-height: 1.7;
-    color: #33506b;
+    line-height: 1.72;
+    color: #35526f;
   }
 
-  .metrics-grid,
-  .panel-grid,
-  .test-grid,
-  .skill-grid {
+  .hero-metrics,
+  .hero-panels,
+  .tree-grid {
     display: grid;
     gap: 22px;
   }
 
-  .metrics-grid {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  .hero-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-top: 24px;
+  }
+
+  .hero-panels {
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
     margin-top: 26px;
   }
 
-  .panel-grid {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    margin-top: 28px;
-  }
-
-  .test-grid,
-  .skill-grid {
+  .tree-grid {
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    margin-top: 18px;
   }
 
   .metric-card,
-  .panel-card,
-  .test-card,
-  .skill-card {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(186, 230, 253, 0.95);
-    border-radius: 24px;
-    box-shadow: 0 18px 40px rgba(14, 116, 144, 0.1);
+  .info-panel,
+  .tree-card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 28px;
+    box-shadow: 0 18px 42px rgba(14, 116, 144, 0.1);
   }
 
-  .metric-card {
-    padding: 22px 24px;
+  .metric-card,
+  .info-panel {
+    padding: 22px;
   }
 
-  .metric-label {
+  .metric-label,
+  .eyebrow {
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #64748b;
-    margin-bottom: 10px;
     font-weight: 700;
   }
 
   .metric-value {
+    margin-top: 10px;
     font-size: 2rem;
-    font-weight: 800;
-    color: #0f172a;
     line-height: 1;
+    font-weight: 800;
   }
 
-  .metric-note {
+  .metric-note,
+  .body-copy,
+  .meta-copy {
     margin-top: 8px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  .info-panel h3,
+  .tree-card h3 {
+    margin: 0 0 8px;
+    color: var(--ink-strong);
+  }
+
+  .hero-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    box-shadow: 0 16px 30px rgba(37, 99, 235, 0.22);
+  }
+
+  .chip-row,
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip,
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .chip.good,
+  .status-pill.good {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .chip.warn,
+  .status-pill.warn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .chip.info,
+  .status-pill.info {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .chip.neutral,
+  .status-pill.neutral {
+    background: #e2e8f0;
     color: #475569;
-    font-size: 0.95rem;
   }
 
   .section-block {
@@ -105,319 +196,295 @@
 
   .section-heading {
     margin: 0 0 14px;
-    font-size: 1.55rem;
+    font-size: 1.62rem;
     font-family: "Fredoka", sans-serif;
-    color: #0f172a;
   }
 
-  .panel-card {
+  .tree-card {
+    position: relative;
+    overflow: hidden;
     padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .panel-card h3,
-  .test-card h3,
-  .skill-card h3 {
-    margin: 0 0 8px;
-    font-size: 1.1rem;
-    color: #0f172a;
+  .tree-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 48px rgba(14, 116, 144, 0.14);
   }
 
-  .muted-copy {
-    color: #64748b;
-    margin: 0 0 16px;
-    line-height: 1.55;
-  }
-
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    background: #eff6ff;
-    color: #1d4ed8;
-  }
-
-  .chip.good {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .chip.warn {
-    background: #fef3c7;
-    color: #92400e;
-  }
-
-  .chip.locked {
-    background: #e2e8f0;
-    color: #475569;
-  }
-
-  .simple-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 12px;
-  }
-
-  .simple-list li {
+  .tree-card-header {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    align-items: center;
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: #f8fbff;
-    border: 1px solid #e0f2fe;
+    align-items: flex-start;
   }
 
-  .test-card,
-  .skill-card {
-    padding: 22px;
+  .tree-subtitle {
+    color: var(--ink-soft);
+    font-weight: 600;
   }
 
-  .status-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 14px 0 16px;
+  .tree-link-copy {
+    color: #2563eb;
+    font-weight: 800;
+    white-space: nowrap;
   }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 700;
+  .tree-stage-copy {
+    margin-top: 8px;
+    color: var(--ink-soft);
   }
 
-  .status-pill.ready {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .status-pill.review {
-    background: #fef3c7;
-    color: #92400e;
-  }
-
-  .status-pill.locked {
-    background: #e2e8f0;
-    color: #475569;
-  }
-
-  .subskill-list {
+  .progress-list {
     list-style: none;
+    margin: 16px 0 0;
     padding: 0;
-    margin: 0;
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .subskill-list li {
+  .progress-item {
     display: flex;
     justify-content: space-between;
     gap: 12px;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: 14px;
+    padding: 12px 14px;
+    border-radius: 18px;
     background: #f8fbff;
     border: 1px solid #e0f2fe;
-    font-size: 0.95rem;
   }
 
-  .subskill-status {
-    font-weight: 700;
-    white-space: nowrap;
+  .progress-copy strong {
+    display: block;
+    margin-bottom: 4px;
   }
 
-  .subskill-status.done {
-    color: #166534;
-  }
-
-  .subskill-status.pending {
-    color: #b45309;
+  .progress-copy span {
+    color: var(--ink-soft);
+    font-size: 0.94rem;
   }
 
   .empty-state {
     margin: 0;
     padding: 16px 18px;
-    border-radius: 16px;
+    border-radius: 18px;
     background: #f8fbff;
-    color: #64748b;
     border: 1px dashed #bae6fd;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 920px) {
+    .hero-panels {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 700px) {
-    .progress-shell {
-      padding: 104px 16px 56px;
+    .forest-shell {
+      padding: 102px 16px 56px;
     }
 
-    .progress-hero,
-    .panel-card,
-    .test-card,
-    .skill-card,
-    .metric-card {
-      border-radius: 22px;
+    .forest-hero,
+    .tree-card,
+    .metric-card,
+    .info-panel {
+      border-radius: 24px;
     }
 
-    .simple-list li,
-    .subskill-list li {
-      align-items: flex-start;
+    .progress-item,
+    .tree-card-header {
       flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .tree-visual {
+      height: 236px;
     }
   }
 </style>
 
-<div class="progress-shell">
-  <section class="progress-hero">
-    <h1>My Progress</h1>
-    <p>See your garden stats, track your test readiness, and spot which skill sets still need review without digging through messy lists.</p>
+<div class="forest-shell">
+  <section class="forest-hero">
+    <h1>Your Learning Forest</h1>
+    <p>Each grade grows its own living tree. As you finish lessons, the branches stretch, the canopy fills in, and the tree opens into its own focused world when you step inside.</p>
 
-    <div class="metrics-grid">
+    <div class="hero-metrics">
       <article class="metric-card">
-        <div class="metric-label">Tests</div>
-        <div class="metric-value">{{ test_progress|length }}</div>
-        <div class="metric-note">Available progress cards below</div>
-      </article>
-      <article class="metric-card">
-        <div class="metric-label">Skill Sets</div>
-        <div class="metric-value">{{ skillset_status|length }}</div>
-        <div class="metric-note">Tracked for readiness</div>
-      </article>
-      <article class="metric-card">
-        <div class="metric-label">Garden Health</div>
+        <div class="metric-label">Canopy Health</div>
         <div class="metric-value" id="garden-health-value">--</div>
-        <div class="metric-note" id="garden-theme-value">Loading theme</div>
+        <div class="metric-note" id="garden-theme-value">Loading forest mood</div>
       </article>
       <article class="metric-card">
-        <div class="metric-label">Login Streak</div>
+        <div class="metric-label">Current Streak</div>
         <div class="metric-value" id="streak-current-value">--</div>
         <div class="metric-note" id="streak-longest-value">Loading streak</div>
       </article>
-    </div>
-  </section>
-
-  <section class="section-block">
-    <h2 class="section-heading">Garden Snapshot</h2>
-    <div class="panel-grid">
-      <article class="panel-card">
-        <h3>Your Plants</h3>
-        <p class="muted-copy">Each domain grows as you keep working through practice and tests.</p>
-        <ul class="simple-list" id="plant-list">
-          <li class="empty-state">Loading plants...</li>
-        </ul>
+      <article class="metric-card">
+        <div class="metric-label">Grade Trees</div>
+        <div class="metric-value" id="grade-tree-count">--</div>
+        <div class="metric-note">Distinct trees tracking your grade paths</div>
       </article>
+    </div>
 
-      <article class="panel-card">
-        <h3>Badges</h3>
-        <p class="muted-copy">Milestones you have unlocked so far.</p>
+    <div class="hero-panels">
+      <article class="info-panel">
+        <div class="eyebrow">How to use this page</div>
+        <h3>Choose a tree and go inside it</h3>
+        <p class="body-copy">Open any grade tree to see its growth story, the lesson groups driving it, and the next steps that will make it bloom.</p>
+        <a href="{% url 'practice:skillset_list' %}" class="hero-link">Open Practice</a>
+      </article>
+      <article class="info-panel">
+        <div class="eyebrow">Badges</div>
+        <h3>Momentum you have unlocked</h3>
         <div class="chip-row" id="badge-list">
-          <span class="chip">Loading badges...</span>
+          <span class="chip neutral">Loading badges...</span>
         </div>
       </article>
     </div>
   </section>
 
   <section class="section-block">
-    <h2 class="section-heading">Test Readiness</h2>
-    <div class="test-grid">
-      {% for progress in test_progress %}
-        <article class="test-card">
-          <h3>{{ progress.title }}</h3>
-          <div class="status-line">
-            {% if progress.unlocked %}
-              <span class="status-pill ready">Unlocked</span>
-            {% else %}
-              <span class="status-pill locked">Locked</span>
-            {% endif %}
-
-            {% if progress.readiness == "ready" %}
-              <span class="status-pill ready">Ready</span>
-            {% elif progress.readiness == "needs_review" %}
-              <span class="status-pill review">Needs Review</span>
-            {% else %}
-              <span class="status-pill locked">Locked</span>
-            {% endif %}
-          </div>
-
-          {% if progress.skillsets %}
-            <ul class="subskill-list">
-              {% for s in progress.skillsets %}
-                <li>
-                  <span>{{ s.title }}</span>
-                  {% if s.completed %}
-                    <span class="subskill-status done">Completed</span>
-                  {% else %}
-                    <span class="subskill-status pending">In Progress</span>
-                  {% endif %}
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <p class="empty-state">No sections assigned to this test yet.</p>
-          {% endif %}
-        </article>
-      {% empty %}
-        <p class="empty-state">No test progress is available yet.</p>
-      {% endfor %}
+    <h2 class="section-heading">Grade Trees</h2>
+    <div class="tree-grid" id="grade-tree-grid">
+      <p class="empty-state">Loading your grade trees...</p>
     </div>
   </section>
 
-  <section class="section-block">
-    <h2 class="section-heading">Skill Set Readiness</h2>
-    <div class="skill-grid">
-      {% for s in skillset_status %}
-        <article class="skill-card">
-          <h3>{{ s.title }}</h3>
-          {% if s.readiness == "ready" %}
-            <span class="status-pill ready">Ready</span>
-          {% else %}
-            <span class="status-pill review">Needs Review</span>
-          {% endif %}
-        </article>
-      {% empty %}
-        <p class="empty-state">No skill set readiness data is available yet.</p>
-      {% endfor %}
-    </div>
-  </section>
 </div>
+
+{% if tree_preview_enabled %}
+  {{ tree_stage_preview_config|json_script:"dashboard-tree-stage-preview-config" }}
+  {{ tree_preview_storage_prefix|json_script:"dashboard-tree-preview-storage-prefix" }}
+{% endif %}
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    fetch("/api/gamification/dashboard/")
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function statusClass(statusLabel) {
+      if (statusLabel === "completed") {
+        return "good";
+      }
+      if (statusLabel === "in_progress") {
+        return "warn";
+      }
+      return "neutral";
+    }
+
+    function prettyLabel(value) {
+      return String(value || "").replaceAll("_", " ");
+    }
+
+    var previewConfigNode = document.getElementById("dashboard-tree-stage-preview-config");
+    var previewStoragePrefixNode = document.getElementById("dashboard-tree-preview-storage-prefix");
+    var treeStagePreviewConfig = previewConfigNode ? JSON.parse(previewConfigNode.textContent) : [];
+    var treePreviewStoragePrefix = previewStoragePrefixNode ? JSON.parse(previewStoragePrefixNode.textContent) : null;
+
+    function resolvePreviewStage(progressRatio) {
+      if (!treeStagePreviewConfig.length || progressRatio <= 0) {
+        return treeStagePreviewConfig[0] || null;
+      }
+      var resolvedStage = treeStagePreviewConfig[0];
+      treeStagePreviewConfig.forEach(function (stage) {
+        if (progressRatio >= stage.min_progress) {
+          resolvedStage = stage;
+        }
+      });
+      return resolvedStage;
+    }
+
+    function resolvePreviewStageProgress(progressRatio, stage) {
+      if (!stage) {
+        return 0;
+      }
+      if (stage.key === "seed") {
+        return 0;
+      }
+      if (stage.key === "full_tree") {
+        return 1;
+      }
+      var nextStage = treeStagePreviewConfig[Math.min(stage.index + 1, treeStagePreviewConfig.length - 1)];
+      var stageStart = stage.min_progress;
+      var stageEnd = nextStage && nextStage.index !== stage.index ? nextStage.min_progress : 1;
+      var span = Math.max(stageEnd - stageStart, 0.001);
+      return Math.min(Math.max((progressRatio - stageStart) / span, 0), 1);
+    }
+
+    function previewTreeOverride(tree) {
+      if (!treePreviewStoragePrefix || !window.localStorage || !tree || tree.grade_level == null) {
+        return tree;
+      }
+      var rawValue = window.localStorage.getItem(treePreviewStoragePrefix + tree.grade_level);
+      if (rawValue == null || rawValue === "") {
+        return tree;
+      }
+      var previewPercent = Math.min(100, Math.max(0, Math.round(Number(rawValue))));
+      if (Number.isNaN(previewPercent)) {
+        return tree;
+      }
+      var progressRatio = previewPercent / 100;
+      var resolvedStage = resolvePreviewStage(progressRatio);
+      if (!resolvedStage) {
+        return tree;
+      }
+      return Object.assign({}, tree, {
+        percent_complete: previewPercent,
+        progress_ratio: Number(progressRatio.toFixed(3)),
+        tree_stage: resolvedStage.key,
+        stage_index: resolvedStage.index,
+        stage_label: resolvedStage.label,
+        stage_description: resolvedStage.description,
+        bloom_state: resolvedStage.bloom_state,
+        bloom_label: resolvedStage.bloom_label,
+        stage_progress: Number(resolvePreviewStageProgress(progressRatio, resolvedStage).toFixed(3)),
+        status_label: previewPercent >= 100 ? "completed" : (previewPercent > 0 ? "in_progress" : "not_started")
+      });
+    }
+
+    function renderTreeCard(tree) {
+      return (
+        "<a class='tree-card' href='" + escapeHtml(tree.interactive_target) + "' data-stage='" + escapeHtml(tree.tree_stage) + "' data-tree-type='" + escapeHtml(tree.tree_type) + "'>" +
+          "<div class='tree-card-header'>" +
+            "<div>" +
+              "<h3>" + escapeHtml(tree.grade_label) + "</h3>" +
+              "<div class='tree-subtitle'>" + escapeHtml(tree.tree_display_name) + "</div>" +
+            "</div>" +
+            "<div class='tree-link-copy'>Enter Tree</div>" +
+          "</div>" +
+          (window.renderGamificationTreeArtwork ? window.renderGamificationTreeArtwork(tree, "card") : "") +
+          "<div class='status-row'>" +
+            "<span class='status-pill info'>" + escapeHtml(tree.percent_complete) + "% complete</span>" +
+            "<span class='status-pill " + statusClass(tree.status_label) + "'>" + escapeHtml(tree.stage_label || prettyLabel(tree.tree_stage)) + "</span>" +
+            "<span class='status-pill neutral'>" + escapeHtml(tree.bloom_label || prettyLabel(tree.bloom_state)) + "</span>" +
+          "</div>" +
+          "<p class='tree-stage-copy'>" + escapeHtml(tree.completed_lessons) + " of " + escapeHtml(tree.total_lessons) + " lessons completed in this grade path. " + escapeHtml(tree.stage_description || "") + "</p>" +
+        "</a>"
+      );
+    }
+
+    fetch("/gamification/dashboard/")
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        var garden = data.garden || {};
-        var streak = data.streak || data.streaks || { current_streak: 0, longest_streak: 0 };
-        var plants = data.plants || [];
-        var badges = data.badges || [];
+        var payload = data.data || data;
+        var garden = payload.garden || {};
+        var streak = payload.streak || payload.streaks || { current_streak: 0, longest_streak: 0 };
+        var badges = payload.badges || [];
+        var gradeTrees = (payload.grade_trees || []).map(previewTreeOverride);
 
         document.getElementById("garden-health-value").innerText = (garden.health_score ?? 0) + "%";
-        document.getElementById("garden-theme-value").innerText = "Theme: " + (garden.visual_theme || "default");
+        document.getElementById("garden-theme-value").innerText = "Forest mood: " + (garden.visual_theme || "steady");
         document.getElementById("streak-current-value").innerText = streak.current_streak ?? 0;
         document.getElementById("streak-longest-value").innerText = "Longest: " + (streak.longest_streak ?? 0) + " day(s)";
-
-        var plantList = document.getElementById("plant-list");
-        plantList.innerHTML = "";
-        if (plants.length) {
-          plants.forEach(function (plant) {
-            var li = document.createElement("li");
-            li.innerHTML = "<span>" + plant.category + "</span><span class='chip good'>" + plant.growth_stage + "</span>";
-            plantList.appendChild(li);
-          });
-        } else {
-          plantList.innerHTML = "<li class='empty-state'>No plants yet. Progress in practice and tests to grow your garden.</li>";
-        }
+        document.getElementById("grade-tree-count").innerText = gradeTrees.length;
 
         var badgeList = document.getElementById("badge-list");
         badgeList.innerHTML = "";
@@ -425,23 +492,29 @@
           badges.forEach(function (badge) {
             var chip = document.createElement("span");
             chip.className = "chip warn";
-            chip.innerText = badge.badge_type.replaceAll("_", " ");
+            chip.innerText = prettyLabel(badge.badge_type);
             badgeList.appendChild(chip);
           });
         } else {
           var emptyChip = document.createElement("span");
-          emptyChip.className = "chip locked";
+          emptyChip.className = "chip neutral";
           emptyChip.innerText = "No badges yet";
           badgeList.appendChild(emptyChip);
         }
+
+        var gradeTreeGrid = document.getElementById("grade-tree-grid");
+        gradeTreeGrid.innerHTML = gradeTrees.length
+          ? gradeTrees.map(renderTreeCard).join("")
+          : "<p class='empty-state'>No grade trees are available yet.</p>";
       })
       .catch(function () {
         document.getElementById("garden-health-value").innerText = "0%";
-        document.getElementById("garden-theme-value").innerText = "Theme: unavailable";
+        document.getElementById("garden-theme-value").innerText = "Forest mood: unavailable";
         document.getElementById("streak-current-value").innerText = "0";
         document.getElementById("streak-longest-value").innerText = "Longest: 0 day(s)";
-        document.getElementById("plant-list").innerHTML = "<li class='empty-state'>Unable to load plants right now.</li>";
-        document.getElementById("badge-list").innerHTML = "<span class='chip locked'>Unable to load badges</span>";
+        document.getElementById("grade-tree-count").innerText = "0";
+        document.getElementById("badge-list").innerHTML = "<span class='chip neutral'>Unable to load badges</span>";
+        document.getElementById("grade-tree-grid").innerHTML = "<p class='empty-state'>Unable to load grade trees right now.</p>";
       });
   });
 </script>

@@ -1,0 +1,783 @@
+.living-tree-art {
+  --sky-top: #e6f5ff;
+  --sky-bottom: #f9fcff;
+  --ground-top: #d8eac4;
+  --ground-bottom: #9abd7a;
+  --ground-haze: rgba(120, 168, 100, 0.16);
+  --ground-ridge: rgba(96, 142, 82, 0.16);
+  --ridge-far: rgba(151, 186, 139, 0.22);
+  --ridge-near: rgba(117, 157, 104, 0.2);
+  --shadow: rgba(43, 60, 35, 0.18);
+  --soil-main: #8e653d;
+  --soil-shadow: rgba(74, 47, 24, 0.28);
+  --soil-ridge: rgba(208, 174, 128, 0.34);
+  --bark-main: #7a4d29;
+  --bark-shadow: #583317;
+  --bark-line: rgba(204, 157, 115, 0.42);
+  --foliage-back: #ddf7d8;
+  --foliage-mid: #92dd8c;
+  --foliage-front: #46b565;
+  --foliage-edge: rgba(32, 92, 47, 0.14);
+  --highlight: rgba(255, 255, 255, 0.42);
+  --ornament-main: #f8d3df;
+  --ornament-secondary: #ddba66;
+  --curtain: rgba(182, 242, 202, 0.88);
+  --grass-back: rgba(119, 170, 96, 0.54);
+  --grass-front: rgba(86, 145, 72, 0.74);
+  --grass-edge: rgba(44, 98, 49, 0.16);
+  --stage-progress: 0;
+  position: relative;
+  width: 100%;
+  min-height: 284px;
+  overflow: hidden;
+  border-radius: 26px;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 78% 16%, rgba(255, 245, 206, 0.92), transparent 18%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 68%, var(--ground-top) 68%, var(--ground-bottom) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -26px 52px rgba(110, 156, 88, 0.18);
+}
+
+.living-tree-art.card {
+  min-height: 340px;
+}
+
+.living-tree-art.detail {
+  min-height: 390px;
+  border-radius: 24px;
+}
+
+.living-tree-art::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0), var(--ground-haze)),
+    radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.18), transparent 18%);
+  pointer-events: none;
+}
+
+.living-tree-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.living-tree-art.card .living-tree-svg {
+  transform: scale(0.97);
+}
+
+.living-tree-art.detail .living-tree-svg {
+  transform: translateY(6px) scale(0.96);
+}
+
+.living-tree-shadow {
+  fill: var(--shadow);
+  filter: blur(6px);
+}
+
+.living-tree-distant-ridge {
+  fill: var(--ridge-far);
+}
+
+.living-tree-distant-ridge.alt {
+  fill: var(--ridge-near);
+}
+
+.living-tree-ground-swell {
+  fill: var(--ground-haze);
+}
+
+.living-tree-ground-swell.alt {
+  fill: var(--ground-ridge);
+}
+
+.living-tree-grass {
+  stroke: var(--grass-edge);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.living-tree-grass.back {
+  fill: var(--grass-back);
+}
+
+.living-tree-grass.front {
+  fill: var(--grass-front);
+}
+
+.living-tree-seedling,
+.living-tree-grown {
+  transform-origin: 180px 244px;
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+
+.living-tree-seedling {
+  opacity: 0;
+}
+
+.living-tree-seed-mound {
+  fill: rgba(118, 88, 58, 0.14);
+}
+
+.living-tree-seed-shell {
+  fill: #a06b3c;
+}
+
+.living-tree-seed-shell.shadow {
+  fill: #744620;
+  opacity: 0.92;
+}
+
+.living-tree-sprout-stem {
+  fill: none;
+  stroke: #4aa461;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.living-tree-sprout-leaf {
+  fill: #85de8f;
+  stroke: rgba(66, 124, 71, 0.12);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform-origin: 180px 228px;
+}
+
+.living-tree-root {
+  fill: none;
+  stroke: var(--bark-main);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.22;
+}
+
+.living-tree-soil-shadow {
+  fill: var(--soil-shadow);
+  filter: blur(4px);
+}
+
+.living-tree-soil {
+  fill: var(--soil-main);
+  opacity: 0.94;
+}
+
+.living-tree-soil-ridge {
+  fill: none;
+  stroke: var(--soil-ridge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.74;
+}
+
+.living-tree-trunk-sway {
+  transform-origin: 180px 244px;
+  animation: living-tree-trunk-sway 4.8s ease-in-out infinite alternate;
+}
+
+.living-tree-art.detail .living-tree-trunk-sway,
+.living-tree-art.detail .living-tree-seedling,
+.living-tree-art.detail .living-tree-curtain-wrap {
+  animation: none;
+}
+
+.living-tree-trunk {
+  fill: var(--bark-main);
+}
+
+.living-tree-trunk-shade {
+  fill: var(--bark-shadow);
+  opacity: 0.92;
+}
+
+.living-tree-bark-line {
+  fill: none;
+  stroke: var(--bark-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.living-tree-branch {
+  fill: none;
+  stroke: var(--bark-main);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.living-tree-twig {
+  fill: none;
+  stroke: var(--bark-shadow);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.84;
+}
+
+.living-tree-crown {
+  transform-origin: 180px 146px;
+}
+
+.living-tree-crown.layer-back {
+  animation: none;
+}
+
+.living-tree-crown.layer-mid {
+  animation: none;
+}
+
+.living-tree-crown.layer-front {
+  animation: none;
+}
+
+.living-tree-art.card .living-tree-crown.layer-back {
+  animation: living-tree-crown-back 6.2s ease-in-out infinite alternate;
+}
+
+.living-tree-art.card .living-tree-crown.layer-mid {
+  animation: living-tree-crown-mid 5.4s ease-in-out infinite alternate;
+}
+
+.living-tree-art.card .living-tree-crown.layer-front {
+  animation: living-tree-crown-front 4.9s ease-in-out infinite alternate;
+}
+
+.living-tree-canopy {
+  stroke: var(--foliage-edge);
+  stroke-width: 2;
+}
+
+.living-tree-canopy.back {
+  fill: var(--foliage-back);
+}
+
+.living-tree-canopy.mid {
+  fill: var(--foliage-mid);
+}
+
+.living-tree-canopy.front {
+  fill: var(--foliage-front);
+}
+
+.living-tree-highlight {
+  fill: var(--highlight);
+  opacity: 0.8;
+}
+
+.living-tree-ornament {
+  opacity: 0.12;
+  transition: opacity 220ms ease;
+}
+
+.living-tree-ornament.blossom {
+  fill: var(--ornament-main);
+}
+
+.living-tree-ornament.fruit {
+  fill: var(--ornament-secondary);
+}
+
+.living-tree-ornament.cone {
+  fill: rgba(124, 84, 44, 0.72);
+}
+
+.living-tree-curtain {
+  fill: none;
+  stroke: var(--curtain);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.86;
+}
+
+.living-tree-curtain-wrap {
+  will-change: transform;
+}
+
+.living-tree-art[data-stage="seed"] .living-tree-grown {
+  opacity: 0.06;
+  transform: translateY(74px) scale(0.16);
+}
+
+.living-tree-art[data-stage="seed"] .living-tree-seedling {
+  opacity: 1;
+}
+
+.living-tree-art[data-stage="seed"] .living-tree-sprout-stem,
+.living-tree-art[data-stage="seed"] .living-tree-sprout-leaf {
+  opacity: 0;
+}
+
+.living-tree-art[data-stage="sprout"] .living-tree-grown {
+  opacity: 0.14;
+  transform: translateY(calc(58px - (var(--stage-progress) * 10px))) scale(calc(0.22 + (var(--stage-progress) * 0.08)));
+}
+
+.living-tree-art[data-stage="sprout"] .living-tree-seedling {
+  opacity: 1;
+  animation: living-tree-seedling-sway 4.6s ease-in-out infinite alternate;
+}
+
+.living-tree-art[data-stage="sprout"] .living-tree-grown .living-tree-trunk-sway {
+  animation: none;
+}
+
+.living-tree-art[data-stage="sprout"] .living-tree-sprout-stem,
+.living-tree-art[data-stage="sprout"] .living-tree-sprout-leaf {
+  opacity: 1;
+  animation: none;
+}
+
+.living-tree-art[data-stage="sprout"] .living-tree-seed-shell {
+  opacity: 0.25;
+}
+
+.living-tree-art[data-stage="sapling"] .living-tree-grown {
+  opacity: 1;
+  transform: translateY(calc(48px - (var(--stage-progress) * 16px))) scale(calc(0.24 + (var(--stage-progress) * 0.14)));
+}
+
+.living-tree-art[data-stage="sapling"] .living-tree-seedling {
+  opacity: 0.08;
+}
+
+.living-tree-art[data-stage="young_tree"] .living-tree-grown {
+  opacity: 1;
+  transform: translateY(calc(24px - (var(--stage-progress) * 22px))) scale(calc(0.46 + (var(--stage-progress) * 0.22)));
+}
+
+.living-tree-art[data-stage="young_tree"] .living-tree-seedling {
+  opacity: 0;
+}
+
+.living-tree-art[data-stage="full_tree"] .living-tree-grown {
+  opacity: 1;
+  transform: translateY(-18px) scale(1.22);
+}
+
+.living-tree-art[data-stage="full_tree"] .living-tree-seedling {
+  opacity: 0;
+}
+
+.living-tree-art.card[data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(-4px) scale(0.86);
+}
+
+.living-tree-art.card[data-tree-type="redwood"][data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(-10px) scale(2.0);
+}
+
+.living-tree-art.card[data-tree-type="cedar"][data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(-6px) scale(1.92);
+}
+
+.living-tree-art.detail[data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(18px) scale(0.9);
+}
+
+.living-tree-art.detail[data-tree-type="redwood"][data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(2px) scale(1.84);
+}
+
+.living-tree-art.detail[data-tree-type="cedar"][data-stage="full_tree"] .living-tree-grown {
+  transform: translateY(6px) scale(1.78);
+}
+
+.living-tree-art[data-bloom="resting"] .living-tree-ornament {
+  opacity: 0.12;
+}
+
+.living-tree-art[data-bloom="budding"] .living-tree-ornament {
+  opacity: 0.44;
+}
+
+.living-tree-art[data-bloom="full_bloom"] .living-tree-ornament {
+  opacity: 0.88;
+}
+
+.living-tree-art[data-wind="high_canopy"] .living-tree-crown.layer-back,
+.living-tree-art[data-wind="high_canopy"] .living-tree-crown.layer-mid {
+  animation-duration: 5.1s;
+}
+
+.living-tree-art[data-wind="ribbon_breeze"] .living-tree-curtain-wrap {
+  animation: none;
+}
+
+.living-tree-art[data-wind="petal_drift"] .living-tree-ornament.blossom,
+.living-tree-art[data-wind="blossom_sway"] .living-tree-ornament.blossom {
+  animation: living-tree-petal-glow 5.2s ease-in-out infinite alternate;
+}
+
+.living-tree-art[data-tree-type="blossom"] {
+  --sky-top: #f6efff;
+  --sky-bottom: #fff8fc;
+  --ground-top: #d8ebd6;
+  --ground-bottom: #a8cd91;
+  --bark-main: #7b4b34;
+  --bark-shadow: #5b321f;
+  --foliage-back: #fff1f7;
+  --foliage-mid: #ffc1dd;
+  --foliage-front: #ef8fbf;
+  --highlight: rgba(255, 248, 252, 0.62);
+  --ornament-main: #ffe2ef;
+  --ornament-secondary: #f7b6d2;
+}
+
+.living-tree-art[data-tree-type="maple"] {
+  --sky-top: #eff7ff;
+  --sky-bottom: #fff9f2;
+  --ground-top: #dce9c2;
+  --ground-bottom: #afc57c;
+  --bark-main: #7a4824;
+  --bark-shadow: #5a3117;
+  --foliage-back: #ffe6c4;
+  --foliage-mid: #f8bc76;
+  --foliage-front: #e78231;
+  --highlight: rgba(255, 246, 226, 0.55);
+  --ornament-main: #ffdca6;
+  --ornament-secondary: #f09d47;
+}
+
+.living-tree-art[data-tree-type="oak"] {
+  --sky-top: #e3f4ff;
+  --sky-bottom: #f6fbff;
+  --ground-top: #d7e8bf;
+  --ground-bottom: #99be76;
+  --bark-main: #724826;
+  --bark-shadow: #523116;
+  --foliage-back: #e5fbdc;
+  --foliage-mid: #9bdf91;
+  --foliage-front: #46ab5d;
+  --highlight: rgba(240, 255, 242, 0.5);
+  --ornament-main: #eaf5d2;
+  --ornament-secondary: #cbb05a;
+}
+
+.living-tree-art[data-tree-type="willow"] {
+  --sky-top: #defdff;
+  --sky-bottom: #f0fffd;
+  --ground-top: #d1edcb;
+  --ground-bottom: #8ec29a;
+  --bark-main: #72512f;
+  --bark-shadow: #51341b;
+  --foliage-back: #ebfff7;
+  --foliage-mid: #acecd7;
+  --foliage-front: #4cc3a6;
+  --highlight: rgba(240, 255, 252, 0.58);
+  --ornament-main: #dcfff8;
+  --ornament-secondary: #9ee8d9;
+  --curtain: rgba(157, 239, 210, 0.92);
+}
+
+.living-tree-art[data-tree-type="jacaranda"] {
+  --sky-top: #f1efff;
+  --sky-bottom: #fcf9ff;
+  --ground-top: #d7e7d1;
+  --ground-bottom: #a4bf8e;
+  --bark-main: #704953;
+  --bark-shadow: #4d2c33;
+  --foliage-back: #f2ecff;
+  --foliage-mid: #d4c0ff;
+  --foliage-front: #9168ed;
+  --highlight: rgba(250, 245, 255, 0.58);
+  --ornament-main: #ece2ff;
+  --ornament-secondary: #c5adff;
+}
+
+.living-tree-art[data-tree-type="birch"] {
+  --sky-top: #eef7ff;
+  --sky-bottom: #fffdf7;
+  --ground-top: #dfe7bf;
+  --ground-bottom: #aebf7a;
+  --bark-main: #ddd6c8;
+  --bark-shadow: #9b8d77;
+  --bark-line: rgba(121, 101, 76, 0.24);
+  --foliage-back: #fbf7dd;
+  --foliage-mid: #d8e89f;
+  --foliage-front: #8db54d;
+  --highlight: rgba(255, 251, 235, 0.6);
+  --ornament-main: #f8efbf;
+  --ornament-secondary: #d0b566;
+}
+
+.living-tree-art[data-tree-type="redwood"] {
+  --sky-top: #e7f4ff;
+  --sky-bottom: #f8fbff;
+  --ground-top: #d8e8bf;
+  --ground-bottom: #90af68;
+  --bark-main: #874c29;
+  --bark-shadow: #612f15;
+  --foliage-back: #edf6d3;
+  --foliage-mid: #a6c86a;
+  --foliage-front: #56772e;
+  --highlight: rgba(244, 253, 220, 0.46);
+  --ornament-main: #d8e8aa;
+  --ornament-secondary: #8ea75f;
+}
+
+.living-tree-art[data-tree-type="ginkgo"] {
+  --sky-top: #f8f2de;
+  --sky-bottom: #fffaf1;
+  --ground-top: #e3e9b5;
+  --ground-bottom: #b8c96f;
+  --bark-main: #7c512b;
+  --bark-shadow: #59381c;
+  --foliage-back: #fff4c8;
+  --foliage-mid: #ffd96d;
+  --foliage-front: #e8ba27;
+  --highlight: rgba(255, 250, 223, 0.6);
+  --ornament-main: #fff1b7;
+  --ornament-secondary: #edbe4c;
+}
+
+.living-tree-art[data-tree-type="shsat"] {
+  --sky-top: #eef3ff;
+  --sky-bottom: #fffaf5;
+  --ground-top: #e7ebc3;
+  --ground-bottom: #a8ba70;
+  --bark-main: #71472d;
+  --bark-shadow: #4d2d1a;
+  --foliage-back: #ffe6d7;
+  --foliage-mid: #f0a96c;
+  --foliage-front: #c14d32;
+  --highlight: rgba(255, 247, 231, 0.58);
+  --ornament-main: #ffe6a8;
+  --ornament-secondary: #d07d33;
+}
+
+.living-tree-art[data-tree-type="elm"] {
+  --sky-top: #e6f5ff;
+  --sky-bottom: #f9fcff;
+  --ground-top: #dce8c7;
+  --ground-bottom: #97b67d;
+  --bark-main: #69472a;
+  --bark-shadow: #482d18;
+  --foliage-back: #e5f6dc;
+  --foliage-mid: #91c77d;
+  --foliage-front: #3d8b4e;
+  --highlight: rgba(241, 255, 240, 0.52);
+  --ornament-main: #deefbf;
+  --ornament-secondary: #b3c86d;
+}
+
+.living-tree-art[data-tree-type="cedar"] {
+  --sky-top: #dff2eb;
+  --sky-bottom: #f0f9f5;
+  --ground-top: #d2e6c4;
+  --ground-bottom: #88b07a;
+  --bark-main: #684829;
+  --bark-shadow: #492d18;
+  --foliage-back: #e2fbeb;
+  --foliage-mid: #8dc9a1;
+  --foliage-front: #25794a;
+  --highlight: rgba(239, 255, 244, 0.5);
+  --ornament-main: #d7eed7;
+  --ornament-secondary: #8fbe91;
+}
+
+@keyframes living-tree-trunk-sway {
+  from { transform: rotate(-1.35deg) translateY(0); }
+  to { transform: rotate(1.55deg) translateY(-1px); }
+}
+
+@keyframes living-tree-crown-back {
+  from { transform: rotate(-2.1deg) translateY(0); }
+  to { transform: rotate(2.2deg) translateY(-4px); }
+}
+
+@keyframes living-tree-crown-mid {
+  from { transform: rotate(-1.8deg) translateY(0); }
+  to { transform: rotate(1.9deg) translateY(-3px); }
+}
+
+@keyframes living-tree-crown-front {
+  from { transform: rotate(-1.4deg) translateY(0); }
+  to { transform: rotate(1.5deg) translateY(-2px); }
+}
+
+@keyframes living-tree-sprout-sway {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+@keyframes living-tree-seedling-sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes living-tree-petal-glow {
+  from { transform: scale(0.96); }
+  to { transform: scale(1.06); }
+}
+
+.tree-hierarchy-scroll {
+  overflow: auto;
+  padding: 8px 6px 14px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.88), transparent 18%),
+    linear-gradient(180deg, #eff8ff 0%, #f8fbff 54%, #eef7e8 54%, #e4f1db 100%);
+}
+
+.tree-hierarchy-stage {
+  position: relative;
+  min-height: 360px;
+  margin: 0 auto;
+}
+
+.tree-hierarchy-canvas {
+  position: relative;
+  z-index: 1;
+  min-height: inherit;
+}
+
+.tree-hierarchy-node-wrap {
+  position: absolute;
+}
+
+.tree-hierarchy-node {
+  position: relative;
+  min-height: 92px;
+  padding: 16px 16px 14px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow:
+    0 18px 34px rgba(14, 116, 144, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.tree-hierarchy-node::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  border-radius: 20px 0 0 20px;
+  background: #94a3b8;
+}
+
+.tree-hierarchy-node.is-complete::before {
+  background: #16a34a;
+}
+
+.tree-hierarchy-node.is-active::before,
+.tree-hierarchy-node.is-current-focus::before {
+  background: #2563eb;
+}
+
+.tree-hierarchy-node__label {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: #0f172a;
+  word-break: break-word;
+  text-wrap: balance;
+}
+
+.tree-hierarchy-node__meta {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tree-hierarchy-node__type,
+.tree-hierarchy-node__status,
+.tree-hierarchy-node__count {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.tree-hierarchy-node__type {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.tree-hierarchy-node__status {
+  background: #f8fafc;
+  color: #475569;
+}
+
+.tree-hierarchy-node__count {
+  background: #ecfccb;
+  color: #3f6212;
+}
+
+.tree-hierarchy-node.is-current-focus {
+  border-color: #60a5fa;
+  box-shadow: 0 20px 36px rgba(37, 99, 235, 0.16);
+}
+
+.tree-hierarchy-connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tree-hierarchy-connector {
+  fill: none;
+  stroke: rgba(30, 64, 175, 0.24);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tree-hierarchy-node[data-node-type="grade"] {
+  background: linear-gradient(180deg, rgba(219, 234, 254, 0.95), rgba(255, 255, 255, 0.98));
+}
+
+.tree-hierarchy-node[data-node-type="domain"] {
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.96), rgba(255, 255, 255, 0.98));
+}
+
+.tree-hierarchy-node[data-node-type="standard"] {
+  background: linear-gradient(180deg, rgba(255, 247, 237, 0.96), rgba(255, 255, 255, 0.98));
+}
+
+.tree-hierarchy-node[data-node-type="lesson"] {
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.98), rgba(255, 255, 255, 0.98));
+}
+
+.tree-hierarchy-fallback {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px dashed #93c5fd;
+  background: #eff6ff;
+  color: #1e3a8a;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .tree-hierarchy-stage {
+    min-height: 320px;
+  }
+
+  .tree-hierarchy-scroll {
+    padding-inline: 0;
+  }
+
+  .tree-hierarchy-node-wrap {
+    width: 172px !important;
+  }
+
+  .tree-hierarchy-node {
+    min-height: 84px;
+    padding: 14px;
+  }
+}
