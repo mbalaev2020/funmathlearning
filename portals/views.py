@@ -20,14 +20,6 @@ def teacher_onboarding_required(user):
     )
 
 
-def student_onboarding_required(user):
-    if not getattr(user, "is_authenticated", False):
-        return False
-    if getattr(user, "role", "") != "student":
-        return False
-    return not hasattr(user, "student_information")
-
-
 @role_required("teacher")
 def teacher_onboarding(request):
     if not teacher_onboarding_required(request.user):
@@ -59,34 +51,8 @@ def teacher_onboarding(request):
         },
     )
 
-
-@role_required("student")
-def student_onboarding(request):
-    if not student_onboarding_required(request.user):
-        return redirect("portals:student")
-
-    student_instance = getattr(request.user, "student_information", None)
-    student_form = StudentInformationForm(request.POST or None, instance=student_instance, prefix="student")
-
-    if request.method == "POST" and student_form.is_valid():
-        student_info = student_form.save(commit=False)
-        student_info.user = request.user
-        student_info.save()
-        messages.success(request, "Thanks. Your student information has been saved.")
-        return redirect("portals:student")
-
-    return render(
-        request,
-        "portals/student_onboarding.html",
-        {
-            "student_form": student_form,
-        },
-    )
-
 @role_required('student')
 def student_dashboard(request):
-    if student_onboarding_required(request.user):
-        return redirect("portals:student_onboarding")
     user = request.user
     progress = list(
         UserSkillProgress.objects

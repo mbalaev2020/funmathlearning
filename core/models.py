@@ -38,6 +38,7 @@ class StudentInformation(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name="student_information",
+        limit_choices_to={"role": "teacher"},
     )
     student_name = models.CharField(max_length=150)
     student_grade = models.PositiveSmallIntegerField(null=True, blank=True)
