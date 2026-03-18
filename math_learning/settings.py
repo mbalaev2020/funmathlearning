@@ -215,6 +215,7 @@ TEACHER_SIGNUP_CODE = os.getenv("TEACHER_SIGNUP_CODE", "FLM-Teacher-2026")
 
 
 TEACHER_APPROVAL_EMAIL = os.getenv("TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
+TEACHER_APPROVAL_EMAILS = os.getenv("TEACHER_APPROVAL_EMAILS", TEACHER_APPROVAL_EMAIL)
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))

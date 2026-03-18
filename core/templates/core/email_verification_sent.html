@@ -11,8 +11,12 @@
     {% if teacher_pending %}
       <p style="color:#64748b;line-height:1.7;">
         Your teacher account was created and is now waiting for site admin approval.
-        {% if not approval_email_failed %}
-          A notice was queued for <strong>{{ teacher_approval_email }}</strong>.
+        {% if teacher_approval_recipients %}
+          {% if not approval_email_failed %}
+            A notice was queued for <strong>{{ teacher_approval_recipients|join:", " }}</strong>.
+          {% else %}
+            The approval notice was supposed to go to <strong>{{ teacher_approval_recipients|join:", " }}</strong>.
+          {% endif %}
         {% endif %}
       </p>
     {% endif %}

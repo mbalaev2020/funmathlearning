@@ -80,6 +80,29 @@ def send_email_verification(user, request=None):
     return sent_count
 
 
+def get_teacher_approval_recipients():
+    raw_recipients = getattr(settings, "TEACHER_APPROVAL_EMAILS", None)
+    if raw_recipients in (None, ""):
+        raw_recipients = getattr(settings, "TEACHER_APPROVAL_EMAIL", "")
+
+    if isinstance(raw_recipients, str):
+        candidates = raw_recipients.split(",")
+    else:
+        candidates = raw_recipients
+
+    recipients = []
+    for candidate in candidates:
+        email = str(candidate).strip()
+        if email and email not in recipients:
+            recipients.append(email)
+
+    if recipients:
+        return recipients
+
+    fallback_email = getattr(settings, "DEFAULT_FROM_EMAIL", "").strip()
+    return [fallback_email] if fallback_email else []
+
+
 def build_teacher_approval_token(user):
     return TimestampSigner(salt=APPROVAL_SALT).sign(str(user.pk))
 
@@ -90,6 +113,43 @@ def build_teacher_approval_url(token, request=None):
         if host and host not in {"127.0.0.1:8000", "localhost:8000"}:
             return request.build_absolute_uri(f"/teacher-approve/{token}/")
     return f"{settings.SITE_BASE_URL}/teacher-approve/{token}/"
+
+
+def send_teacher_approval_email(user, approval_url):
+    recipients = get_teacher_approval_recipients()
+    if not recipients:
+        logger.error(
+            "Teacher approval email skipped for user %s because no approval recipients are configured.",
+            user.pk,
+        )
+        return False
+
+    delivered = send_mail(
+        subject="Teacher account approval needed",
+        message=(
+            f"A new teacher account is waiting for approval.\n\n"
+            f"Username: {user.username}\n"
+            f"Email: {user.email or 'No email provided'}\n"
+            f"Role: {user.role}\n\n"
+            f"Approve this teacher account:\n{approval_url}\n\n"
+            f"If the button does not open, paste the link into your browser."
+        ),
+        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+        recipient_list=recipients,
+        html_message=(
+            "<p>A new teacher account is waiting for approval.</p>"
+            f"<p><strong>Username:</strong> {user.username}<br>"
+            f"<strong>Email:</strong> {user.email or 'No email provided'}<br>"
+            f"<strong>Role:</strong> {user.role}</p>"
+            f"<p><a href=\"{approval_url}\" "
+            "style=\"display:inline-block;padding:12px 18px;border-radius:12px;"
+            "background:#2563eb;color:#fff;text-decoration:none;font-weight:700;\">"
+            "Approve Teacher</a></p>"
+            f"<p>Direct link:<br><a href=\"{approval_url}\">{approval_url}</a></p>"
+        ),
+        fail_silently=False,
+    )
+    return delivered > 0
 
 
 class LocalPasswordResetView(PasswordResetView):
@@ -171,59 +231,21 @@ def register_teacher(request):
                 user.email,
             )
             verification_email_sent = False
-        admin_email = getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
-        fallback_admin_email = getattr(settings, "DEFAULT_FROM_EMAIL", "mathlearningsite@gmail.com")
-        approval_recipients = []
-        for candidate in (admin_email, fallback_admin_email, "mathlearningsite@gmail.com"):
-            candidate = (candidate or "").strip()
-            if candidate and candidate not in approval_recipients:
-                approval_recipients.append(candidate)
-        email_sent = False
+        approval_email_sent = False
         approval_token = build_teacher_approval_token(user)
         approval_url = build_teacher_approval_url(approval_token, request=request)
         try:
-            delivered = send_mail(
-                subject="Teacher account approval needed",
-                message=(
-                    f"A new teacher account is waiting for approval.\n\n"
-                    f"Username: {user.username}\n"
-                    f"Email: {user.email or 'No email provided'}\n"
-                    f"Role: {user.role}\n\n"
-                    f"Approve this teacher account:\n{approval_url}\n\n"
-                    f"If the button does not open, paste the link into your browser."
-                ),
-                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                recipient_list=approval_recipients,
-                html_message=(
-                    "<p>A new teacher account is waiting for approval.</p>"
-                    f"<p><strong>Username:</strong> {user.username}<br>"
-                    f"<strong>Email:</strong> {user.email or 'No email provided'}<br>"
-                    f"<strong>Role:</strong> {user.role}</p>"
-                    f"<p><a href=\"{approval_url}\" "
-                    "style=\"display:inline-block;padding:12px 18px;border-radius:12px;"
-                    "background:#2563eb;color:#fff;text-decoration:none;font-weight:700;\">"
-                    "Approve Teacher</a></p>"
-                    f"<p>Direct link:<br><a href=\"{approval_url}\">{approval_url}</a></p>"
-                ),
-                fail_silently=False,
-            )
-            email_sent = delivered > 0
-            logger.info(
-                "Teacher approval email send returned %s for user=%s recipients=%s",
-                delivered,
-                getattr(user, "username", ""),
-                ",".join(approval_recipients),
-            )
+            approval_email_sent = send_teacher_approval_email(user, approval_url)
         except Exception:
             logger.exception(
-                "Teacher approval email failed for user=%s recipients=%s",
+                "Teacher approval email failed during signup for user=%s recipient=%s",
                 getattr(user, "username", ""),
-                ",".join(approval_recipients),
+                ",".join(get_teacher_approval_recipients()),
             )
-            email_sent = False
+            approval_email_sent = False
 
         next_url = reverse("core:login") + "?teacher_pending=1"
-        if not email_sent:
+        if not approval_email_sent:
             next_url += "&approval_email_failed=1"
         if not verification_email_sent:
             next_url += "&verification_email_failed=1"
@@ -237,9 +259,8 @@ def approve_teacher(request, token):
         user_id = TimestampSigner(salt=APPROVAL_SALT).unsign(token, max_age=60 * 60 * 24 * 7)
         user = User.objects.get(pk=user_id, role="teacher")
         user.teacher_approved = True
-        user.email_verified = True
-        user.is_active = True
-        user.save(update_fields=["teacher_approved", "email_verified", "is_active"])
+        user.is_active = user.email_verified
+        user.save(update_fields=["teacher_approved", "is_active"])
         return render(
             request,
             "core/teacher_approval_result.html",
@@ -290,7 +311,7 @@ def verify_email_sent(request):
         {
             "submitted_email": (request.GET.get("email") or "").strip(),
             "teacher_pending": request.GET.get("teacher_pending") == "1",
-            "teacher_approval_email": getattr(settings, "TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com"),
+            "teacher_approval_recipients": get_teacher_approval_recipients(),
             "approval_email_failed": request.GET.get("approval_email_failed") == "1",
             "verification_email_failed": request.GET.get("verification_email_failed") == "1",
             "show_local_email_hint": settings.DEBUG and "filebased" in settings.EMAIL_BACKEND,
@@ -323,7 +344,10 @@ def verify_email_confirm(request, uidb64, token):
         elif user and user.role == "parent":
             next_url = reverse("core:login") + "?email_verified=1"
         elif user and user.role == "teacher":
-            next_url = reverse("core:login") + "?teacher_pending=1"
+            if user.teacher_approved:
+                next_url = reverse("core:login") + "?email_verified=1"
+            else:
+                next_url = reverse("core:login") + "?teacher_pending=1"
 
     return render(
         request,

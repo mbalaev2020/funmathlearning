@@ -9,6 +9,8 @@ from django.contrib.auth.tokens import default_token_generator
 from unittest.mock import patch
 from core.views_auth import build_email_verification_url, send_email_verification
 
+from .views_auth import build_teacher_approval_token
+
 
 User = get_user_model()
 
@@ -284,6 +286,33 @@ class TeacherSignupFallbackTests(TestCase):
         self.assertTrue(mock_send_mail.called)
         self.assertIn("mathlearningsite@gmail.com", mock_send_mail.call_args.kwargs["recipient_list"])
 
+    @override_settings(
+        TEACHER_APPROVAL_EMAIL="admin1@example.com, admin2@example.com",
+        TEACHER_APPROVAL_EMAILS="admin1@example.com, admin2@example.com",
+    )
+    @patch("core.views_auth.send_email_verification", return_value=1)
+    @patch("core.views_auth.send_mail", return_value=1)
+    def test_teacher_signup_sends_approval_to_all_configured_recipients(
+        self,
+        mock_send_mail,
+        _mock_send_email_verification,
+    ):
+        self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "recipientteacher",
+                "email": "recipientteacher@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        self.assertEqual(
+            mock_send_mail.call_args.kwargs["recipient_list"],
+            ["admin1@example.com", "admin2@example.com"],
+        )
+
     @patch("core.views_auth.send_mail", side_effect=Exception("mail down"))
     def test_teacher_signup_stays_pending_when_approval_email_fails(self, _mock_send_mail):
         response = self.client.post(
@@ -330,6 +359,50 @@ class TeacherSignupFallbackTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertFalse(user.email_verified)
         self.assertFalse(user.teacher_approved)
+
+    def test_teacher_approval_does_not_bypass_email_verification(self):
+        user = User.objects.create_user(
+            username="pendingapproval",
+            email="pendingapproval@example.com",
+            password="StrongPass123",
+            role="teacher",
+            is_active=False,
+            email_verified=False,
+            teacher_approved=False,
+        )
+
+        response = self.client.get(
+            reverse("core:approve_teacher", args=[build_teacher_approval_token(user)])
+        )
+
+        user.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(user.teacher_approved)
+        self.assertFalse(user.email_verified)
+        self.assertFalse(user.is_active)
+
+    def test_teacher_verification_redirects_to_login_when_already_approved(self):
+        user = User.objects.create_user(
+            username="approvedteacher",
+            email="approvedteacher@example.com",
+            password="StrongPass123",
+            role="teacher",
+            is_active=False,
+            email_verified=False,
+            teacher_approved=True,
+        )
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+
+        response = self.client.get(
+            reverse("core:verify_email_confirm", args=[uid, token])
+        )
+
+        user.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(user.email_verified)
+        self.assertTrue(user.is_active)
+        self.assertContains(response, reverse("core:login") + "?email_verified=1")
 
 
 @override_settings(
