@@ -48,7 +48,7 @@ def teacher_onboarding(request):
         teacher_info.user = request.user
         teacher_info.save()
         messages.success(request, "Thanks. Your teacher information has been saved.")
-        return redirect("core:home")
+        return redirect("portals:teacher_dashboard")
 
     return render(
         request,

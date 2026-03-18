@@ -152,5 +152,5 @@ class PortalAccessTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("core:home"))
+        self.assertRedirects(response, reverse("portals:teacher_dashboard"))
         self.assertTrue(TeacherInformation.objects.filter(user=teacher, full_name="Ms. Rivera").exists())
