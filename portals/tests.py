@@ -50,6 +50,41 @@ class PortalAccessTests(TestCase):
 
         self.assertRedirects(response, reverse("core:home"))
 
+    def test_student_without_onboarding_is_redirected_to_student_onboarding(self):
+        student = User.objects.create_user(
+            username="student-new",
+            password="testpass123",
+            role="student",
+        )
+        self.client.force_login(student)
+
+        response = self.client.get(reverse("portals:student"))
+
+        self.assertRedirects(response, reverse("portals:student_onboarding"))
+
+    def test_student_can_submit_first_login_form(self):
+        student = User.objects.create_user(
+            username="student-form",
+            password="testpass123",
+            role="student",
+        )
+        self.client.force_login(student)
+
+        response = self.client.post(
+            reverse("portals:student_onboarding"),
+            {
+                "student-student_name": "Jordan Lee",
+                "student-student_grade": "5",
+                "student-student_school": "PS 10",
+                "student-guardian_name": "Taylor Lee",
+                "student-guardian_email": "taylor@example.com",
+                "student-learning_notes": "Needs extra support with fractions.",
+            },
+        )
+
+        self.assertRedirects(response, reverse("portals:student"))
+        self.assertTrue(StudentInformation.objects.filter(user=student, student_name="Jordan Lee").exists())
+
     def test_teacher_without_onboarding_is_redirected_to_onboarding(self):
         teacher = User.objects.create_user(
             username="teacher-new",

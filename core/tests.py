@@ -27,6 +27,11 @@ class LoginFlowTests(TestCase):
             password="testpass123",
             role="student",
         )
+        StudentInformation.objects.create(
+            user=user,
+            student_name="Student One",
+            student_grade=4,
+        )
 
         response = self.client.post(
             reverse("login"),
@@ -59,6 +64,24 @@ class LoginFlowTests(TestCase):
         self.assertRedirects(
             response,
             target_url,
+            fetch_redirect_response=False,
+        )
+
+    def test_student_login_redirects_to_student_onboarding_until_form_is_completed(self):
+        user = User.objects.create_user(
+            username="student-onboard",
+            password="testpass123",
+            role="student",
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": user.username, "password": "testpass123"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("portals:student_onboarding"),
             fetch_redirect_response=False,
         )
 
