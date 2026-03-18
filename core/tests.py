@@ -349,9 +349,10 @@ class TeacherSignupFallbackTests(TestCase):
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         DEFAULT_FROM_EMAIL="mathlearningsite@gmail.com",
         TEACHER_APPROVAL_EMAIL="mathlearningsite@gmail.com",
+        TEACHER_APPROVAL_EMAILS="mathlearningsite@gmail.com",
     )
     @patch("core.services.account_email.send_mail", return_value=1)
-    def test_teacher_signup_sends_approval_notice_to_mathlearningsite_email(self, mock_send_mail):
+    def test_teacher_signup_sends_approval_notice_to_configured_supervisor_email(self, mock_send_mail):
         self.client.post(
             reverse("core:register_teacher"),
             {

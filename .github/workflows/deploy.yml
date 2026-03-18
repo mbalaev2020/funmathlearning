@@ -93,5 +93,5 @@ jobs:
           test -d "\$REPO_DIR" || { echo "Missing repo directory: \$REPO_DIR"; exit 1; }
           test -x "\$PY_BIN" || { echo "Missing Python binary: \$PY_BIN"; exit 1; }
           cd "\$REPO_DIR"
-          "\$PY_BIN" manage.py email_diagnostics --test-recipient foreign.trill5@gmail.com
+          "\$PY_BIN" manage.py email_diagnostics --test-recipient mathlearningsite@gmail.com
           EOF
