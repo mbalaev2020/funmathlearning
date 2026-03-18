@@ -25,10 +25,7 @@ def student_onboarding_required(user):
         return False
     if getattr(user, "role", "") != "student":
         return False
-    return (
-        not getattr(user, "student_onboarding_seen", False)
-        and not hasattr(user, "student_information")
-    )
+    return not hasattr(user, "student_information")
 
 
 @role_required("teacher")
@@ -67,10 +64,6 @@ def teacher_onboarding(request):
 def student_onboarding(request):
     if not student_onboarding_required(request.user):
         return redirect("portals:student")
-
-    if not request.user.student_onboarding_seen:
-        request.user.student_onboarding_seen = True
-        request.user.save(update_fields=["student_onboarding_seen"])
 
     student_instance = getattr(request.user, "student_information", None)
     student_form = StudentInformationForm(request.POST or None, instance=student_instance, prefix="student")

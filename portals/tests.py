@@ -62,25 +62,6 @@ class PortalAccessTests(TestCase):
 
         self.assertRedirects(response, reverse("portals:student_onboarding"))
 
-    def test_student_onboarding_is_only_shown_once(self):
-        student = User.objects.create_user(
-            username="student-once",
-            password="testpass123",
-            role="student",
-        )
-        self.client.force_login(student)
-
-        first_response = self.client.get(reverse("portals:student"))
-
-        self.assertRedirects(first_response, reverse("portals:student_onboarding"))
-
-        student.refresh_from_db()
-        self.assertTrue(student.student_onboarding_seen)
-
-        second_response = self.client.get(reverse("portals:student"))
-
-        self.assertEqual(second_response.status_code, 200)
-
     def test_student_can_submit_first_login_form(self):
         student = User.objects.create_user(
             username="student-form",
