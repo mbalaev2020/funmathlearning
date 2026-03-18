@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.forms import UserCreationForm
 from django.conf import settings
-from .models import User, TeacherInformation, TeacherStudentInformation
+from .models import TeacherApprovalRequest, TeacherInformation, TeacherStudentInformation, User
 
 class BaseSignUpForm(UserCreationForm):
     class Meta:
@@ -79,6 +79,27 @@ class TeacherSignUpForm(BaseSignUpForm):
         if not expected_code or code != expected_code:
             raise forms.ValidationError("Teacher access code is not valid.")
         return code
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            raise forms.ValidationError("Email is required.")
+
+        existing_user = User.objects.filter(email__iexact=email).first()
+        if existing_user is None:
+            return email
+
+        if existing_user.role == "teacher":
+            pending_request = TeacherApprovalRequest.objects.filter(
+                user=existing_user,
+                status=TeacherApprovalRequest.Status.PENDING,
+            ).exists()
+            if pending_request:
+                raise forms.ValidationError(
+                    "A teacher account with this email is already waiting for approval."
+                )
+
+        raise forms.ValidationError("An account with this email already exists.")
 
     def save(self, commit = True):
         user = super().save(commit = False)

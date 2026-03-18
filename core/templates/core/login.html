@@ -202,8 +202,14 @@
       <p>Use your username and password to open your learning dashboard.</p>
       {% if request.GET.teacher_pending %}
         <div class="form-errors" style="background:#ecfeff; color:#155e75; border:1px solid #a5f3fc; padding:12px 14px; border-radius:14px; margin-bottom:18px;">
-          Your teacher account is still waiting for the remaining approval steps.
-          Check your inbox for the verification link, and once that is done the site admin approval will finish the setup.
+          Your teacher account is pending supervisor approval.
+          An admin must approve your request before you can log in.
+        </div>
+      {% endif %}
+      {% if request.GET.approval_email_failed %}
+        <div class="form-errors" style="background:#fff7ed; color:#9a3412; border:1px solid #fdba74; padding:12px 14px; border-radius:14px; margin-bottom:18px;">
+          Your teacher request is still saved, but the approval email was not delivered yet.
+          The admin can still review it from the site backend.
         </div>
       {% endif %}
       {% if request.GET.email_verified %}

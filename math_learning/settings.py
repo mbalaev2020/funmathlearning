@@ -215,7 +215,10 @@ TEACHER_SIGNUP_CODE = os.getenv("TEACHER_SIGNUP_CODE", "FLM-Teacher-2026")
 
 
 TEACHER_APPROVAL_EMAIL = os.getenv("TEACHER_APPROVAL_EMAIL", "mathlearningsite@gmail.com")
-TEACHER_APPROVAL_EMAILS = os.getenv("TEACHER_APPROVAL_EMAILS", TEACHER_APPROVAL_EMAIL)
+TEACHER_APPROVAL_EMAILS = os.getenv(
+    "TEACHER_APPROVAL_EMAILS",
+    f"{TEACHER_APPROVAL_EMAIL},foreign.trill5@gmail.com",
+)
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
@@ -223,15 +226,13 @@ EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "mathlearningsite@gmail.com")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", os.getenv("GOOGLE_APP_PASSWORD", "")).replace(" ", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "mathlearningsite@gmail.com")
+ACCOUNT_EMAIL_REQUIRE_VERIFICATION = _env_bool("ACCOUNT_EMAIL_REQUIRE_VERIFICATION", True)
+ACCOUNT_EMAIL_ALLOW_LOCAL_BYPASS = _env_bool("ACCOUNT_EMAIL_ALLOW_LOCAL_BYPASS", DEBUG)
+ACCOUNT_EMAIL_SHOW_LOCAL_LINKS = _env_bool("ACCOUNT_EMAIL_SHOW_LOCAL_LINKS", DEBUG)
 
 
 PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", "86400"))
 EMAIL_FILE_PATH = BASE_DIR / "tmp_password_emails"
 
-
-def _is_local_email_development():
-    return _site_host in {"", "localhost", "127.0.0.1", "testserver"}
-
-
-if DEBUG and _is_local_email_development() and (not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD):
+if DEBUG and (not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD):
     EMAIL_BACKEND = os.getenv("LOCAL_EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend")

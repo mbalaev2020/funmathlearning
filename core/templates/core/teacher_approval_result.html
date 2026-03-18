@@ -7,11 +7,13 @@
       <h1 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;color:#0f172a;">Teacher Approved</h1>
       <p style="color:#64748b;line-height:1.7;">
         <strong>{{ approved_user.username }}</strong> has been approved.
-        {% if approved_user.email_verified %}
-          The account can now log in.
-        {% else %}
-          The account will become active after the teacher verifies their email address.
-        {% endif %}
+        The account can now log in.
+      </p>
+    {% elif approval_already_resolved %}
+      <h1 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;color:#0f172a;">Teacher Request Already Reviewed</h1>
+      <p style="color:#64748b;line-height:1.7;">
+        This teacher request was already marked as <strong>{{ approval_request.get_status_display }}</strong>.
+        No additional action was taken.
       </p>
     {% else %}
       <h1 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;color:#0f172a;">Approval Link Invalid</h1>

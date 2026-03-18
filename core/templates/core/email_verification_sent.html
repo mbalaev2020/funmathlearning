@@ -23,11 +23,18 @@
     {% if verification_email_failed %}
       <p style="color:#b91c1c;line-height:1.7;">
         The verification email could not be sent with the current mail settings.
+        Your account is still waiting for verification and will not be activated until delivery succeeds.
       </p>
     {% endif %}
     {% if approval_email_failed %}
       <p style="color:#b91c1c;line-height:1.7;">
         The teacher approval email could not be sent to the site admin yet.
+        Your request is still saved and can be reviewed manually from the admin panel.
+      </p>
+    {% endif %}
+    {% if local_bypass_enabled and verification_email_failed %}
+      <p style="color:#9a3412;line-height:1.7;">
+        Local bypass is enabled for this environment, so developers may still activate accounts without inbox delivery.
       </p>
     {% endif %}
     {% if show_local_email_hint %}
