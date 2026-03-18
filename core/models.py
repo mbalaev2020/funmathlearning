@@ -14,43 +14,6 @@ class User(AbstractUser):
     # Optional but used by admin/templates; safe to add
     grade = models.PositiveSmallIntegerField(null=True, blank=True)
 
-
-class TeacherInformation(models.Model):
-    user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        related_name="teacher_information",
-        limit_choices_to={"role": "teacher"},
-    )
-    full_name = models.CharField(max_length=150)
-    school_name = models.CharField(max_length=150)
-    school_email = models.EmailField()
-    phone_number = models.CharField(max_length=30, blank=True)
-    subjects_taught = models.CharField(max_length=150, blank=True)
-    completed_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"Teacher information for {self.user.username}"
-
-
-class StudentInformation(models.Model):
-    user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        related_name="student_information",
-        limit_choices_to={"role": "teacher"},
-    )
-    student_name = models.CharField(max_length=150)
-    student_grade = models.PositiveSmallIntegerField(null=True, blank=True)
-    student_school = models.CharField(max_length=150, blank=True)
-    guardian_name = models.CharField(max_length=150, blank=True)
-    guardian_email = models.EmailField(blank=True)
-    learning_notes = models.TextField(blank=True)
-    completed_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"Student information for {self.user.username}"
-
 class Classroom(models.Model):
     name = models.CharField(max_length=100)
     # give teacher a unique reverse accessor
