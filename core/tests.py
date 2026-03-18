@@ -123,6 +123,26 @@ class LoginFlowTests(TestCase):
             fetch_redirect_response=False,
         )
 
+    def test_teacher_login_skips_onboarding_after_prompt_was_already_seen(self):
+        teacher = User.objects.create_user(
+            username="teacher-seen",
+            password="testpass123",
+            role="teacher",
+            is_active=True,
+            teacher_onboarding_seen=True,
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": teacher.username, "password": "testpass123"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("portals:teacher_dashboard"),
+            fetch_redirect_response=False,
+        )
+
     def test_teacher_login_redirects_to_teacher_dashboard_after_forms_are_completed(self):
         teacher = User.objects.create_user(
             username="teacher-returning",

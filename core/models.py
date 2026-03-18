@@ -11,6 +11,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="student")
     email_verified = models.BooleanField(default=False)
     teacher_approved = models.BooleanField(default=False)
+    teacher_onboarding_seen = models.BooleanField(default=False)
     student_onboarding_seen = models.BooleanField(default=False)
     # Optional but used by admin/templates; safe to add
     grade = models.PositiveSmallIntegerField(null=True, blank=True)
