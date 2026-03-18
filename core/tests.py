@@ -8,6 +8,7 @@ from django.utils.http import urlsafe_base64_encode
 from django.contrib.auth.tokens import default_token_generator
 from unittest.mock import patch
 from core.views_auth import build_email_verification_url, send_email_verification
+from core.models import TeacherInformation, StudentInformation
 
 from .views_auth import build_teacher_approval_token
 
@@ -58,6 +59,55 @@ class LoginFlowTests(TestCase):
         self.assertRedirects(
             response,
             target_url,
+            fetch_redirect_response=False,
+        )
+
+    def test_teacher_login_redirects_to_onboarding_until_forms_are_completed(self):
+        teacher = User.objects.create_user(
+            username="teacher-first-login",
+            password="testpass123",
+            role="teacher",
+            is_active=True,
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": teacher.username, "password": "testpass123"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("portals:teacher_onboarding"),
+            fetch_redirect_response=False,
+        )
+
+    def test_teacher_login_redirects_to_teacher_dashboard_after_forms_are_completed(self):
+        teacher = User.objects.create_user(
+            username="teacher-returning",
+            password="testpass123",
+            role="teacher",
+            is_active=True,
+        )
+        TeacherInformation.objects.create(
+            user=teacher,
+            full_name="Returning Teacher",
+            school_name="Fun Learning Academy",
+            school_email="returning@example.com",
+        )
+        StudentInformation.objects.create(
+            user=teacher,
+            student_name="Jordan Lee",
+            student_grade=5,
+        )
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": teacher.username, "password": "testpass123"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("portals:teacher_dashboard"),
             fetch_redirect_response=False,
         )
 

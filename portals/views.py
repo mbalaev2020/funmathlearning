@@ -1,10 +1,55 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 from core.decorators import role_required
+from core.forms import TeacherInformationForm, StudentInformationForm
 from practice.models import UserSkillProgress, SkillSet
 from assessments.models import Test, UserTest
 from core.models import Classroom, ParentLink
 from django.utils import timezone
 from django.db.models import Prefetch
+
+
+def teacher_onboarding_required(user):
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if getattr(user, "role", "") != "teacher":
+        return False
+    return not (
+        hasattr(user, "teacher_information")
+        and hasattr(user, "student_information")
+    )
+
+
+@role_required("teacher")
+def teacher_onboarding(request):
+    if not teacher_onboarding_required(request.user):
+        return redirect("portals:teacher_dashboard")
+
+    teacher_instance = getattr(request.user, "teacher_information", None)
+    student_instance = getattr(request.user, "student_information", None)
+    teacher_form = TeacherInformationForm(request.POST or None, instance=teacher_instance, prefix="teacher")
+    student_form = StudentInformationForm(request.POST or None, instance=student_instance, prefix="student")
+
+    if request.method == "POST" and teacher_form.is_valid() and student_form.is_valid():
+        teacher_info = teacher_form.save(commit=False)
+        teacher_info.user = request.user
+        teacher_info.save()
+
+        student_info = student_form.save(commit=False)
+        student_info.user = request.user
+        student_info.save()
+
+        messages.success(request, "Thanks. Your teacher and student information has been saved.")
+        return redirect("portals:teacher_dashboard")
+
+    return render(
+        request,
+        "portals/teacher_onboarding.html",
+        {
+            "teacher_form": teacher_form,
+            "student_form": student_form,
+        },
+    )
 
 @role_required('student')
 def student_dashboard(request):
@@ -87,6 +132,8 @@ def student_dashboard(request):
 
 @role_required('teacher')
 def teacher_dashboard(request):
+    if teacher_onboarding_required(request.user):
+        return redirect("portals:teacher_onboarding")
     """
     Context provided:
       classes: [
