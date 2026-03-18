@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -82,26 +81,9 @@ CSRF_COOKIE_NAME = os.environ.get("CSRF_COOKIE_NAME", "flm_csrftoken")
 CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "Lax")
 SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
 SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://funlearningmath.com").rstrip("/")
-_site_host = (urlsplit(SITE_BASE_URL).hostname or "").strip().lower()
 
-
-def _default_cookie_domain():
-    explicit_domain = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip()
-    if explicit_domain:
-        return explicit_domain
-
-    if not _site_host or _site_host in {"localhost", "127.0.0.1", "testserver"}:
-        return None
-
-    if _site_host.replace(".", "").isdigit():
-        return None
-
-    shared_host = _site_host[4:] if _site_host.startswith("www.") else _site_host
-    return f".{shared_host}"
-
-
-SESSION_COOKIE_DOMAIN = _default_cookie_domain()
-CSRF_COOKIE_DOMAIN = os.environ.get("CSRF_COOKIE_DOMAIN", "").strip() or SESSION_COOKIE_DOMAIN
+SESSION_COOKIE_DOMAIN = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip() or None
+CSRF_COOKIE_DOMAIN = os.environ.get("CSRF_COOKIE_DOMAIN", "").strip() or None
 
 
 # Application definition
