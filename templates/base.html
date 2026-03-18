@@ -253,6 +253,7 @@
               {% elif user.role == 'parent' %}
                 <a href="{% url 'portals:parent' %}">Parent Dashboard</a>
               {% elif user.role == 'admin' or user.is_superuser and user.role != 'student' and user.role != 'teacher' and user.role != 'parent' %}
+                <a href="{% url 'gamification:gamification-page' %}">View Progress</a>
                 <a href="{% url 'portals:student' %}">Student Dashboard</a>
                 <a href="{% url 'portals:teacher_dashboard' %}">Teacher Dashboard</a>
               {% endif %}

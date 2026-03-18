@@ -853,9 +853,11 @@
     if (stageKey === "seed") {
       return (
         "<g class=\"living-tree-seedling\">" +
-          "<ellipse class=\"living-tree-seed-mound\" cx=\"180\" cy=\"246\" rx=\"32\" ry=\"10\"></ellipse>" +
-          "<path class=\"living-tree-seed-shell shadow\" d=\"M173 247c2-8 8-14 16-16 10-2 21 3 24 12 3 10-3 21-15 24-13 3-27-5-25-20Z\"></path>" +
-          "<path class=\"living-tree-seed-shell\" d=\"M171 245c3-7 9-12 16-13 9-2 18 2 22 10 4 9 0 18-10 22-12 4-25-1-28-19Z\"></path>" +
+          "<ellipse class=\"living-tree-seed-mound\" cx=\"180\" cy=\"252\" rx=\"32\" ry=\"10\"></ellipse>" +
+          "<ellipse class=\"living-tree-seed-patch\" cx=\"180\" cy=\"251\" rx=\"27\" ry=\"10\"></ellipse>" +
+          "<path class=\"living-tree-seed-patch-ridge\" d=\"M160 252c6-6 13-9 20-9 7 0 14 3 20 9\"></path>" +
+          "<path class=\"living-tree-seed-patch-ridge\" d=\"M168 255c4-4 8-6 12-6 4 0 8 2 12 6\"></path>" +
+          "<ellipse class=\"living-tree-seed-buried-ring\" cx=\"180\" cy=\"251\" rx=\"8\" ry=\"3.2\"></ellipse>" +
           "<path class=\"living-tree-sprout-stem\" d=\"M180 245c0-10 2-18 6-25\"></path>" +
           "<path class=\"living-tree-sprout-leaf\" d=\"M185 223c11-5 21-2 24 7-13 5-21 2-24-7Z\"></path>" +
           "<path class=\"living-tree-sprout-leaf\" d=\"M183 228c-11-5-20-2-24 7 13 5 22 2 24-7Z\"></path>" +
@@ -993,6 +995,104 @@
       ornaments.push(treeCircleMarkup("living-tree-ornament fruit", x - size * 0.16, y + size * 0.34, Math.max(2.8, size * 0.14)));
       ornaments.push(treeCircleMarkup("living-tree-ornament fruit", x + size * 0.22, y + size * 0.2, Math.max(2.8, size * 0.14)));
     }
+  }
+
+  function buildModernSaplingLeafSpray(profile, layers, highlights, x, y, size, leafCount, rng) {
+    var widthScale = profile.crownWidth || 1;
+    var heightScale = profile.crownHeight || 1;
+    var totalLeaves = Math.max(1, leafCount || 1);
+
+    for (var index = 0; index < totalLeaves; index += 1) {
+      var spread = totalLeaves === 1 ? 0 : (-0.9 + ((1.8 / (totalLeaves - 1)) * index));
+      var leafX = roundTreeNumber(x + (Math.sin(spread) * size * 0.92 * widthScale) + ((rng() - 0.5) * 3));
+      var leafY = roundTreeNumber(y - (Math.cos(spread) * size * 0.46 * heightScale) + ((rng() - 0.5) * 2.4));
+      var rx = roundTreeNumber(size * (0.28 + (rng() * 0.1)) * widthScale);
+      var ry = roundTreeNumber(size * (0.18 + (rng() * 0.06)) * heightScale);
+      var rotation = roundTreeNumber((spread * 32) + ((rng() - 0.5) * 14));
+      var layer = index === 0 || index === totalLeaves - 1 ? "back" : "front";
+
+      layers[layer].push(
+        treeEllipseMarkup(layer, leafX, leafY, rx, ry, rotation)
+      );
+    }
+
+    highlights.push(
+      "<ellipse class=\"living-tree-highlight\" cx=\"" + roundTreeNumber(x - size * 0.14) + "\" cy=\"" + roundTreeNumber(y - size * 0.5) +
+      "\" rx=\"" + roundTreeNumber(size * 0.28) + "\" ry=\"" + roundTreeNumber(size * 0.14) + "\" transform=\"rotate(-18 " +
+      roundTreeNumber(x - size * 0.14) + " " + roundTreeNumber(y - size * 0.5) + ")\"></ellipse>"
+    );
+  }
+
+  function buildModernSaplingScene(profile, stageProgress, bloomState, rng) {
+    var progress = Math.max(0, Math.min(1, Number(stageProgress || 0)));
+    var growthProgress = Math.pow(progress, 2);
+    var trunkHeight = roundTreeNumber(58 + (growthProgress * 18));
+    var baseWidth = roundTreeNumber(6.2 + (growthProgress * 2.2));
+    var topWidth = roundTreeNumber(2 + (growthProgress * 0.9));
+    var lean = (profile.lean || 0) * 0.42 + ((rng() - 0.5) * 2);
+    var trunk = buildModernTrunk(180, 244, trunkHeight, baseWidth, topWidth, lean);
+    var soil = buildModernSoilMound(180, 244, 44 + (growthProgress * 8), 13);
+    var layers = { back: [], mid: [], front: [] };
+    var highlights = [];
+    var branches = [];
+    var ornaments = [];
+    var topX = trunk.topX;
+    var topY = trunk.topY + 4;
+    var totalLeaves = 1 + Math.round(growthProgress * 3);
+    var twigSpecs = [
+      { angle: -0.42, length: roundTreeNumber(10 + (growthProgress * 7)), width: 2.8, leafCount: totalLeaves >= 3 ? 1 : 0 },
+      { angle: -0.04, length: roundTreeNumber(14 + (growthProgress * 9)), width: 3.1, leafCount: totalLeaves >= 4 ? 2 : 1 },
+      { angle: 0.38, length: roundTreeNumber(10 + (growthProgress * 7)), width: 2.8, leafCount: totalLeaves >= 2 ? 1 : 0 }
+    ];
+
+    twigSpecs.forEach(function (twig, index) {
+      if (twig.leafCount <= 0) {
+        return;
+      }
+      var finalAngle = twig.angle + ((rng() - 0.5) * 0.12);
+      var endPoint = treePointFromAngle(topX, topY + (index * 2), twig.length, finalAngle);
+      var controlX = roundTreeNumber(topX + (Math.sin(finalAngle) * twig.length * 0.42));
+      var controlY = roundTreeNumber(topY - (Math.cos(finalAngle) * twig.length * 0.42) - 2);
+
+      branches.push(
+        treePathWithWidth(
+          "living-tree-twig",
+          "M" + roundTreeNumber(topX) + " " + roundTreeNumber(topY + (index * 2)) +
+          " Q" + controlX + " " + controlY + " " + endPoint.x + " " + endPoint.y,
+          twig.width
+        )
+      );
+
+      buildModernSaplingLeafSpray(
+        profile,
+        layers,
+        highlights,
+        endPoint.x,
+        endPoint.y,
+        7.4 + (growthProgress * 2.2),
+        twig.leafCount,
+        rng
+      );
+    });
+
+    return (
+      soil +
+      "<g class=\"living-tree-trunk-sway\">" +
+        "<g class=\"living-tree-root-group\">" + trunk.rootPaths.slice(0, 2).map(function (path) {
+          return treePathWithWidth("living-tree-root", path, 3.8);
+        }).join("") + "</g>" +
+        "<g class=\"living-tree-trunk-group\">" +
+          "<path class=\"living-tree-trunk\" d=\"" + trunk.trunkPath + "\"></path>" +
+          "<path class=\"living-tree-trunk-shade\" d=\"" + trunk.trunkShade + "\"></path>" +
+          trunk.barkLines.slice(0, 2).map(function (path) { return treePathWithWidth("living-tree-bark-line", path, 2.4); }).join("") +
+        "</g>" +
+        "<g class=\"living-tree-branch-group\">" + branches.join("") + "</g>" +
+        "<g class=\"living-tree-crown layer-back\">" + layers.back.join("") + "</g>" +
+        "<g class=\"living-tree-crown layer-mid\">" + layers.mid.join("") + "</g>" +
+        "<g class=\"living-tree-crown layer-front\">" + layers.front.join("") + highlights.join("") + "</g>" +
+        "<g class=\"living-tree-ornament-group\">" + ornaments.join("") + "</g>" +
+      "</g>"
+    );
   }
 
   function buildModernConiferTierPath(style, centerX, topY, halfWidth, tierHeight, scale) {
@@ -1134,20 +1234,34 @@
 
   function buildModernGrassLayers() {
     var backTufts = [
-      { x: 48, y: 251, h: 14, s: 8 },
-      { x: 92, y: 251, h: 16, s: 9 },
-      { x: 134, y: 252, h: 12, s: 7 },
-      { x: 226, y: 252, h: 13, s: 8 },
-      { x: 278, y: 251, h: 16, s: 9 },
-      { x: 320, y: 252, h: 12, s: 7 }
+      { x: -92, y: 255, h: 13, s: 8 },
+      { x: -44, y: 256, h: 16, s: 9 },
+      { x: 4, y: 255, h: 14, s: 8 },
+      { x: 48, y: 255, h: 14, s: 8 },
+      { x: 92, y: 255, h: 16, s: 9 },
+      { x: 134, y: 256, h: 12, s: 7 },
+      { x: 182, y: 255, h: 14, s: 8 },
+      { x: 226, y: 256, h: 13, s: 8 },
+      { x: 278, y: 255, h: 16, s: 9 },
+      { x: 320, y: 256, h: 12, s: 7 },
+      { x: 366, y: 255, h: 14, s: 8 },
+      { x: 412, y: 256, h: 16, s: 9 },
+      { x: 456, y: 255, h: 13, s: 8 }
     ];
     var frontTufts = [
-      { x: 68, y: 255, h: 20, s: 11 },
-      { x: 118, y: 254, h: 17, s: 9 },
-      { x: 156, y: 255, h: 15, s: 8 },
-      { x: 206, y: 255, h: 18, s: 10 },
-      { x: 248, y: 254, h: 16, s: 8 },
-      { x: 292, y: 255, h: 19, s: 10 }
+      { x: -70, y: 259, h: 18, s: 10 },
+      { x: -24, y: 258, h: 16, s: 9 },
+      { x: 22, y: 259, h: 19, s: 10 },
+      { x: 68, y: 259, h: 20, s: 11 },
+      { x: 118, y: 258, h: 17, s: 9 },
+      { x: 156, y: 259, h: 15, s: 8 },
+      { x: 206, y: 259, h: 18, s: 10 },
+      { x: 248, y: 258, h: 16, s: 8 },
+      { x: 292, y: 259, h: 19, s: 10 },
+      { x: 338, y: 258, h: 16, s: 8 },
+      { x: 384, y: 259, h: 18, s: 10 },
+      { x: 430, y: 258, h: 17, s: 9 },
+      { x: 474, y: 259, h: 19, s: 10 }
     ];
 
     return (
@@ -1161,6 +1275,16 @@
           return buildModernGrassTuft(tuft.x, tuft.y, tuft.h, tuft.s, "living-tree-grass front");
         }).join("") +
       "</g>"
+    );
+  }
+
+  function buildModernLandscapeBackdrop() {
+    return (
+      "<path class=\"living-tree-distant-ridge\" d=\"M-140 206c34-14 68-19 101-15 30 3 58 15 84 35 31-17 63-23 96-20 31 2 60 14 87 33 29-15 59-20 90-17 32 3 63 15 93 36 28-13 56-17 87-14 23 3 45 11 72 26V280H-140Z\"></path>" +
+      "<path class=\"living-tree-distant-ridge alt\" d=\"M-140 220c37-10 73-12 106-7 28 4 53 14 76 30 26-14 54-19 84-17 32 2 61 12 89 29 28-13 57-18 87-15 33 3 65 15 96 33 27-11 56-14 87-10 25 3 47 10 75 24V280H-140Z\"></path>" +
+      "<path class=\"living-tree-ground-swell\" d=\"M-140 228c37-11 73-14 108-10 31 4 59 15 84 32 29-14 60-20 93-17 31 2 60 13 88 32 26-13 55-17 86-14 35 3 71 15 114 40V280H-140Z\"></path>" +
+      "<path class=\"living-tree-ground-swell alt\" d=\"M-140 242c41-7 79-8 113-3 31 4 58 13 81 27 24-10 50-14 79-12 31 2 59 10 86 25 28-9 57-10 88-6 34 5 68 17 101 35V280H-140Z\"></path>" +
+      buildModernGrassLayers()
     );
   }
 
@@ -1418,19 +1542,87 @@
     );
   }
 
+  function sceneSettingsForTree(stageKey, artMode, stageProgress) {
+    var progress = Math.max(0, Math.min(1, Number(stageProgress || 0)));
+
+    function viewBoxString(x, y, width, height) {
+      return [
+        roundTreeNumber(x),
+        roundTreeNumber(y),
+        roundTreeNumber(width),
+        roundTreeNumber(height)
+      ].join(" ");
+    }
+
+    if (artMode !== "detail") {
+      return {
+        viewBox: "0 -90 360 370",
+        aspectRatio: "xMidYMid meet"
+      };
+    }
+
+    if (stageKey === "seed") {
+      return {
+        viewBox: "61 116 238 180",
+        aspectRatio: "xMidYMax meet"
+      };
+    }
+
+    if (stageKey === "sprout") {
+      return {
+        viewBox: "60 92 240 182",
+        aspectRatio: "xMidYMax meet"
+      };
+    }
+
+    if (stageKey === "sapling") {
+      var saplingWidth = 124 + (progress * 52);
+      var saplingHeight = saplingWidth / 1.325;
+      return {
+        viewBox: viewBoxString(
+          180 - (saplingWidth / 2),
+          152 - (progress * 26),
+          saplingWidth,
+          saplingHeight
+        ),
+        aspectRatio: "xMidYMax meet"
+      };
+    }
+
+    if (stageKey === "young_tree") {
+      var youngTreeWidth = 176 + (progress * 68);
+      var youngTreeHeight = youngTreeWidth / 1.325;
+      return {
+        viewBox: viewBoxString(
+          180 - (youngTreeWidth / 2),
+          120 - (progress * 22),
+          youngTreeWidth,
+          youngTreeHeight
+        ),
+        aspectRatio: "xMidYMax meet"
+      };
+    }
+
+    return {
+      viewBox: "-85 -115 530 400",
+      aspectRatio: "xMidYMax meet"
+    };
+  }
+
   function buildModernTreeArtwork(tree, mode) {
     var safeTree = tree || {};
     var treeType = safeTree.tree_type || "oak";
     var stageKey = safeTree.tree_stage || "seed";
     var artMode = normalizeMode(mode);
-    var sceneViewBox = artMode === "detail" ? "-85 -115 530 400" : "0 -90 360 370";
-    var sceneAspectRatio = artMode === "detail" ? "xMidYMax meet" : "xMidYMid meet";
     var bloomState = safeTree.bloom_state || "resting";
     var stageProgress = Number(safeTree.stage_progress);
     if (Number.isNaN(stageProgress)) {
       stageProgress = 0;
     }
     stageProgress = Math.max(0, Math.min(1, stageProgress));
+    var sceneSettings = sceneSettingsForTree(stageKey, artMode, stageProgress);
+    var sceneViewBox = sceneSettings.viewBox;
+    var sceneAspectRatio = sceneSettings.aspectRatio;
     var profile = modernTreeProfileForType(treeType);
     var rng = createSeededTreeRandom([
       treeType,
@@ -1445,7 +1637,9 @@
       : (
         "<g class=\"living-tree-grown\">" +
           (
-            profile.family === "conifer"
+            stageKey === "sapling" && profile.family !== "conifer"
+              ? buildModernSaplingScene(profile, stageProgress, bloomState, rng)
+              : profile.family === "conifer"
               ? buildModernConiferScene(profile, stageKey, stageProgress, bloomState, rng)
               : buildModernBroadleafScene(profile, stageKey, stageProgress, bloomState, rng)
           ) +
@@ -1460,12 +1654,8 @@
         " style=\"--stage-progress:" + roundTreeNumber(stageProgress) + ";\"" +
         " data-wind=\"" + escapeHtml(safeTree.wind_state || "light_breeze") + "\">" +
         "<svg class=\"living-tree-svg\" viewBox=\"" + sceneViewBox + "\" preserveAspectRatio=\"" + sceneAspectRatio + "\" aria-hidden=\"true\" focusable=\"false\">" +
-          "<path class=\"living-tree-distant-ridge\" d=\"M0 206c24-10 47-15 70-14 22 1 42 9 59 23 19-12 39-17 61-15 20 1 39 9 56 22 18-11 37-16 58-14 21 1 41 10 60 24 18-9 36-12 56-10 14 2 27 6 40 14V280H0Z\"></path>" +
-          "<path class=\"living-tree-distant-ridge alt\" d=\"M0 220c26-8 50-10 71-7 19 3 37 10 52 21 17-10 36-14 55-12 21 1 40 8 58 20 18-10 37-13 56-11 21 2 42 10 62 22 18-8 37-10 58-8 16 2 30 7 48 16V280H0Z\"></path>" +
           "<ellipse class=\"living-tree-shadow\" cx=\"180\" cy=\"246\" rx=\"84\" ry=\"16\"></ellipse>" +
-          "<path class=\"living-tree-ground-swell\" d=\"M0 228c26-9 52-12 77-9 24 2 46 10 64 24 20-11 42-16 66-14 23 1 45 9 65 24 18-10 39-14 60-12 26 2 53 12 88 34H0Z\"></path>" +
-          "<path class=\"living-tree-ground-swell alt\" d=\"M0 242c30-6 58-7 83-3 23 4 42 11 59 23 18-8 37-11 58-10 23 1 44 7 64 18 20-7 41-8 63-5 25 4 50 13 73 28H0Z\"></path>" +
-          buildModernGrassLayers() +
+          buildModernLandscapeBackdrop() +
           sceneMarkup +
         "</svg>" +
       "</div>"

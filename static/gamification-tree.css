@@ -125,6 +125,26 @@
   fill: rgba(118, 88, 58, 0.14);
 }
 
+.living-tree-seed-patch {
+  fill: rgba(136, 92, 50, 0.9);
+}
+
+.living-tree-seed-patch-ridge {
+  fill: none;
+  stroke: rgba(216, 176, 126, 0.56);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+
+.living-tree-seed-buried-ring {
+  fill: none;
+  stroke: rgba(255, 247, 222, 0.82);
+  stroke-width: 1.6;
+  stroke-dasharray: 2.6 2.6;
+  opacity: 0.92;
+}
+
 .living-tree-seed-shell {
   fill: #a06b3c;
 }
@@ -158,6 +178,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.22;
+}
+
+.living-tree-root-group {
+  display: none;
 }
 
 .living-tree-soil-shadow {
@@ -311,6 +335,10 @@
   opacity: 1;
 }
 
+.living-tree-art.card[data-stage="seed"] .living-tree-seedling {
+  transform: translateY(-6px);
+}
+
 .living-tree-art[data-stage="seed"] .living-tree-sprout-stem,
 .living-tree-art[data-stage="seed"] .living-tree-sprout-leaf {
   opacity: 0;
@@ -324,6 +352,10 @@
 .living-tree-art[data-stage="sprout"] .living-tree-seedling {
   opacity: 1;
   animation: living-tree-seedling-sway 4.6s ease-in-out infinite alternate;
+}
+
+.living-tree-art.card[data-stage="sprout"] .living-tree-seedling {
+  transform: translateY(-6px);
 }
 
 .living-tree-art[data-stage="sprout"] .living-tree-grown .living-tree-trunk-sway {
@@ -342,7 +374,11 @@
 
 .living-tree-art[data-stage="sapling"] .living-tree-grown {
   opacity: 1;
-  transform: translateY(calc(48px - (var(--stage-progress) * 16px))) scale(calc(0.24 + (var(--stage-progress) * 0.14)));
+  transform: translateY(calc(8px - (var(--stage-progress) * 4px))) scale(calc(0.34 + (var(--stage-progress) * 0.12)));
+}
+
+.living-tree-art.card[data-stage="sapling"] .living-tree-grown {
+  transform: translateY(calc(2px - (var(--stage-progress) * 6px))) scale(calc(0.42 + (var(--stage-progress) * 0.16)));
 }
 
 .living-tree-art[data-stage="sapling"] .living-tree-seedling {
@@ -351,7 +387,11 @@
 
 .living-tree-art[data-stage="young_tree"] .living-tree-grown {
   opacity: 1;
-  transform: translateY(calc(24px - (var(--stage-progress) * 22px))) scale(calc(0.46 + (var(--stage-progress) * 0.22)));
+  transform: translateY(calc(4px - (var(--stage-progress) * 8px))) scale(calc(0.56 + (var(--stage-progress) * 0.18)));
+}
+
+.living-tree-art.card[data-stage="young_tree"] .living-tree-grown {
+  transform: translateY(calc(-2px - (var(--stage-progress) * 10px))) scale(calc(0.62 + (var(--stage-progress) * 0.18)));
 }
 
 .living-tree-art[data-stage="young_tree"] .living-tree-seedling {
