@@ -11,6 +11,15 @@ def _current_host(request):
     return request.get_host().split(":", 1)[0].lower().strip()
 
 
+def _has_auth_cookies(request):
+    session_cookie_name = getattr(settings, "SESSION_COOKIE_NAME", "sessionid")
+    csrf_cookie_name = getattr(settings, "CSRF_COOKIE_NAME", "csrftoken")
+    return (
+        session_cookie_name in request.COOKIES
+        or csrf_cookie_name in request.COOKIES
+    )
+
+
 class NoStoreHTMLMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -39,6 +48,8 @@ class CanonicalHostMiddleware:
         if self.canonical_host:
             current_host = _current_host(request)
             if current_host in LOCAL_HOSTS:
+                return self.get_response(request)
+            if _has_auth_cookies(request):
                 return self.get_response(request)
             if current_host and current_host != self.canonical_host and request.method in {"GET", "HEAD"}:
                 target = "{}://{}{}".format(

@@ -178,6 +178,28 @@ class LoginFlowTests(TestCase):
         self.assertEqual(session_cookie["domain"], "")
         self.assertNotIn("Secure", session_cookie.output())
 
+    @override_settings(
+        DEBUG=False,
+        ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "funlearningmath.com", "www.funlearningmath.com"],
+        SITE_BASE_URL="https://funlearningmath.com",
+    )
+    def test_authenticated_www_request_is_not_redirected_away_from_session_host(self):
+        teacher = User.objects.create_user(
+            username="teacher-www",
+            password="testpass123",
+            role="teacher",
+            is_active=True,
+            teacher_onboarding_seen=True,
+        )
+        self.client.force_login(teacher)
+
+        response = self.client.get(
+            reverse("portals:teacher_dashboard"),
+            HTTP_HOST="www.funlearningmath.com",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
 
 @override_settings(
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
