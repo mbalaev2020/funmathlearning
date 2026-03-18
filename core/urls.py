@@ -1,7 +1,7 @@
 # core/urls.py
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from .views import register_view, home_view, grades_view, about
+from .views import register_view, home_view, grades_view, about, contact
 from . import views_auth
 from .forms import StyledAuthenticationForm
 
@@ -12,6 +12,7 @@ urlpatterns = [
 
     # ✅ About Page
     path("about/", about, name="about"),
+    path("contact/", contact, name="contact"),
 
     path("register/", register_view, name="register"),
 

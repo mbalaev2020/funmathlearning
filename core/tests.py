@@ -148,6 +148,7 @@ class LoginFlowTests(TestCase):
         self.assertContains(response, "Student Dashboard")
         self.assertNotContains(response, "Teacher Dashboard")
         self.assertNotContains(response, "Enter HQ")
+        self.assertContains(response, reverse("core:contact"))
 
     @override_settings(
         ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "funlearningmath.com"],
@@ -511,3 +512,15 @@ class VerificationEmailRegressionTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].from_email, "mathlearningsite@gmail.com")
         self.assertIn("/verify-email/", mail.outbox[0].body)
+
+
+@override_settings(
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
+    SITE_BASE_URL="http://testserver",
+)
+class ContactPageTests(TestCase):
+    def test_contact_page_renders_support_email(self):
+        response = self.client.get(reverse("core:contact"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "mathlearningsite@gmail.com")

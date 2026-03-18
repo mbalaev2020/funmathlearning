@@ -98,3 +98,11 @@ def grades_view(request, grade_id):
 # ✅ NEW ABOUT PAGE VIEW
 def about(request):
     return render(request, "core/about.html")
+
+
+def contact(request):
+    return render(
+        request,
+        "core/contact.html",
+        {"contact_email": "mathlearningsite@gmail.com"},
+    )
