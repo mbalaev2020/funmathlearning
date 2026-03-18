@@ -26,11 +26,6 @@ class PortalAccessTests(TestCase):
             school_name="Fun Learning Academy",
             school_email="teacher-ok@example.com",
         )
-        StudentInformation.objects.create(
-            user=teacher,
-            student_name="Student One",
-            student_grade=5,
-        )
         self.client.force_login(teacher)
 
         response = self.client.get(reverse("portals:teacher_dashboard"))
@@ -137,7 +132,7 @@ class PortalAccessTests(TestCase):
 
         self.assertEqual(second_response.status_code, 200)
 
-    def test_teacher_can_submit_first_login_forms(self):
+    def test_teacher_can_submit_first_login_form(self):
         teacher = User.objects.create_user(
             username="teacher-form",
             password="testpass123",
@@ -154,15 +149,8 @@ class PortalAccessTests(TestCase):
                 "teacher-school_email": "rivera@example.com",
                 "teacher-phone_number": "555-0100",
                 "teacher-subjects_taught": "Math",
-                "student-student_name": "Jordan Lee",
-                "student-student_grade": "5",
-                "student-student_school": "PS 10",
-                "student-guardian_name": "Taylor Lee",
-                "student-guardian_email": "taylor@example.com",
-                "student-learning_notes": "Needs extra support with fractions.",
             },
         )
 
         self.assertRedirects(response, reverse("portals:teacher_dashboard"))
         self.assertTrue(TeacherInformation.objects.filter(user=teacher, full_name="Ms. Rivera").exists())
-        self.assertTrue(StudentInformation.objects.filter(user=teacher, student_name="Jordan Lee").exists())
