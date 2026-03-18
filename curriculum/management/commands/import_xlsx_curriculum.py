@@ -494,7 +494,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--prune",
             action="store_true",
-            help="Legacy full prune: equivalent to --prune-lessons plus --prune-questions, and also removes stale imported skill sets/tests.",
+            help="Equivalent to --prune-lessons plus --prune-questions.",
         )
         parser.add_argument(
             "--prune-lessons",
@@ -534,7 +534,7 @@ class Command(BaseCommand):
         if prune_questions:
             self.stdout.write(self.style.WARNING("Prune-questions is ON for imported standards."))
         if prune:
-            self.stdout.write(self.style.WARNING("Legacy full prune is ON: stale imported skill sets/tests will also be removed."))
+            self.stdout.write(self.style.WARNING("Prune is ON: missing lessons and questions for imported standards will be removed."))
         if prune_standards:
             self.stdout.write(self.style.WARNING("Prune-standards is ON for grades found in workbook."))
 
@@ -933,10 +933,6 @@ class Command(BaseCommand):
                     stale_qs = stale_qs.exclude(id__in=keep_ids)
                 for stale_skillset in stale_qs:
                     PracticeQuestion.objects.filter(skill_set=stale_skillset).delete()
-                    if prune:
-                        stale_skillset.related_standards.remove(standard_id)
-                        if not stale_skillset.related_standards.exists():
-                            stale_skillset.delete()
 
             for standard_id in imported_standard_ids:
                 keep_test_ids = imported_assessment_ids_by_standard.get(standard_id, set())
@@ -953,10 +949,6 @@ class Command(BaseCommand):
                     stale_tests = stale_tests.exclude(id__in=keep_test_ids)
                 for stale_test in stale_tests:
                     AssessmentQuestion.objects.filter(test=stale_test).delete()
-                    if prune:
-                        stale_test.standards.remove(standard_id)
-                        if not stale_test.standards.exists():
-                            stale_test.delete()
 
         deleted_standards = 0
         deleted_domains = 0
