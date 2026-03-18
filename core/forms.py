@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.forms import UserCreationForm
 from django.conf import settings
-from .models import User
+from .models import User, TeacherInformation, TeacherStudentInformation
 
 class BaseSignUpForm(UserCreationForm):
     class Meta:
@@ -132,3 +132,57 @@ class ForgotUsernameForm(forms.Form):
             "class": "form-control auth-input",
             "placeholder": "Email",
         })
+
+
+class TeacherInformationForm(forms.ModelForm):
+    class Meta:
+        model = TeacherInformation
+        fields = ("full_name", "school_name", "school_email", "phone_number", "subjects_taught")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in self.fields:
+            self.fields[name].widget.attrs.update({
+                "class": "form-control auth-input",
+                "placeholder": self.fields[name].label,
+            })
+
+
+class TeacherStudentInformationForm(forms.ModelForm):
+    student_grade = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "Select student grade"),
+            (3, "Grade 3"),
+            (4, "Grade 4"),
+            (5, "Grade 5"),
+            (6, "Grade 6"),
+            (7, "Grade 7"),
+            (8, "Grade 8"),
+            (10, "SHSAT"),
+            (11, "SAT"),
+        ],
+    )
+
+    class Meta:
+        model = TeacherStudentInformation
+        fields = ("student_name", "student_grade", "student_school", "guardian_name", "guardian_email", "learning_notes")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in self.fields:
+            self.fields[name].widget.attrs.update({
+                "class": "form-control auth-input",
+                "placeholder": self.fields[name].label,
+            })
+        self.fields["learning_notes"].widget = forms.Textarea(attrs={
+            "class": "form-control auth-input",
+            "placeholder": "Learning notes",
+            "rows": 4,
+        })
+
+    def clean_student_grade(self):
+        grade = self.cleaned_data.get("student_grade")
+        if grade in (None, ""):
+            return None
+        return int(grade)

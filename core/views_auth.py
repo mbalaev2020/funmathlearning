@@ -37,6 +37,8 @@ class RoleAwareLoginView(LoginView):
 
         role = getattr(self.request.user, "role", "")
         if role == "teacher":
+            if not getattr(self.request.user, "teacher_onboarding_seen", False):
+                return reverse("portals:teacher_onboarding")
             return reverse("portals:teacher_dashboard")
         if role == "parent":
             return reverse("portals:parent")
