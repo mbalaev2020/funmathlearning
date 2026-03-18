@@ -307,6 +307,14 @@ class EmailVerificationFlowTests(TestCase):
     SITE_BASE_URL="http://testserver",
 )
 class TeacherSignupFallbackTests(TestCase):
+    def test_teacher_signup_get_uses_shared_register_template(self):
+        response = self.client.get(reverse("core:register_teacher"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/register_tabs.html")
+        self.assertContains(response, 'data-active-role="teacher"')
+        self.assertContains(response, "Create Teacher Account")
+
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         DEFAULT_FROM_EMAIL="mathlearningsite@gmail.com",
@@ -440,7 +448,26 @@ class TeacherSignupFallbackTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/register_tabs.html")
+        self.assertContains(response, 'data-active-role="teacher"')
         self.assertContains(response, "A teacher account with this email is already waiting for approval.")
+
+    def test_teacher_signup_invalid_password_stays_on_styled_register_page(self):
+        response = self.client.post(
+            reverse("core:register_teacher"),
+            {
+                "username": "teacher-style-check",
+                "email": "teacher-style-check@example.com",
+                "teacher_access_code": "FLM-Teacher-2026",
+                "password1": "teacher-style-check",
+                "password2": "teacher-style-check",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/register_tabs.html")
+        self.assertContains(response, 'data-active-role="teacher"')
+        self.assertContains(response, "The password is too similar to the username.")
 
     def test_teacher_approval_link_activates_teacher_account(self):
         teacher = User.objects.create_user(

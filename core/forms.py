@@ -130,7 +130,7 @@ class ParentSignUpForm(BaseSignUpForm):
         super().__init__(*args, **kwargs)
         self.fields["relationship"].widget.attrs.update({
             "class": "form-control auth-input",
-            "placeholder": self.fields["relationship"].label,
+            "placeholder": "Relationship",
         })
 
 

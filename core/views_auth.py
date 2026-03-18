@@ -59,6 +59,26 @@ def send_email_verification(user, request=None):
     return service_send_email_verification(user, request=request)
 
 
+def _render_register_tabs(
+    request,
+    *,
+    active_role,
+    student_form=None,
+    teacher_form=None,
+    parent_form=None,
+):
+    return render(
+        request,
+        "core/register_tabs.html",
+        {
+            "active_role": active_role,
+            "student_form": student_form or StudentSignUpForm(),
+            "teacher_form": teacher_form or TeacherSignUpForm(),
+            "parent_form": parent_form or ParentSignUpForm(),
+        },
+    )
+
+
 class LocalPasswordResetView(PasswordResetView):
     template_name = "core/password_reset_form.html"
     email_template_name = "core/password_reset_email.txt"
@@ -133,7 +153,11 @@ def register_student(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         return _handle_verification_outcome(request, user, "portals:student")
-    return render(request, "portals/register_student.html", {"form": form})
+    return _render_register_tabs(
+        request,
+        active_role="student",
+        student_form=form,
+    )
 
 
 @require_http_methods(["GET", "POST"])
@@ -148,7 +172,11 @@ def register_teacher(request):
         if not approval_email_sent:
             next_url += "&approval_email_failed=1"
         return redirect(next_url)
-    return render(request, "portals/register_teacher.html", {"form": form})
+    return _render_register_tabs(
+        request,
+        active_role="teacher",
+        teacher_form=form,
+    )
 
 
 @require_http_methods(["GET"])
@@ -192,7 +220,11 @@ def register_parent(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         return _handle_verification_outcome(request, user, "core:link_child")
-    return render(request, "portals/register_parent.html", {"form": form})
+    return _render_register_tabs(
+        request,
+        active_role="parent",
+        parent_form=form,
+    )
 
 
 @require_http_methods(["GET"])

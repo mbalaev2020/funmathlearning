@@ -10,17 +10,10 @@ def register_view(request):
     Still supports ?role=teacher|parent|student deep links.
     """
     role = (request.GET.get("role") or "").lower()
-
-    if role == "teacher":
-        return redirect("register_teacher")
-
-    if role == "parent":
-        return redirect("register_parent")
-
-    if role == "student":
-        return redirect("register_student")
+    active_role = role if role in {"student", "teacher", "parent"} else "student"
 
     ctx = {
+        "active_role": active_role,
         "student_form": StudentSignUpForm(),
         "teacher_form": TeacherSignUpForm(),
         "parent_form": ParentSignUpForm(),
