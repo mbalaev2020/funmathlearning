@@ -80,13 +80,24 @@ class LoginFlowTests(TestCase):
             fetch_redirect_response=False,
         )
 
-    def test_teacher_login_skips_teacher_onboarding_after_first_time(self):
+    def test_teacher_login_redirects_to_teacher_dashboard_after_forms_are_completed(self):
         teacher = User.objects.create_user(
             username="teacher-returning",
             password="testpass123",
             role="teacher",
             is_active=True,
             teacher_onboarding_seen=True,
+        )
+        TeacherInformation.objects.create(
+            user=teacher,
+            full_name="Returning Teacher",
+            school_name="Fun Learning Academy",
+            school_email="returning@example.com",
+        )
+        TeacherStudentInformation.objects.create(
+            user=teacher,
+            student_name="Jordan Lee",
+            student_grade=5,
         )
 
         response = self.client.post(
@@ -189,6 +200,17 @@ class LoginFlowTests(TestCase):
             role="teacher",
             is_active=True,
             teacher_onboarding_seen=True,
+        )
+        TeacherInformation.objects.create(
+            user=teacher,
+            full_name="Teacher Www",
+            school_name="Fun Learning Academy",
+            school_email="teacher-www@example.com",
+        )
+        TeacherStudentInformation.objects.create(
+            user=teacher,
+            student_name="Student Www",
+            student_grade=5,
         )
         self.client.force_login(teacher)
 

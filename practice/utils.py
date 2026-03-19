@@ -6,14 +6,14 @@ def is_privileged_user(user):
     return bool(
         user
         and getattr(user, "is_authenticated", False)
-        and (getattr(user, "role", "") in {"admin", "teacher"} or getattr(user, "is_superuser", False))
+        and getattr(user, "role", "") in {"admin", "teacher"}
     )
 
 def is_admin_user(user):
     return bool(
         user
         and getattr(user, "is_authenticated", False)
-        and (getattr(user, "role", "") == "admin" or getattr(user, "is_superuser", False))
+        and getattr(user, "role", "") == "admin"
     )
 
 def is_skillset_completed(user, skillset):

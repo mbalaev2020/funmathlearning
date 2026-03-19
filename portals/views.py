@@ -13,17 +13,17 @@ def teacher_onboarding_required(user):
         return False
     if getattr(user, "role", "") != "teacher":
         return False
-    return not getattr(user, "teacher_onboarding_seen", False)
+    has_onboarding_data = (
+        hasattr(user, "teacher_information")
+        and hasattr(user, "teacher_student_information")
+    )
+    return not getattr(user, "teacher_onboarding_seen", False) or not has_onboarding_data
 
 
 @role_required("teacher")
 def teacher_onboarding(request):
     if not teacher_onboarding_required(request.user):
         return redirect("portals:teacher_dashboard")
-
-    if not request.user.teacher_onboarding_seen:
-        request.user.teacher_onboarding_seen = True
-        request.user.save(update_fields=["teacher_onboarding_seen"])
 
     teacher_instance = getattr(request.user, "teacher_information", None)
     student_instance = getattr(request.user, "teacher_student_information", None)
@@ -39,8 +39,12 @@ def teacher_onboarding(request):
         student_info.user = request.user
         student_info.save()
 
+        if not request.user.teacher_onboarding_seen:
+            request.user.teacher_onboarding_seen = True
+            request.user.save(update_fields=["teacher_onboarding_seen"])
+
         messages.success(request, "Thanks. Your teacher and student information has been saved.")
-        return redirect("core:home")
+        return redirect("portals:teacher_dashboard")
 
     return render(
         request,
@@ -50,7 +54,6 @@ def teacher_onboarding(request):
             "student_form": student_form,
         },
     )
-
 
 @role_required('student')
 def student_dashboard(request):

@@ -27,7 +27,6 @@ class Test(models.Model):
             return True
 
         from practice.utils import evaluate_test_readiness
-
         return evaluate_test_readiness(user, self) == "ready"
 
 class Question(models.Model):

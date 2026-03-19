@@ -190,14 +190,19 @@
           </div>
 
           <div class="progress-row">
-            <span>Progress: {{ item.answered_questions }}/{{ item.total_questions }} questions</span>
-            <span>{{ item.completion_percent }}%</span>
+            {% if item.answered_questions %}
+              <span>Score: {{ item.current_score_percent }}%</span>
+              <span>{{ item.current_score_percent }}%</span>
+            {% else %}
+              <span>Progress: 0/{{ item.total_questions }} questions</span>
+              <span>0%</span>
+            {% endif %}
           </div>
           <div class="time-row">
             Correct: {{ item.correct_questions }}/{{ item.total_questions }}
           </div>
           <div class="progress-track">
-            <div class="progress-fill" style="width: {{ item.completion_percent }}%;"></div>
+            <div class="progress-fill" style="width: {% if item.answered_questions %}{{ item.current_score_percent }}{% else %}0{% endif %}%;"></div>
           </div>
 
           <div class="time-row">

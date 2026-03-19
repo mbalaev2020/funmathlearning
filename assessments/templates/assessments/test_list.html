@@ -60,24 +60,24 @@
     padding: 14px;
   }
 
-  .test-title {
-    margin: 0 0 6px;
+  .test-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .test-card__title {
+    margin: 0;
     color: #0f172a;
     font-size: 1rem;
   }
 
-  .test-meta {
+  .test-card__meta {
     margin: 0;
     color: #64748b;
     font-size: 0.86rem;
-  }
-
-  .test-bottom {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
   }
 
   .chip {
@@ -98,7 +98,7 @@
     color: #991b1b;
   }
 
-  .start-btn {
+  .test-action {
     text-decoration: none;
     background: #0ea5e9;
     color: #fff;
@@ -106,14 +106,24 @@
     padding: 8px 12px;
     border-radius: 9px;
     font-size: 0.85rem;
+    min-width: 120px;
+    text-align: center;
   }
 
-  .start-btn:hover {
+  .test-action:hover {
     background: #0284c7;
   }
 
+  .test-action--disabled {
+    cursor: not-allowed;
+    pointer-events: none;
+    background: #cbd5e1;
+    color: #475569;
+  }
+
+  .test-card__bottom,
   .progress-row {
-    margin-top: 10px;
+    margin-top: 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -122,8 +132,7 @@
     color: #475569;
   }
 
-  .progress-track {
-    margin-top: 6px;
+  .progress-rail {
     width: 100%;
     height: 8px;
     background: #e2e8f0;
@@ -133,7 +142,13 @@
 
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #22c55e, #0ea5e9);
+    background: linear-gradient(90deg, #22c55e 0%, #0ea5e9 100%);
+  }
+
+  .time-row {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 0.8rem;
   }
 
   .sections {
@@ -218,6 +233,19 @@
     padding: 18px;
     color: #475569;
   }
+
+  @media (max-width: 760px) {
+    .test-card__header,
+    .test-card__bottom,
+    .progress-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .test-action {
+      width: 100%;
+    }
+  }
 </style>
 
 <div class="tests-wrap">
@@ -237,16 +265,22 @@
       <div class="tests-grid">
         {% for item in section.items %}
           <article class="test-card">
-            <h3 class="test-title">{{ item.test.title }}</h3>
-            <p class="test-meta">{{ item.test.get_test_type_display }} · {{ item.total_sections }} section{{ item.total_sections|pluralize }}</p>
+            <div class="test-card__header">
+              <div>
+                <h3 class="test-card__title">{{ item.test.title }}</h3>
+                <p class="test-card__meta">
+                  {{ item.test.get_test_type_display }}{% if item.total_sections %} · {{ item.total_sections }} section{{ item.total_sections|pluralize }}{% endif %}
+                </p>
+              </div>
+            </div>
 
-            <div class="test-bottom">
+            <div class="test-card__bottom">
               {% if item.is_locked %}
                 <span class="chip locked">Locked</span>
-                <a class="start-btn" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
+                <span class="test-action test-action--disabled">Locked</span>
               {% else %}
                 <span class="chip unlocked">Unlocked</span>
-                <a class="start-btn" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
+                <a class="test-action" href="{% url 'assessments:start' item.test.id %}?restart=1">Start / Restart</a>
               {% endif %}
             </div>
 
@@ -258,7 +292,7 @@
               <span>Correct: {{ item.correct_questions }}/{{ item.total_questions }}</span>
               <span></span>
             </div>
-            <div class="progress-track">
+            <div class="progress-rail">
               <div class="progress-fill" style="width: {{ item.completion_percent }}%;"></div>
             </div>
 

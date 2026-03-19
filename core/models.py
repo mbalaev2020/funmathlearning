@@ -33,7 +33,6 @@ class TeacherInformation(models.Model):
     def __str__(self):
         return f"Teacher information for {self.user.username}"
 
-
 class TeacherStudentInformation(models.Model):
     user = models.OneToOneField(
         User,
